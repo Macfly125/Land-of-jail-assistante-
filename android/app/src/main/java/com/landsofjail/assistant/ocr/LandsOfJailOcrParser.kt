@@ -448,6 +448,9 @@ object LandsOfJailOcrParser {
                         .any { (_, resourceRegex) -> resourceRegex.containsMatchIn(rawText) }
                     val isAmbiguousFuelOnly = isFuelLabel && (hasSandseaContext || !hasOtherResourceLabel)
                     if (isAmbiguousFuelOnly) continue
+                    // Refuser une quantité suivie d'un suffixe inconnu (ex. 12.4Q) :
+                    // ne jamais accepter silencieusement le préfixe numérique.
+                    if (line.getOrNull(match.range.last + 1)?.isLetterOrDigit() == true) continue
                     val inlineQuantity = match.groupValues.drop(1).firstOrNull { it.isNotBlank() }?.trim()
                     val nextLineQuantity = (index + 1..minOf(lines.lastIndex, index + 2))
                         .firstNotNullOfOrNull { candidateIndex ->
