@@ -639,7 +639,7 @@ Food: 1200"""
         )
 
         val expected = mapOf(
-            "Cash / Or" to 1_000_000_000.0,
+            "Argent liquide (Cash)" to 1_000_000_000.0,
             "Nourriture (Food)" to 9_200_000_000.0,
             "Bois (Wood)" to 6_600_000_000.0,
             "Acier (Steel)" to 2_000_000_000.0,
@@ -1548,14 +1548,14 @@ Magnet
     @Test
     fun ignoresStandaloneFrenchOrAndKeepsCashSeparate() {
         val result = LandsOfJailOcrParser.parseLocalOcrText("Or il faut encore de la nourriture : 5M")
-        assertTrue(result.resources.none { it.nom == "Cash / Or" })
+        assertTrue(result.resources.none { it.nom == "Argent liquide (Cash)" })
         assertTrue(result.resources.any { it.nom == "Nourriture (Food)" })
     }
 
     @Test
     fun recognizesCashLabelAndMarksBillionSuffixAsCompact() {
         val result = LandsOfJailOcrParser.parseLocalOcrText("Argent liquide: 2B")
-        val gold = result.resources.single { it.nom == "Cash / Or" }
+        val gold = result.resources.single { it.nom == "Argent liquide (Cash)" }
         assertEquals(2_000_000_000.0, gold.quantiteNumerique ?: 0.0, 0.1)
         assertTrue(gold.incertain)
     }
@@ -1573,7 +1573,7 @@ Magnet
         samples.forEach { sample ->
             val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
             assertTrue("La ressource Argent liquide doit être reconnue : $sample", result.resources.any {
-                it.nom == "Cash / Or" && it.quantiteNumerique == 1200.0
+                it.nom == "Argent liquide (Cash)" && it.quantiteNumerique == 1200.0
             })
         }
     }
@@ -1747,7 +1747,7 @@ Potential Coil x 8"""
     @Test
     fun readsCashResourceWhenTheGameCallsItArgentLiquide() {
         val result = LandsOfJailOcrParser.parseLocalOcrText("Argent liquide: 1.0B")
-        val cash = result.resources.single { it.nom == "Cash / Or" }
+        val cash = result.resources.single { it.nom == "Argent liquide (Cash)" }
         assertEquals("1.0B", cash.quantiteTexte)
         assertEquals(1_000_000_000.0, cash.quantiteNumerique ?: 0.0, 0.1)
     }
@@ -2172,7 +2172,7 @@ Potential Coil x 8"""
         assertEquals(5600.0, result.resources.single { it.nom == "Acier (Steel)" }.quantiteNumerique ?: 0.0, 0.1)
         assertEquals(7800.0, result.resources.single { it.nom == "Essence (Gasoline)" }.quantiteNumerique ?: 0.0, 0.1)
         assertEquals(90.0, result.resources.single { it.nom == "Diamants (Gems)" }.quantiteNumerique ?: 0.0, 0.1)
-        assertEquals(450.0, result.resources.single { it.nom == "Cash / Or" }.quantiteNumerique ?: 0.0, 0.1)
+        assertEquals(450.0, result.resources.single { it.nom == "Argent liquide (Cash)" }.quantiteNumerique ?: 0.0, 0.1)
     }
 
     @Test
@@ -2187,7 +2187,7 @@ Potential Coil x 8"""
         assertEquals(5600.0, result.resources.single { it.nom == "Acier (Steel)" }.quantiteNumerique ?: 0.0, 0.1)
         assertEquals(7800.0, result.resources.single { it.nom == "Essence (Gasoline)" }.quantiteNumerique ?: 0.0, 0.1)
         assertEquals(90.0, result.resources.single { it.nom == "Diamants (Gems)" }.quantiteNumerique ?: 0.0, 0.1)
-        assertEquals(450.0, result.resources.single { it.nom == "Cash / Or" }.quantiteNumerique ?: 0.0, 0.1)
+        assertEquals(450.0, result.resources.single { it.nom == "Argent liquide (Cash)" }.quantiteNumerique ?: 0.0, 0.1)
     }
 
     @Test
@@ -2202,7 +2202,7 @@ Potential Coil x 8"""
         assertEquals(5600.0, result.resources.single { it.nom == "Acier (Steel)" }.quantiteNumerique ?: 0.0, 0.1)
         assertEquals(7800.0, result.resources.single { it.nom == "Essence (Gasoline)" }.quantiteNumerique ?: 0.0, 0.1)
         assertEquals(90.0, result.resources.single { it.nom == "Diamants (Gems)" }.quantiteNumerique ?: 0.0, 0.1)
-        assertEquals(450.0, result.resources.single { it.nom == "Cash / Or" }.quantiteNumerique ?: 0.0, 0.1)
+        assertEquals(450.0, result.resources.single { it.nom == "Argent liquide (Cash)" }.quantiteNumerique ?: 0.0, 0.1)
     }
 
 
