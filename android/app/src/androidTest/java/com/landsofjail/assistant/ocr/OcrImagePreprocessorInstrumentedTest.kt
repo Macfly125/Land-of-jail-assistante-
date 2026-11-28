@@ -31,15 +31,15 @@ class OcrImagePreprocessorInstrumentedTest {
             OcrTextBox("VIP4", 330, 100, 380, 130)
         )
         assertNotNull("Le crop du badge doit être détecté", crop)
-        crop!!
+        val badgeCrop = crop ?: error("Le crop du badge doit être détecté")
 
-        assertEquals(549, crop.bitmap.width)
-        val paleGradientPixel = crop.bitmap.getPixel((310 - crop.sourceLeft) * 3, (115 - crop.sourceTop) * 3)
-        val whiteDigitPixel = crop.bitmap.getPixel((270 - crop.sourceLeft) * 3, (115 - crop.sourceTop) * 3)
+        assertEquals(549, badgeCrop.bitmap.width)
+        val paleGradientPixel = badgeCrop.bitmap.getPixel((310 - badgeCrop.sourceLeft) * 3, (115 - badgeCrop.sourceTop) * 3)
+        val whiteDigitPixel = badgeCrop.bitmap.getPixel((270 - badgeCrop.sourceLeft) * 3, (115 - badgeCrop.sourceTop) * 3)
         assertEquals("Le dégradé bleu pâle doit rester du papier blanc", Color.WHITE, paleGradientPixel)
         assertEquals("Les chiffres blancs doivent devenir de l'encre noire", Color.BLACK, whiteDigitPixel)
 
-        crop.bitmap.recycle()
+        badgeCrop.bitmap.recycle()
         source.recycle()
     }
 }
