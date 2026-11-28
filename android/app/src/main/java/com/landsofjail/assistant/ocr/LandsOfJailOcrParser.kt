@@ -19,7 +19,8 @@ data class OcrRecognition(
     val text: String,
     val boxes: List<OcrTextBox>,
     val imageWidth: Int,
-    val imageHeight: Int
+    val imageHeight: Int,
+    val homePowerBadgeBackgroundConfirmed: Boolean = false
 )
 
 data class LocalOcrExtraction(
@@ -67,6 +68,7 @@ object LandsOfJailOcrParser {
      */
     suspend fun recognizeBitmapDetailed(bitmap: Bitmap): OcrRecognition {
         val boxes = mutableListOf<OcrTextBox>()
+        var homePowerBadgeBackgroundConfirmed = false
         val recognizerFactories: List<() -> TextRecognizer> = listOf(
             { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) },
             { TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build()) },
@@ -109,6 +111,7 @@ object LandsOfJailOcrParser {
                 OcrImagePreprocessor.createHomePowerBadgeCrop(bitmap, vipAnchor)
             }.getOrNull()
             if (badgeCrop != null) {
+                homePowerBadgeBackgroundConfirmed = true
                 try {
                     val badgeBoxes = runCatching {
                         recognizeWith(
@@ -130,7 +133,8 @@ object LandsOfJailOcrParser {
             text = unique.joinToString("\n") { it.text },
             boxes = unique,
             imageWidth = bitmap.width,
-            imageHeight = bitmap.height
+            imageHeight = bitmap.height,
+            homePowerBadgeBackgroundConfirmed = homePowerBadgeBackgroundConfirmed
         )
     }
 
@@ -327,7 +331,8 @@ object LandsOfJailOcrParser {
         textBoxes: List<OcrTextBox> = emptyList(),
         imageWidth: Int = 0,
         imageHeight: Int = 0,
-        visualRobotMatches: List<RobotPortraitMatch> = emptyList()
+        visualRobotMatches: List<RobotPortraitMatch> = emptyList(),
+        homePowerBadgeBackgroundConfirmed: Boolean = false
     ): LocalOcrExtraction {
         val lines = rawText.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val lowerFull = rawText.lowercase()
@@ -799,7 +804,7 @@ object LandsOfJailOcrParser {
 
         // Home screen badge sits left of the top resource counters. This geometric
         // anchor recovers the power value without treating the resource row as power.
-        if (power == null && textBoxes.isNotEmpty()) {
+        if (power == null && textBoxes.isNotEmpty() && homePowerBadgeBackgroundConfirmed) {
             val homeBadge = homePowerBadgeFromCoordinates(textBoxes, imageWidth, imageHeight)
             val numeric = homeBadge?.let(::parseCompactNumeric)
             if (homeBadge != null && numeric != null) {
@@ -810,16 +815,17 @@ object LandsOfJailOcrParser {
                     incertain = false,
                     raisonIncertitude = null
                 )
-            } else if (textBoxes.any {
-                Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.text) &&
-                    it.left < imageWidth * 0.60f && it.top < imageHeight * 0.30f
-            }) {
+            } 
+        }
+        if (power == null && textBoxes.any {
+            Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.text) &&
+                it.left < imageWidth * 0.60f && it.top < imageHeight * 0.30f
+        }) {
                 uncertain.add(UncertainItem(
                     champ = "Puissance",
-                    valeurObservee = "Badge VIP visible, nombre non confirmé",
-                    raison = "Le badge bleu a été repéré, mais aucun entier groupé n'a été lu avec certitude. La puissance enregistrée est conservée."
+                    valeurObservee = if (homePowerBadgeBackgroundConfirmed) "Badge VIP visible, nombre non confirmé" else "Badge VIP visible, fond bleu non confirmé",
+                    raison = "Le badge de puissance doit être confirmé par son fond bleu et un entier groupé lisible. Aucune valeur incertaine ne remplace la puissance enregistrée."
                 ))
-            }
         }
 
         // Player profile-card badge: unlike the home screen, this value is in the
