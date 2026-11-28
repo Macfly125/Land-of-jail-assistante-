@@ -157,12 +157,14 @@ internal fun localizedBuildingName(language: AppLanguage, id: String): String = 
 internal fun localizedResourceName(language: AppLanguage, raw: String): String {
     val key = raw.lowercase()
     if (language == AppLanguage.IT) return when {
+        key.contains("argent liquide") || key.contains("cash") -> "Contanti"
         key.contains("nourriture") || key.contains("food") || key.contains("cibo") -> "Cibo"
         key.contains("bois") || key.contains("wood") || key.contains("legno") -> "Legno"
         key.contains("acier") || key.contains("steel") || key.contains("acciaio") -> "Acciaio"
         key.contains("essence") || key.contains("gasoline") || key.contains("benzina") || key.contains("carburante") -> "Benzina"
         key.contains("diamant") || key.contains("gem") -> "Diamanti"
-        key.contains("cash") || key == "or" || key.contains("gold") || key.contains("oro") || key.contains("altın") || key.contains("золото") || key.contains("金币") || key.contains("黄金") -> "Oro"
+        key.contains("argent liquide") || key.contains("cash") -> "Contanti"
+        key.contains("or (gold)") || key == "or" || key.contains("gold") || key.contains("oro") || key.contains("altın") || key.contains("золото") || key.contains("金币") || key.contains("黄金") -> "Oro"
         else -> raw
     }
     return when {
@@ -171,7 +173,11 @@ internal fun localizedResourceName(language: AppLanguage, raw: String): String {
         key.contains("acier") || key.contains("steel") -> localizedUiText(language, "Acier", "Steel", "Stahl", "Çelik", "Сталь", "钢材", "Acciaio")
         key.contains("essence") || key.contains("gasoline") -> localizedUiText(language, "Essence", "Gasoline", "Benzin", "Benzin", "Бензин", "汽油", "Benzina")
         key.contains("diamant") || key.contains("gem") -> localizedUiText(language, "Diamants", "Gems", "Diamanten", "Elmas", "Алмазы", "钻石", "Gemme")
-        key.contains("cash") || key == "or" || key.contains("gold") || key.contains("altın") || key.contains("золото") || key.contains("金币") || key.contains("黄金") -> localizedUiText(language, "Or", "Gold", "Gold", "Altın", "Золото", "金币", "Oro")
+        key.contains("argent liquide") || key.contains("cash") -> localizedUiText(language, "Argent liquide", "Cash", "Bargeld", "Nakit", "Наличные", "现金", "Contanti")
+        key.contains("or (gold)") || key == "or" || key.contains("gold") || key.contains("altın") || key.contains("золото") || key.contains("金币") || key.contains("黄金") -> localizedUiText(language, "Or", "Gold", "Gold", "Altın", "Золото", "金币", "Oro")
+        key.contains("gold card") || key.contains("carte en or") -> localizedUiText(language, "Carte en or", "Gold card", "Goldkarte", "Altın kart", "Золотая карта", "金卡", "Carta d'oro")
+        key.contains("stamina") || key.contains("endurance") -> localizedUiText(language, "Endurance", "Stamina", "Ausdauer", "Dayanıklılık", "Выносливость", "体力", "Resistenza")
+        key.contains("equipment exp") || key.contains("exp d'équipement") -> localizedUiText(language, "EXP d'équipement", "Equipment EXP", "Ausrüstungs-EP", "Ekipman EXP", "Опыт снаряжения", "装备经验", "EXP equipaggiamento")
         else -> raw
     }
 }
