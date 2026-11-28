@@ -98,10 +98,11 @@ object OcrImagePreprocessor {
                 val red = Color.red(pixel)
                 val green = Color.green(pixel)
                 val blue = Color.blue(pixel)
-                // Use RGB channels rather than a loose luminance-only test:
-                // a pale blue gradient can be very bright without being a white glyph.
-                // Keep antialiased white strokes while rejecting the blue background.
-                val ink = red >= 195 && green >= 195 && blue >= 200
+                val saturation = maxOf(red, green, blue) - minOf(red, green, blue)
+                // Require near-white RGB values and low saturation. A pale blue
+                // gradient can be bright, but it is still visibly blue; white
+                // glyphs and their antialiased edges remain close to neutral.
+                val ink = red >= 195 && green >= 195 && blue >= 200 && saturation <= 18
                 val value = if (ink) Color.BLACK else Color.WHITE
                 thresholded.setPixel(x, y, value)
             }
