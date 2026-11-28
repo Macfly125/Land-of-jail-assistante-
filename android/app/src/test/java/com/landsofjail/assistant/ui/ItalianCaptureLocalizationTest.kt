@@ -19,7 +19,7 @@ class ItalianCaptureLocalizationTest {
         assertEquals("Acciaio", localizedResourceName(AppLanguage.IT, "Steel"))
         assertEquals("Benzina", localizedResourceName(AppLanguage.IT, "Gasoline"))
         assertEquals("Diamanti", localizedResourceName(AppLanguage.IT, "Gems"))
-        assertEquals("Oro", localizedResourceName(AppLanguage.IT, "Gold"))
+        assertEquals("Contanti", localizedResourceName(AppLanguage.IT, "Argent liquide (Cash)"))
     }
 
     @Test
@@ -39,7 +39,7 @@ class ItalianCaptureLocalizationTest {
         assertEquals("Acciaio", localizedResourceName(AppLanguage.IT, "Acciaio"))
         assertEquals("Benzina", localizedResourceName(AppLanguage.IT, "Benzina"))
         assertEquals("Diamanti", localizedResourceName(AppLanguage.IT, "Diamanti"))
-        assertEquals("Oro", localizedResourceName(AppLanguage.IT, "Oro"))
-        assertEquals("Oro", localizedResourceName(AppLanguage.IT, "Cash / Or"))
+        assertEquals("Oro", localizedResourceName(AppLanguage.IT, "Carte en or (Gold Card)"))
+        assertEquals("Contanti", localizedResourceName(AppLanguage.IT, "Cash / Or"))
     }
 }
