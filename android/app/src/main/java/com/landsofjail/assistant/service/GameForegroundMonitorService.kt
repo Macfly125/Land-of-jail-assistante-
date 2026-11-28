@@ -165,6 +165,7 @@ class GameForegroundMonitorService : Service() {
     private var targetFilter: String = UsageStatsDetector.DEFAULT_GAME_PACKAGE_KEYWORD
     private var alwaysShowFloating: Boolean = true
     private var lastKnownForegroundPkg: String? = null
+    private var lastWideForegroundRefreshAtMillis: Long = 0L
     private var isCapturingNow: Boolean = false
     @Volatile private var autoCaptureIntervalMillis: Long = 10_000L
     @Volatile private var autoCaptureAwaitingAnalysis: Boolean = false
@@ -879,12 +880,32 @@ class GameForegroundMonitorService : Service() {
                     } else {
                         120_000L
                     }
-                    val fgPkg = withContext(Dispatchers.IO) {
+                    var fgPkg = withContext(Dispatchers.IO) {
                         UsageStatsDetector.getRecentForegroundPackage(applicationContext, eventWindow)
                     }
+
+                    // A 120-second window can become empty while the same game remains open.
+                    // In that case the cached package is useful, but it can also become stale
+                    // if Android omitted a PAUSED event when the player left the game.
+                    // Reconcile against a wider event history periodically so a resumed
+                    // launcher/other app replaces the cached game package.
+                    val now = System.currentTimeMillis()
+                    if (deviceAvailable && fgPkg == null && lastKnownForegroundPkg != null &&
+                        now - lastWideForegroundRefreshAtMillis >= 10_000L
+                    ) {
+                        lastWideForegroundRefreshAtMillis = now
+                        fgPkg = withContext(Dispatchers.IO) {
+                            UsageStatsDetector.getRecentForegroundPackage(
+                                applicationContext,
+                                24L * 60L * 60L * 1000L
+                            )
+                        }
+                    }
+
                     if (deviceAvailable && fgPkg != null) {
-                        // null means no fresh event (retain cache); blank means an explicit
-                        // pause/stop/lock event (clear cache so the game is no longer foreground).
+                        // null means no event in the current window; blank means an explicit
+                        // pause/stop/lock event. A wider reconciliation also detects another
+                        // app resuming when the short window has gone empty.
                         lastKnownForegroundPkg = fgPkg.takeIf { it.isNotBlank() }
                     }
                     val effectivePkg = if (deviceAvailable) {
