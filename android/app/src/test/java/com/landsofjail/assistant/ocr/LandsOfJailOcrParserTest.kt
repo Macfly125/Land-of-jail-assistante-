@@ -2010,6 +2010,24 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun recognizesItalianJapaneseAndKoreanBuildingPanelNames() {
+        val samples = listOf(
+            "Cucina\nLivello 6" to "kitchen",
+            "Magazzino\nLivello 7" to "warehouse",
+            "工場\nレベル 8" to "factory",
+            "倉庫\nレベル 9" to "warehouse",
+            "공장\n레벨 10" to "factory",
+            "막사\n레벨 11" to "barracks"
+        )
+        samples.forEach { (sample, expectedId) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            assertEquals("Le bâtiment doit être identifié pour : $sample", expectedId,
+                result.buildingLevels.singleOrNull()?.id)
+            assertEquals("Niv. ", result.buildingLevels.single().niveau.take(5))
+        }
+    }
+
+    @Test
     fun refusesBuildingLevelAssignmentWhenSeveralBuildingPanelsAreVisibleWithoutGeometry() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             "Kitchen\nLevel 6\nWarehouse\nLevel 12"
