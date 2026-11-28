@@ -3373,7 +3373,6 @@ private fun DashboardScreen(
 }
 
 
-@Composable
 private fun localizedHeroClassName(language: AppLanguage, rawClass: String?): String {
     val key = rawClass.orEmpty().trim().lowercase()
     val index = when (key) {
@@ -3393,6 +3392,7 @@ private fun localizedHeroClassName(language: AppLanguage, rawClass: String?): St
     }
 }
 
+@Composable
 private fun HeroPortraitFallback(typeTroupe: String?) {
     val classIcon = when (typeTroupe) {
         "Shieldbearer" -> "🛡️"
