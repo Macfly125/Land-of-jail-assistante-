@@ -3688,6 +3688,61 @@ private fun RobotsProfileSection(
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
+        Text(
+            localizedUiText(language, "Mes robots détectés", "My detected robots", "Meine erkannten Roboter", "Algılanan robotlarım", "Мои обнаруженные роботы", "已识别的机器人", "I miei robot rilevati"),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            localizedUiText(language, "Ces fiches reprennent uniquement les données de ton profil. Les conseils du catalogue sont affichés séparément.", "These cards show only your profile data. Catalogue recommendations are kept separate.", "Diese Karten zeigen nur deine Profildaten. Katalogempfehlungen werden getrennt angezeigt.", "Bu kartlar yalnızca profil verilerini gösterir. Katalog önerileri ayrı tutulur.", "В этих карточках указаны только данные вашего профиля. Советы каталога отображаются отдельно.", "这些卡片仅显示个人档案数据。目录建议会单独显示。", "Queste schede mostrano solo i dati del tuo profilo. I consigli del catalogo sono separati."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (robots.isEmpty()) {
+            Text(resourceUiText(language, "no_robot"), style = MaterialTheme.typography.bodySmall)
+        } else {
+            robots.forEach { robot ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("🤖", fontSize = 28.sp)
+                            Column(Modifier.weight(1f)) {
+                                Text(robot.nom, fontWeight = FontWeight.SemiBold)
+                                if (robot.niveau.isNotBlank()) Text("Niv. ${robot.niveau}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            TextButton(onClick = { onSaveRobots(robots.filterNot { it.id == robot.id }) }) {
+                                Text(resourceUiText(language, "remove"))
+                            }
+                        }
+                        val meta = listOf(robot.rarete, robot.puissance.takeIf { it.isNotBlank() }?.let { "Puissance $it" }).filterNotNull()
+                        if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                        if (robot.bonus.isNotBlank()) Text("Bonus : ${robot.bonus}", style = MaterialTheme.typography.bodySmall)
+                        if (robot.competences.isNotBlank()) Text("Compétences : ${robot.competences}", style = MaterialTheme.typography.bodySmall)
+                        RobotCatalog.find(robot.nom)?.let { reference ->
+                            val referenceDetails = listOfNotNull(
+                                reference.troopType.takeIf { it.isNotBlank() },
+                                reference.recommendedLevel.takeIf { it.isNotBlank() }?.let { "Conseil niv. $it" },
+                                reference.mode.takeIf { it.isNotBlank() }
+                            )
+                            if (referenceDetails.isNotEmpty()) {
+                                Text(
+                                    localizedUiText(language, "Référence : ", "Reference: ", "Referenz: ", "Referans: ", "Справка: ", "参考：", "Riferimento: ") + referenceDetails.joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (reference.maxWarSkill.isNotBlank()) Text("Conseil War : ${reference.maxWarSkill}", style = MaterialTheme.typography.bodySmall)
+                            if (reference.maxPilotSkill.isNotBlank()) Text("Conseil Pilot : ${reference.maxPilotSkill}", style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (robot.incertain) Text(
+                            localizedUiText(language, "Données à vérifier sur l’écran du jeu.", "Data must be checked against the game screen.", "Daten müssen im Spiel überprüft werden.", "Veriler oyun ekranında doğrulanmalı.", "Данные нужно сверить с экраном игры.", "数据需要与游戏画面核对。", "I dati devono essere verificati nel gioco."),
+                            color = Color(0xFFFBBF24),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            }
+        }
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(resourceUiText(language, "robot_inventory"), fontWeight = FontWeight.Bold)
@@ -3800,35 +3855,7 @@ private fun RobotsProfileSection(
                 }
             }
         }
-        if (robots.isEmpty()) {
-            Text(resourceUiText(language, "no_robot"), style = MaterialTheme.typography.bodySmall)
-        } else {
-            robots.forEach { robot ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("🤖", fontSize = 28.sp)
-                            Column(Modifier.weight(1f)) {
-                                Text(robot.nom, fontWeight = FontWeight.SemiBold)
-                                if (robot.niveau.isNotBlank()) Text("Niv. ${robot.niveau}", style = MaterialTheme.typography.bodySmall)
-                            }
-                            TextButton(onClick = { onSaveRobots(robots.filterNot { it.id == robot.id }) }) {
-                                Text(resourceUiText(language, "remove"))
-                            }
-                        }
-                        val meta = listOf(robot.rarete, robot.puissance.takeIf { it.isNotBlank() }?.let { "Puissance $it" }).filterNotNull()
-                        if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                        if (robot.bonus.isNotBlank()) Text("Bonus : ${robot.bonus}", style = MaterialTheme.typography.bodySmall)
-                        if (robot.competences.isNotBlank()) Text("Compétences : ${robot.competences}", style = MaterialTheme.typography.bodySmall)
-                        if (robot.incertain) Text(
-                            localizedUiText(language, "Données à vérifier sur l’écran du jeu.", "Data must be checked against the game screen.", "Daten müssen im Spiel überprüft werden.", "Veriler oyun ekranında doğrulanmalı.", "Данные нужно сверить с экраном игры.", "数据需要与游戏画面核对。", "I dati devono essere verificati nel gioco."),
-                            color = Color(0xFFFBBF24),
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            }
-        }
+
     }
 }
 
