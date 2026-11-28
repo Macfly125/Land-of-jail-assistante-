@@ -307,7 +307,7 @@ object LandsOfJailOcrParser {
             """(?:\\bforticlad\\s+lab\\b|\\blaboratoire\\s+forticlad\\b|\\blaboratorio\\s+forticlad\\b|\\bforticlad[- ]labor\\b|\\bforticlad\\s+laboratuvar[ıi]\\b|\\bлаборатория\\s+forticlad\\b|forticlad\\s*实验室)"""
         val forticladLabLabelRegex = Regex(forticladLabNames, RegexOption.IGNORE_CASE)
         val forticladInlineLevelRegex = Regex(
-            """(?:(?:$forticladLabNames)\\s*$buildingLevelLabels\\.?\\s*[:：#-]?\\s*([0-9]{1,2})|\\b$buildingLevelLabels\\.?\\s*[:：#-]?\\s*([0-9]{1,2})\\s*(?:$forticladLabNames))""",
+            """(?:(?:$forticladLabNames)\s*$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})|\b$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})\s*(?:$forticladLabNames))""",
             RegexOption.IGNORE_CASE
         )
 
