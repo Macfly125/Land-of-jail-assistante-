@@ -657,6 +657,24 @@ Food: 1200"""
     }
 
     @Test
+    fun doesNotUseTextOrderWhenOcrBoxesCannotLocateBothStatisticsHeaders() {
+        val boxesWithOneHeader = listOf(
+            OcrTextBox("Total des objets", 140, 10, 250, 35),
+            OcrTextBox("Bois", 20, 90, 90, 120),
+            OcrTextBox("6.6B", 155, 90, 210, 120),
+            OcrTextBox("7.0B", 310, 90, 365, 120)
+        )
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Total des objets Ressources totales Bois 6.6B 7.0B",
+            textBoxes = boxesWithOneHeader,
+            imageWidth = 450,
+            imageHeight = 160
+        )
+        assertTrue("Sans les deux en-têtes localisés, aucune valeur ne doit être affectée par ordre OCR",
+            result.resourceStatsRows.isEmpty())
+    }
+
+    @Test
     fun doesNotParseTwoColumnStatsWithoutBothHeaders() {
         val result = LandsOfJailOcrParser.parseLocalOcrText("Bois 6.6B 7.0B")
         assertTrue(result.resourceStatsRows.isEmpty())
