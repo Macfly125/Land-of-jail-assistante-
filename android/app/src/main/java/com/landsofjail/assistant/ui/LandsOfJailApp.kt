@@ -3374,6 +3374,25 @@ private fun DashboardScreen(
 
 
 @Composable
+private fun localizedHeroClassName(language: AppLanguage, rawClass: String?): String {
+    val key = rawClass.orEmpty().trim().lowercase()
+    val index = when (key) {
+        "shieldbearer", "shieldbearers", "shield bearer", "shield bearers", "déflecteur", "déflecteurs" -> 0
+        "bomber", "bombers", "bombardier", "bombardiers" -> 1
+        "shooter", "shooters", "tireur", "tireurs" -> 2
+        else -> return rawClass.orEmpty()
+    }
+    return when (language) {
+        AppLanguage.FR -> listOf("Déflecteur", "Bombardier", "Tireur")[index]
+        AppLanguage.EN -> listOf("Shieldbearer", "Bomber", "Shooter")[index]
+        AppLanguage.DE -> listOf("Schildträger", "Bomber", "Schütze")[index]
+        AppLanguage.TR -> listOf("Kalkanlı", "Bombacı", "Nişancı")[index]
+        AppLanguage.RU -> listOf("Щитоносец", "Бомбардировщик", "Стрелок")[index]
+        AppLanguage.ZH -> listOf("盾卫", "轰炸兵", "射手")[index]
+        AppLanguage.IT -> listOf("Difensore", "Bombardiere", "Tiratore")[index]
+    }
+}
+
 private fun HeroPortraitFallback(typeTroupe: String?) {
     val classIcon = when (typeTroupe) {
         "Shieldbearer" -> "🛡️"
@@ -3450,9 +3469,9 @@ private fun HeroesScreen(
                 )
                 val classFilters = listOf(
                     "Tous" to localizedUiText(language, "Tous", "All", "Alle", "Tümü", "Все", "全部", "Tutti"),
-                    "Shieldbearer" to localizedUiText(language, "Porteur de bouclier", "Shieldbearer", "Schildträger", "Kalkanlı", "Щитоносец", "盾卫", "Scudiero"),
-                    "Shooter" to localizedUiText(language, "Tireur", "Shooter", "Schütze", "Nişancı", "Стрелок", "射手", "Tiratore"),
-                    "Bomber" to localizedUiText(language, "Bombardier", "Bomber", "Bomber", "Bombacı", "Бомбардировщик", "轰炸兵", "Bombardiere")
+                    "Shieldbearer" to localizedHeroClassName(language, "Shieldbearer"),
+                    "Shooter" to localizedHeroClassName(language, "Shooter"),
+                    "Bomber" to localizedHeroClassName(language, "Bomber")
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(classFilters) { (troopClass, label) ->
@@ -3509,7 +3528,7 @@ private fun HeroesScreen(
                         }
                     }
                     Text(
-                        localizedAppText("${entry.rarete} · ${entry.saison} · ${entry.typeTroupe}"),
+                        localizedAppText("${entry.rarete} · ${entry.saison} · ${localizedHeroClassName(language, entry.typeTroupe)}"),
                         style = MaterialTheme.typography.bodySmall
                     )
                     if (hero != null) {
@@ -3596,7 +3615,7 @@ private fun HeroesScreen(
                     if (expandedHeroName == entry.nom) {
                         HorizontalDivider()
                         Text(localizedAppText(localizedAppText("Fiche de référence")), fontWeight = FontWeight.SemiBold)
-                        Text(localizedAppText(localizedAppText("Rareté : ${entry.rarete} · Saison : ${entry.saison} · Classe : ${entry.typeTroupe}")))
+                        Text(localizedAppText(localizedAppText("Rareté : ${entry.rarete} · Saison : ${entry.saison} · Classe : ${localizedHeroClassName(language, entry.typeTroupe)}")))
                         Text(localizedAppText(localizedAppText("Source : ${entry.sourceNiveau}")))
                         entry.usageWarObserve?.let { Text(localizedAppText(localizedAppText("Spécialité observée : $it"))) }
                         if (hero == null || hero.competences.isEmpty()) {
