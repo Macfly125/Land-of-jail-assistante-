@@ -652,27 +652,33 @@ object LandsOfJailOcrParser {
                 if (robotNameMatchesCurrentOrSplitLine && seenRobotKeys.add(normalizedRobot)) {
                     // Ne pas emprunter le niveau ou les statistiques du robot suivant
                     // lorsque plusieurs fiches sont visibles dans le même écran.
-                    val contextLimit = minOf(lines.size, index + 4)
-                    val nextRobotIndex = (index + 1 until contextLimit).firstOrNull { candidateIndex ->
+                    // La carte robot peut contenir plusieurs lignes descriptives avant ses statistiques.
+                    // On cherche les frontières sur une fenêtre plus large, puis on borne le contexte
+                    // à huit lignes maximum pour ne jamais aspirer tout le reste de l'écran.
+                    val contextLimit = minOf(lines.size, index + 8)
+                    val boundaryScanEnd = minOf(lines.size, index + 12)
+                    val nextRobotIndex = (index + 1 until boundaryScanEnd).firstOrNull { candidateIndex ->
                         val candidateText = lines.drop(candidateIndex).take(2).joinToString(" ")
                         val normalizedCandidate = " ${normalizeHeroText(candidateText)} "
                         knownRobotNames.any { candidateName ->
                             normalizedCandidate.contains(" ${normalizeHeroText(candidateName)} ")
                         }
                     }
-                    val nextBuildingPanelIndex = (index + 1 until contextLimit).firstOrNull { candidateIndex ->
+                    val nextBuildingPanelIndex = (index + 1 until boundaryScanEnd).firstOrNull { candidateIndex ->
                         buildingPanelLabelRegex.containsMatchIn(lines[candidateIndex])
                     }
-                    // Ne jamais emprunter un niveau de bâtiment, même si aucune autre fiche robot ne suit.
+                    // Ne jamais emprunter un niveau de bâtiment ou les détails du robot suivant.
                     val contextEnd = listOfNotNull(nextRobotIndex, nextBuildingPanelIndex).minOrNull() ?: contextLimit
-                    val context = lines.subList(index, maxOf(index + 1, contextEnd)).joinToString(" ")
+                    val context = lines.subList(index, maxOf(index + 1, minOf(contextEnd, contextLimit))).joinToString(" ")
                     val level = Regex("""(?:lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*[:：]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)
                     val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     val bonusText = Regex("""(?:bonus|buff|boost|bonus troop|troop bonus|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
-                    val skillText = Regex("""(?:skill|skills|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*([^,;。]{3,90})""", RegexOption.IGNORE_CASE)
+                    // Les compétences contiennent souvent des virgules : ne pas tronquer
+                    // au premier séparateur. Arrêter seulement devant un autre champ identifié.
+                    val skillText = Regex("""(?:skill|skills|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     val hasDetails = level != null || powerText.isNotBlank() || bonusText.isNotBlank() || skillText.isNotBlank()
                     robots.add(RobotRecord(
