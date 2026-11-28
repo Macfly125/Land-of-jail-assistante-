@@ -1529,7 +1529,7 @@ Magnet
     }
 
     @Test
-    fun recognizesGoldResourceLabelsInTurkishRussianAndChinese() {
+    fun recognizesCashResourceLabelsInTurkishRussianAndChinese() {
         val samples = listOf(
             "Nakit: 2500",
             "Наличные: 3500",
@@ -1540,7 +1540,7 @@ Magnet
         samples.forEach { sample ->
             val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
             val gold = result.resources.singleOrNull { it.nom == "Argent liquide (Cash)" }
-            assertNotNull("L'or doit être reconnu : $sample", gold)
+            assertNotNull("L'argent liquide doit être reconnu : $sample", gold)
             assertNotNull("La quantité doit être lue : $sample", gold?.quantiteNumerique)
         }
     }
@@ -1563,12 +1563,12 @@ Magnet
     @Test
     fun recognizesCashResourceLabelsInSupportedLanguages() {
         val samples = listOf(
-            "Gold: 1200",
-            "Or: 1200",
-            "Gold: 1200",
-            "Altın: 1200",
-            "Золото: 1200",
-            "金币：1200"
+            "Cash: 1200",
+            "Argent liquide: 1200",
+            "Liquid Cash: 1200",
+            "Nakit: 1200",
+            "Наличные: 1200",
+            "现金：1200"
         )
         samples.forEach { sample ->
             val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
@@ -1579,7 +1579,7 @@ Magnet
     }
 
     @Test
-    fun classifiesGoldResourceScreensInEnglishTurkishRussianAndChinese() {
+    fun classifiesCashResourceScreensInEnglishTurkishRussianAndChinese() {
         val samples = listOf(
             "Cash 1200",
             "Nakit 1200",
