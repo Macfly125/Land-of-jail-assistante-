@@ -311,9 +311,9 @@ object LandsOfJailOcrParser {
             """(?:(?:$forticladLabNames)\s*$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})|\b$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})\s*(?:$forticladLabNames))""",
             RegexOption.IGNORE_CASE
         )
-        // Autres bâtiments : extraction prudente uniquement si un seul panneau
-        // identifiable est présent dans le texte OCR. Plusieurs panneaux sans
-        // géométrie fiable = aucun niveau attribué.
+        // Les coordonnées OCR permettent d'associer chaque titre à son propre niveau,
+        // même lorsque plusieurs cartes de bâtiments sont visibles sur la capture.
+        // Sans géométrie, on conserve le comportement prudent : un seul bâtiment maximum.
         val buildingAliases = listOf(
             "kitchen" to """(?:kitchen|cuisine|cucina|küche|mutfak|кухня|厨房|キッチン|주방)""",
             "warehouse" to """(?:warehouse|entrep[oô]t|lagerhaus|magazzino|depo|склад|仓库|倉庫|창고)""",
@@ -332,7 +332,48 @@ object LandsOfJailOcrParser {
             if (lines.any(regex::containsMatchIn)) id to regex else null
         }
         val buildingLevels = mutableListOf<BuildingLevelRecord>()
-        if (detectedBuildingAliases.size == 1) {
+        val hasBuildingGeometry = textBoxes.isNotEmpty() && imageWidth > 0 && imageHeight > 0
+        if (hasBuildingGeometry) {
+            val levelBoxes = textBoxes.mapNotNull { box ->
+                explicitBuildingLevelRegex.find(box.text)?.groupValues?.get(1)?.let { level ->
+                    box to level
+                }
+            }
+            detectedBuildingAliases.forEach { (buildingId, buildingRegex) ->
+                val titleBoxes = textBoxes.filter { buildingRegex.containsMatchIn(it.text) }
+                titleBoxes.forEach { titleBox ->
+                    val sameBoxLevel = explicitBuildingLevelRegex.find(titleBox.text)?.groupValues?.get(1)
+                    val titleCenterX = (titleBox.left + titleBox.right) / 2f
+                    val titleCenterY = (titleBox.top + titleBox.bottom) / 2f
+                    val level = sameBoxLevel ?: levelBoxes
+                        .asSequence()
+                        .filter { (levelBox, _) -> levelBox != titleBox }
+                        .mapNotNull { (levelBox, value) ->
+                            val levelCenterX = (levelBox.left + levelBox.right) / 2f
+                            val levelCenterY = (levelBox.top + levelBox.bottom) / 2f
+                            val verticalGap = levelBox.top - titleBox.bottom
+                            val horizontalDistance = kotlin.math.abs(levelCenterX - titleCenterX)
+                            val maxVerticalGap = maxOf(140f, imageHeight * 0.12f)
+                            val maxHorizontalDistance = maxOf(
+                                90f,
+                                (titleBox.right - titleBox.left + levelBox.right - levelBox.left) * 0.65f
+                            )
+                            if (levelCenterY <= titleCenterY || verticalGap < -12 ||
+                                verticalGap > maxVerticalGap || horizontalDistance > maxHorizontalDistance
+                            ) null else {
+                                (verticalGap + horizontalDistance * 1.25f) to value
+                            }
+                        }
+                        .minByOrNull { it.first }
+                        ?.second
+                    if (level != null && buildingLevels.none { it.id == buildingId }) {
+                        val buildingName = buildingId.replace('_', ' ')
+                            .replaceFirstChar { it.uppercase() }
+                        buildingLevels.add(BuildingLevelRecord(buildingId, buildingName, "Niv. $level"))
+                    }
+                }
+            }
+        } else if (detectedBuildingAliases.size == 1) {
             val (buildingId, buildingRegex) = detectedBuildingAliases.single()
             val buildingLineIndex = lines.indexOfFirst(buildingRegex::containsMatchIn)
             if (buildingLineIndex >= 0) {
@@ -341,8 +382,8 @@ object LandsOfJailOcrParser {
                     ?.let(explicitBuildingLevelRegex::find)?.groupValues?.get(1)
                 val level = sameLineLevel ?: nextLineLevel
                 if (level != null) {
-                    val buildingName = buildingAliases.first { it.first == buildingId }.first
-                        .replace('_', ' ').replaceFirstChar { it.uppercase() }
+                    val buildingName = buildingId.replace('_', ' ')
+                        .replaceFirstChar { it.uppercase() }
                     buildingLevels.add(BuildingLevelRecord(buildingId, buildingName, "Niv. $level"))
                 }
             }
