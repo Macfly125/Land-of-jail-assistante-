@@ -162,6 +162,7 @@ internal fun localizedResourceName(language: AppLanguage, raw: String): String {
         key.contains("acier") || key.contains("steel") || key.contains("acciaio") -> "Acciaio"
         key.contains("essence") || key.contains("gasoline") || key.contains("benzina") || key.contains("carburante") -> "Benzina"
         key.contains("diamant") || key.contains("gem") -> "Diamanti"
+        key.contains("argent liquide") || key.contains("cash") -> "Contanti"
         key.contains("gold card") || key.contains("carte en or") -> "Carta d'oro"
         else -> raw
     }
@@ -187,7 +188,7 @@ private fun resourceIcon(raw: String): String {
         key.contains("acier") || key.contains("steel") || key.contains("iron") || key.contains("acciaio") -> "⚙️"
         key.contains("essence") || key.contains("gasoline") || key.contains("fuel") || key.contains("benzina") -> "⛽"
         key.contains("diamant") || key.contains("gem") -> "💎"
-        key.contains("gold") || key.contains("or") || key.contains("oro") || key.contains("cash") -> "🪙"
+        key.contains("gold") || key.contains("cash") || key.contains("argent liquide") -> "🪙"
         key.contains("forticlad") -> "🔷"
         key.contains("hyperalloy") || key.contains("hyperalliage") -> "🧩"
         else -> "📦"
