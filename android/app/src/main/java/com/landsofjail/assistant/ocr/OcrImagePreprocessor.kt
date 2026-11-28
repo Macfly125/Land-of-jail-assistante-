@@ -43,11 +43,16 @@ object OcrImagePreprocessor {
         val sampleStep = maxOf(1, (bottom - top) / 9)
         val sampleYs = (top until bottom step sampleStep).toList()
         val xStep = maxOf(1, source.width / 1200)
+        val scanWidth = scanRight - scanLeft
+        val scanHeight = bottom - top
+        val scanPixels = IntArray(scanWidth * scanHeight)
+        source.getPixels(scanPixels, 0, scanWidth, scanLeft, top, scanWidth, scanHeight)
         val blueColumns = mutableListOf<Int>()
 
         for (x in scanLeft until scanRight step xStep) {
+            val localX = x - scanLeft
             val blueSamples = sampleYs.count { y ->
-                val pixel = source.getPixel(x, y)
+                val pixel = scanPixels[(y - top) * scanWidth + localX]
                 val red = Color.red(pixel)
                 val green = Color.green(pixel)
                 val blue = Color.blue(pixel)
@@ -89,24 +94,29 @@ object OcrImagePreprocessor {
         val scale = POWER_BADGE_UPSCALE_FACTOR
         val outWidth = (cropWidth * scale).toInt().coerceAtLeast(1)
         val outHeight = (cropHeight * scale).toInt().coerceAtLeast(1)
-        val thresholded = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
-        for (y in 0 until outHeight) {
-            val sourceY = top + (y / scale).toInt().coerceIn(0, cropHeight - 1)
-            for (x in 0 until outWidth) {
-                val sourceX = cropLeft + (x / scale).toInt().coerceIn(0, cropWidth - 1)
-                val pixel = source.getPixel(sourceX, sourceY)
-                val red = Color.red(pixel)
-                val green = Color.green(pixel)
-                val blue = Color.blue(pixel)
-                val saturation = maxOf(red, green, blue) - minOf(red, green, blue)
-                // Require near-white RGB values and low saturation. A pale blue
-                // gradient can be bright, but it is still visibly blue; white
-                // glyphs and their antialiased edges remain close to neutral.
-                val ink = red >= 195 && green >= 195 && blue >= 200 && saturation <= 18
-                val value = if (ink) Color.BLACK else Color.WHITE
-                thresholded.setPixel(x, y, value)
-            }
+        // Bilinear enlargement preserves antialiased strokes before thresholding.
+        // Work on the small badge crop only; never resample the full screenshot here.
+        val sourceCrop = Bitmap.createBitmap(source, cropLeft, top, cropWidth, cropHeight)
+        val scaledCrop = Bitmap.createScaledBitmap(sourceCrop, outWidth, outHeight, true)
+        if (sourceCrop !== scaledCrop && !sourceCrop.isRecycled) sourceCrop.recycle()
+        val sourcePixels = IntArray(outWidth * outHeight)
+        scaledCrop.getPixels(sourcePixels, 0, outWidth, 0, 0, outWidth, outHeight)
+        if (!scaledCrop.isRecycled) scaledCrop.recycle()
+
+        val outputPixels = IntArray(outWidth * outHeight)
+        for (index in sourcePixels.indices) {
+            val pixel = sourcePixels[index]
+            val red = Color.red(pixel)
+            val green = Color.green(pixel)
+            val blue = Color.blue(pixel)
+            val saturation = maxOf(red, green, blue) - minOf(red, green, blue)
+            // Keep the conservative colour test for now: a looser global threshold
+            // would turn the pale-blue gradient into false black strokes.
+            val ink = red >= 195 && green >= 195 && blue >= 200 && saturation <= 18
+            outputPixels[index] = if (ink) Color.BLACK else Color.WHITE
         }
+        val thresholded = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
+        thresholded.setPixels(outputPixels, 0, outWidth, 0, 0, outWidth, outHeight)
         return PowerBadgeOcrCrop(thresholded, cropLeft, top, scale)
     }
 
@@ -116,17 +126,21 @@ object OcrImagePreprocessor {
     ): List<OcrTextBox> = boxes.map { box ->
         OcrTextBox(
             text = box.text,
-            left = crop.sourceLeft + (box.left / crop.scaleFactor).toInt(),
-            top = crop.sourceTop + (box.top / crop.scaleFactor).toInt(),
-            right = crop.sourceLeft + (box.right / crop.scaleFactor).toInt(),
-            bottom = crop.sourceTop + (box.bottom / crop.scaleFactor).toInt()
+            left = crop.sourceLeft + (box.left / crop.scaleFactor).roundToInt(),
+            top = crop.sourceTop + (box.top / crop.scaleFactor).roundToInt(),
+            right = crop.sourceLeft + (box.right / crop.scaleFactor).roundToInt(),
+            bottom = crop.sourceTop + (box.bottom / crop.scaleFactor).roundToInt()
         )
     }
 
     fun enhanceForOcr(source: Bitmap): Bitmap {
         require(source.width > 0 && source.height > 0)
-        val width = ceil(source.width * UPSCALE_FACTOR).toInt().coerceAtLeast(1)
-        val height = ceil(source.height * UPSCALE_FACTOR).toInt().coerceAtLeast(1)
+        // Bound the OCR helper bitmap to keep peak memory predictable on QHD+ devices.
+        // For unusually tall screenshots this may downscale; the original pass remains authoritative.
+        val maxDimension = maxOf(source.width, source.height)
+        val boundedScale = minOf(UPSCALE_FACTOR, 2400f / maxDimension)
+        val width = ceil(source.width * boundedScale).toInt().coerceAtLeast(1)
+        val height = ceil(source.height * boundedScale).toInt().coerceAtLeast(1)
         val enhanced = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
 
         val grayscale = ColorMatrix().apply { setSaturation(0f) }
