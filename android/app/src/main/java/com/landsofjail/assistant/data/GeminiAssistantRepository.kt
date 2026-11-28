@@ -151,7 +151,8 @@ class GeminiAssistantRepository(
         mimeType: String,
         imageLabel: String,
         playerRole: PlayerRole,
-        note: String?
+        note: String?,
+        language: AppLanguage = AppLanguage.FR
     ): ScreenshotAnalysis = withContext(Dispatchers.IO) {
         check(isRemoteBackendEnabled) {
             "Analyse visuelle distante désactivée : la capture sera traitée par le moteur OCR local."
@@ -160,6 +161,7 @@ class GeminiAssistantRepository(
             put("imageBase64", imageBase64)
             put("mimeType", mimeType)
             put("playerRole", playerRole.labelFr)
+            put("language", language.code)
             if (!note.isNullOrBlank()) put("note", note)
         }
 
