@@ -1905,6 +1905,7 @@ fun LandsOfJailAssistantApp(
                                 (it.piece + it.niveau).lowercase()
                             },
                             resourceStatsRows = localExtraction.resourceStatsRows,
+                            buildingLevels = localExtraction.buildingLevels,
                             champsIncertains = (remote.champsIncertains + localExtraction.uncertainItems)
                                 .distinctBy { normalizedKey(it.champ) + normalizedKey(it.valeurObservee) }
                         )
