@@ -513,6 +513,55 @@ fun PowerMetric.confirmedWardenLevel(): Int? {
     return niveauPrisonOuQG?.filter(Char::isDigit)?.toIntOrNull()
 }
 
+/**
+ * Merge OCR resource observations without allowing an uncertain or empty read
+ * to erase a previously confirmed quantity.
+ */
+fun mergeResourceRecords(existing: List<ResourceRecord>, incoming: List<ResourceRecord>): List<ResourceRecord> {
+    fun key(value: String): String = java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
+        .replace(Regex("[\\u0300-\\u036f]"), "")
+        .trim()
+        .lowercase()
+
+    val merged = linkedMapOf<String, ResourceRecord>()
+    existing.forEach { record ->
+        val normalized = key(record.nom)
+        if (normalized.isNotBlank()) merged[normalized] = record
+    }
+    incoming.forEach { fresh ->
+        val normalized = key(fresh.nom)
+        if (normalized.isBlank()) return@forEach
+        val previous = merged[normalized]
+        if (previous == null) {
+            merged[normalized] = fresh
+            return@forEach
+        }
+        val freshReliable = !fresh.incertain &&
+            fresh.quantiteTexte.isNotBlank() &&
+            !fresh.quantiteTexte.trim().equals("inconnu", ignoreCase = true) &&
+            (fresh.quantiteNumerique == null || (fresh.quantiteNumerique.isFinite() && fresh.quantiteNumerique >= 0.0))
+        val previousReliable = !previous.incertain &&
+            previous.quantiteTexte.isNotBlank() &&
+            !previous.quantiteTexte.trim().equals("inconnu", ignoreCase = true)
+        merged[normalized] = when {
+            freshReliable -> fresh.copy(
+                quantiteNumerique = fresh.quantiteNumerique ?: previous.quantiteNumerique,
+                quantiteTexte = fresh.quantiteTexte.ifBlank { previous.quantiteTexte },
+                raisonIncertitude = null,
+                incertain = false
+            )
+            previousReliable -> previous
+            else -> previous.copy(
+                quantiteNumerique = previous.quantiteNumerique ?: fresh.quantiteNumerique,
+                quantiteTexte = previous.quantiteTexte.ifBlank { fresh.quantiteTexte },
+                raisonIncertitude = fresh.raisonIncertitude ?: previous.raisonIncertitude,
+                incertain = true
+            )
+        }
+    }
+    return merged.values.toList()
+}
+
 /** Returns a resource quantity only when the OCR observation is confirmed and valid. */
 fun ResourceRecord.confirmedQuantity(): Double? {
     if (incertain) return null
