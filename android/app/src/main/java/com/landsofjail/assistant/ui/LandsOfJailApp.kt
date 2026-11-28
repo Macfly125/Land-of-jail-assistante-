@@ -162,6 +162,7 @@ internal fun localizedResourceName(language: AppLanguage, raw: String): String {
         key.contains("acier") || key.contains("steel") || key.contains("acciaio") -> "Acciaio"
         key.contains("essence") || key.contains("gasoline") || key.contains("benzina") || key.contains("carburante") -> "Benzina"
         key.contains("diamant") || key.contains("gem") -> "Diamanti"
+        key.contains("gold card") || key.contains("carte en or") -> "Carta d'oro"
         else -> raw
     }
     return when {
