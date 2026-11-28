@@ -313,7 +313,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun acceptsFiveDigitHomePowerWhenVipAndBlueBadgeAreConfirmed() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "12,345\\nVIP2",
+            rawText = "12,345\nVIP2",
             textBoxes = listOf(
                 OcrTextBox("12,345", 82, 205, 145, 238),
                 OcrTextBox("VIP2", 154, 204, 206, 239)
@@ -330,7 +330,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun ignoresVipAnchorOutsideHomeHudRegion() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "12,345\\nVIP4",
+            rawText = "12,345\nVIP4",
             textBoxes = listOf(
                 OcrTextBox("12,345", 82, 805, 145, 838),
                 OcrTextBox("VIP4", 154, 804, 206, 839)
