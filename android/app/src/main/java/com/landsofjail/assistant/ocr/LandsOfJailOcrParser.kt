@@ -870,20 +870,37 @@ object LandsOfJailOcrParser {
      * Une cellule manquante ne décale jamais les valeurs des lignes suivantes.
      */
     private fun parseResourceStatsRows(rawText: String, textBoxes: List<OcrTextBox>): List<ResourceStatsRow> {
+        // Alias des libellés de lignes du tableau : toutes les langues du jeu
+        // aboutissent au même nom canonique sans changer l'ordre des colonnes.
         val labels = listOf(
-            "Argent liquide" to "Cash / Or", "Nourriture" to "Nourriture (Food)",
-            "Bois" to "Bois (Wood)", "Acier" to "Acier (Steel)",
-            "Essence" to "Essence (Gasoline)", "Carte en or" to "Carte en or (Gold Card)",
-            "Endurance" to "Endurance (Stamina)", "EXP d'équipement" to "EXP d'équipement (Equipment EXP)",
-            "XP de héros" to "XP de héros (Hero XP)"
+            "Argent liquide" to "Cash / Or", "Cash" to "Cash / Or", "Gold" to "Cash / Or",
+            "Altın" to "Cash / Or", "Золото" to "Cash / Or", "金币" to "Cash / Or",
+            "黄金" to "Cash / Or", "Oro" to "Cash / Or",
+            "Nourriture" to "Nourriture (Food)", "Food" to "Nourriture (Food)",
+            "Nahrung" to "Nourriture (Food)", "Yiyecek" to "Nourriture (Food)",
+            "Еда" to "Nourriture (Food)", "食物" to "Nourriture (Food)", "Cibo" to "Nourriture (Food)",
+            "Bois" to "Bois (Wood)", "Wood" to "Bois (Wood)", "Holz" to "Bois (Wood)",
+            "Odun" to "Bois (Wood)", "Дерево" to "Bois (Wood)", "木材" to "Bois (Wood)", "Legno" to "Bois (Wood)",
+            "Acier" to "Acier (Steel)", "Steel" to "Acier (Steel)", "Stahl" to "Acier (Steel)",
+            "Çelik" to "Acier (Steel)", "Сталь" to "Acier (Steel)", "钢材" to "Acier (Steel)", "Acciaio" to "Acier (Steel)",
+            "Essence" to "Essence (Gasoline)", "Gasoline" to "Essence (Gasoline)",
+            "Benzin" to "Essence (Gasoline)", "Бензин" to "Essence (Gasoline)",
+            "汽油" to "Essence (Gasoline)", "Benzina" to "Essence (Gasoline)",
+            "Carte en or" to "Carte en or (Gold Card)", "Gold Card" to "Carte en or (Gold Card)",
+            "Endurance" to "Endurance (Stamina)", "Stamina" to "Endurance (Stamina)",
+            "Ausdauer" to "Endurance (Stamina)", "体力" to "Endurance (Stamina)",
+            "EXP d'équipement" to "EXP d'équipement (Equipment EXP)",
+            "Equipment EXP" to "EXP d'équipement (Equipment EXP)", "Ausrüstungs-EP" to "EXP d'équipement (Equipment EXP)",
+            "XP de héros" to "XP de héros (Hero XP)", "Hero XP" to "XP de héros (Hero XP)",
+            "Helden-EP" to "XP de héros (Hero XP)"
         )
         val numberRegex = Regex("(?:[0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+(?:[.,][0-9]+)?)[kmbKMB]?")
         val normalizedBoxes = textBoxes.filter { it.text.isNotBlank() && it.right > it.left && it.bottom > it.top }
         val objectsHeader = normalizedBoxes.firstOrNull {
-            Regex("total\\s+des\\s+objets|total\\s+items", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("total\\s+des\\s+objets|total\\s+items|totale\\s+oggetti|gesamt\\s+gegenstände|toplam\\s+öğe|всего\\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
         }
         val totalsHeader = normalizedBoxes.firstOrNull {
-            Regex("ressources\\s+totales|total\\s+resources", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("ressources\\s+totales|total\\s+resources|risorse\\s+totali|gesamte\\s+ressourcen|toplam\\s+kaynak|всего\\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
         }
 
         // La géométrie des boîtes est prioritaire : chaque quantité est affectée
@@ -934,8 +951,8 @@ object LandsOfJailOcrParser {
         // Le fallback textuel reste réservé aux appels sans aucune coordonnée.
         if (textBoxes.isNotEmpty()) return emptyList()
 
-        val hasObjectsHeader = Regex("total\\s+des\\s+objets|total\\s+items", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
-        val hasResourcesHeader = Regex("ressources\\s+totales|total\\s+resources", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        val hasObjectsHeader = Regex("total\\s+des\\s+objets|total\\s+items|totale\\s+oggetti|gesamt\\s+gegenstände|toplam\\s+öğe|всего\\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        val hasResourcesHeader = Regex("ressources\\s+totales|total\\s+resources|risorse\\s+totali|gesamte\\s+ressourcen|toplam\\s+kaynak|всего\\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
         if (!hasObjectsHeader || !hasResourcesHeader) return emptyList()
         val result = mutableListOf<ResourceStatsRow>()
         rawText.lines().forEach { rawLine ->
