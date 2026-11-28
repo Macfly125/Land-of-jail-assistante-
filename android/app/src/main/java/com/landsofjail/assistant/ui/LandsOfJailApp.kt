@@ -3316,6 +3316,12 @@ private fun DashboardScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
+                    if (!currentPower?.niveauLaboratoireForticlad.isNullOrBlank()) {
+                        Text(
+                            localizedAppText("Laboratoire Forticlad : ${currentPower?.niveauLaboratoireForticlad}"),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                     if (currentPower?.incertain == true) {
                         Text(
                             localizedAppText("Incertain : ${currentPower.raisonIncertitude ?: "lecture partielle"}"),
