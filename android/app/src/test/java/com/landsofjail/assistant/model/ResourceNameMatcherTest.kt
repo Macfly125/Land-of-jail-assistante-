@@ -39,4 +39,50 @@ class ResourceNameMatcherTest {
         assertFalse(ResourceNameMatcher.matchesWardenCost("Seafood", "food"))
         assertFalse(ResourceNameMatcher.matchesWardenCost("Wooden", "wood"))
     }
+    @Test
+    fun uncertainResourceReadDoesNotOverwriteConfirmedQuantity() {
+        val confirmed = ResourceRecord(
+            nom = "Nourriture",
+            quantiteTexte = "12.5M",
+            quantiteNumerique = 12_500_000.0,
+            incertain = false
+        )
+        val uncertain = ResourceRecord(
+            nom = "nourriture",
+            quantiteTexte = "125M",
+            quantiteNumerique = 125_000_000.0,
+            incertain = true,
+            raisonIncertitude = "Chiffres partiellement masqués"
+        )
+
+        val merged = mergeResourceRecords(listOf(confirmed), listOf(uncertain))
+
+        assertTrue(merged.single().quantiteTexte == "12.5M")
+        assertTrue(merged.single().quantiteNumerique == 12_500_000.0)
+        assertFalse(merged.single().incertain)
+    }
+
+    @Test
+    fun reliableResourceReadReplacesPreviousAndKeepsMissingNumericValue() {
+        val previous = ResourceRecord("Bois", "8M", 8_000_000.0)
+        val fresh = ResourceRecord("Bois", "9M", null, incertain = false)
+
+        val merged = mergeResourceRecords(listOf(previous), listOf(fresh)).single()
+
+        assertTrue(merged.quantiteTexte == "9M")
+        assertTrue(merged.quantiteNumerique == 8_000_000.0)
+        assertFalse(merged.incertain)
+    }
+
+    @Test
+    fun blankOrUnknownResourceReadCannotErasePreviousValue() {
+        val previous = ResourceRecord("Acier", "4M", 4_000_000.0)
+        val blank = ResourceRecord("Acier", "", null, incertain = true)
+
+        val merged = mergeResourceRecords(listOf(previous), listOf(blank)).single()
+
+        assertTrue(merged.quantiteTexte == "4M")
+        assertTrue(merged.quantiteNumerique == 4_000_000.0)
+    }
+
 }
