@@ -6,6 +6,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.landsofjail.assistant.model.PowerMetric
+import com.landsofjail.assistant.model.preferPowerMetric
 
 class LandsOfJailOcrParserTest {
 
@@ -2226,6 +2228,17 @@ Potential Coil x 8"""
             assertEquals("L'écran doit être classé comme bâtiment : $sample",
                 "batiments", result.detectedCategory)
         }
+    }
+
+    @Test
+    fun uncertainPowerObservationNeverReplacesConfirmedPower() {
+        val confirmed = PowerMetric("509 256 511", 509256511L, incertain = false)
+        val uncertain = PowerMetric("24.5M", 24500000L, incertain = true, raisonIncertitude = "Barre supérieure ambiguë")
+        assertEquals(confirmed, preferPowerMetric(confirmed, uncertain))
+        assertEquals(confirmed, preferPowerMetric(confirmed, null))
+        assertEquals(confirmed, preferPowerMetric(confirmed, PowerMetric("", null)))
+        assertEquals(uncertain, preferPowerMetric(null, uncertain))
+        assertEquals(confirmed, preferPowerMetric(uncertain, confirmed))
     }
 
 }
