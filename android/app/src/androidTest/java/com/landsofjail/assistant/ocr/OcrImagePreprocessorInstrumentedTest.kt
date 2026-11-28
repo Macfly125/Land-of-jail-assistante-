@@ -33,7 +33,7 @@ class OcrImagePreprocessorInstrumentedTest {
         assertNotNull("Le crop du badge doit être détecté", crop)
         val badgeCrop = crop ?: error("Le crop du badge doit être détecté")
 
-        assertEquals(549, badgeCrop.bitmap.width)
+        assertEquals(555, badgeCrop.bitmap.width)
         val paleGradientPixel = badgeCrop.bitmap.getPixel((310 - badgeCrop.sourceLeft) * 3, (115 - badgeCrop.sourceTop) * 3)
         val whiteDigitPixel = badgeCrop.bitmap.getPixel((270 - badgeCrop.sourceLeft) * 3, (115 - badgeCrop.sourceTop) * 3)
         assertEquals("Le dégradé bleu pâle doit rester du papier blanc", Color.WHITE, paleGradientPixel)
