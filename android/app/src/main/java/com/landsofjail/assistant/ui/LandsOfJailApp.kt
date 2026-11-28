@@ -215,6 +215,10 @@ private fun localizedCaptureSummary(item: ScreenshotAnalysis, language: AppLangu
             }
             add(if (language == AppLanguage.IT) "Risorse: $values" else localizedUiText(language, "Ressources : $values", "Resources: $values", "Ressourcen: $values", "Kaynaklar: $values", "Ресурсы: $values", "资源：$values", "Risorse: $values"))
         }
+        if (item.buildingLevels.isNotEmpty()) {
+            val levels = item.buildingLevels.joinToString(" · ") { "${it.nom}: ${it.niveau}" }
+            add(localizedUiText(language, "Bâtiments : ", "Buildings: ", "Gebäude: ", "Binalar: ", "Здания: ", "建筑：", "Edifici: ") + levels)
+        }
         if (item.resourceStatsRows.isNotEmpty()) {
             val objectLabel = localizedUiText(language, "Objets", "Items", "Objekte", "Ögeler", "Предметы", "物品", "Oggetti")
             val totalLabel = localizedUiText(language, "Total ressources", "Total resources", "Ressourcen gesamt", "Toplam kaynak", "Всего ресурсов", "资源总量", "Risorse totali")
@@ -1718,6 +1722,7 @@ fun LandsOfJailAssistantApp(
                     (it.piece + it.niveau).lowercase()
                 },
                 resourceStatsRows = localExtraction.resourceStatsRows,
+                buildingLevels = localExtraction.buildingLevels,
                 champsIncertains = (remoteResult.champsIncertains + localExtraction.uncertainItems)
                     .distinctBy { normalizedKey(it.champ) + normalizedKey(it.valeurObservee) }
             )
@@ -1731,6 +1736,7 @@ fun LandsOfJailAssistantApp(
             localExtraction.resources.isNotEmpty() ||
             localExtraction.robots.isNotEmpty() ||
             localExtraction.equipment.isNotEmpty() ||
+            localExtraction.buildingLevels.isNotEmpty() ||
             localExtraction.detectedCategory == "robots" ||
             localExtraction.detectedCategory == "ressources" ||
             localExtraction.detectedCategory == "equipements"
@@ -1756,6 +1762,7 @@ fun LandsOfJailAssistantApp(
                 robots = localExtraction.robots,
                 equipements = localExtraction.equipment,
                 resourceStatsRows = localExtraction.resourceStatsRows,
+                buildingLevels = localExtraction.buildingLevels,
                 champsIncertains = localExtraction.uncertainItems + UncertainItem(
                     "Analyse en ligne",
                     "Indisponible",
@@ -1928,6 +1935,7 @@ fun LandsOfJailAssistantApp(
                         robots = localExtraction.robots,
                         equipements = localExtraction.equipment,
                         resourceStatsRows = localExtraction.resourceStatsRows,
+                        buildingLevels = localExtraction.buildingLevels,
                         champsIncertains = localExtraction.uncertainItems
                     )
                 }
