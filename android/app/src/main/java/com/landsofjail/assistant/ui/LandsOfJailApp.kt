@@ -1718,8 +1718,7 @@ fun LandsOfJailAssistantApp(
                 id = UUID.randomUUID().toString(),
                 analyzedAtIso = timestamp,
                 imageUriString = "",
-                puissance = remoteResult.puissance?.takeIf { it.puissanceTotaleTexte.isNotBlank() }
-                    ?: localExtraction.power,
+                puissance = preferPowerMetric(remoteResult.puissance, localExtraction.power),
                 ressources = mergeResourceRecords(localExtraction.resources, remoteResult.ressources),
                 heros = mergeHeroRecords(localExtraction.heroes, remoteResult.heros),
                 robots = mergeRobotRecords(localExtraction.robots, remoteResult.robots),
@@ -1895,8 +1894,7 @@ fun LandsOfJailAssistantApp(
                         language = currentLang
                     ).let { remote ->
                         remote.copy(
-                            puissance = remote.puissance?.takeIf { it.puissanceTotaleTexte.isNotBlank() }
-                                ?: localExtraction.power,
+                            puissance = preferPowerMetric(remote.puissance, localExtraction.power),
                             ressources = mergeResourceRecords(remote.ressources, localExtraction.resources),
                             heros = mergeHeroRecords(remote.heros, localExtraction.heroes),
                             robots = mergeRobotRecords(remote.robots, localExtraction.robots),
