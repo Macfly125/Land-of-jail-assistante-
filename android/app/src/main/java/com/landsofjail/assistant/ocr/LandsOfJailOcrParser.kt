@@ -97,6 +97,32 @@ object LandsOfJailOcrParser {
                 if (!enhancedBitmap.isRecycled) enhancedBitmap.recycle()
             }
         }
+
+        // Dedicated home-power pass: first locate VIP in the normal OCR result,
+        // then isolate the blue pill, remove its left-side fist icon, upscale 3x,
+        // and threshold white digits to dark ink on a white background.
+        val vipAnchor = boxes.firstOrNull {
+            Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+        }
+        if (vipAnchor != null) {
+            val badgeCrop = runCatching {
+                OcrImagePreprocessor.createHomePowerBadgeCrop(bitmap, vipAnchor)
+            }.getOrNull()
+            if (badgeCrop != null) {
+                try {
+                    val badgeBoxes = runCatching {
+                        recognizeWith(
+                            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS),
+                            badgeCrop.bitmap
+                        )
+                    }.getOrDefault(emptyList())
+                    boxes += OcrImagePreprocessor.mapPowerBadgeBoxesToOriginal(badgeBoxes, badgeCrop)
+                } finally {
+                    if (!badgeCrop.bitmap.isRecycled) badgeCrop.bitmap.recycle()
+                }
+            }
+        }
+
         val unique = boxes
             .distinctBy { box -> box.text.trim().lowercase() to (box.left / 8 to box.top / 8) }
             .sortedWith(compareBy<OcrTextBox> { it.top }.thenBy { it.left })
@@ -784,6 +810,15 @@ object LandsOfJailOcrParser {
                     incertain = false,
                     raisonIncertitude = null
                 )
+            } else if (textBoxes.any {
+                Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.text) &&
+                    it.left < imageWidth * 0.60f && it.top < imageHeight * 0.30f
+            }) {
+                uncertain.add(UncertainItem(
+                    champ = "Puissance",
+                    valeurObservee = "Badge VIP visible, nombre non confirmé",
+                    raisonIncertitude = "Le badge bleu a été repéré, mais aucun entier groupé n'a été lu avec certitude. La puissance enregistrée est conservée."
+                ))
             }
         }
 
