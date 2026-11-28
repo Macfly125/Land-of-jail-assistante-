@@ -85,10 +85,12 @@ object LandsOfJailOcrParser {
     suspend fun recognizeBitmapDetailed(bitmap: Bitmap): OcrRecognition {
         val boxes = mutableListOf<OcrTextBox>()
         var homePowerBadgeBackgroundConfirmed = false
-        val recognizers = listOf(latinRecognizer, chineseRecognizer, japaneseRecognizer, koreanRecognizer)
-        for (recognizer in recognizers) {
+        val recognizerFactories: List<() -> TextRecognizer> = listOf(
+            { latinRecognizer }, { chineseRecognizer }, { japaneseRecognizer }, { koreanRecognizer }
+        )
+        for (createRecognizer in recognizerFactories) {
             // A script-specific model failure must not discard successful Latin/CJK output.
-            val recognized = runCatching { recognizeWith(recognizer, bitmap) }.getOrDefault(emptyList())
+            val recognized = runCatching { recognizeWith(createRecognizer(), bitmap) }.getOrDefault(emptyList())
             boxes += recognized
         }
 
