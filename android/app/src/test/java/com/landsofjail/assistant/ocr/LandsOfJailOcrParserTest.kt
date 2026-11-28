@@ -1990,6 +1990,35 @@ Potential Coil x 8"""
     }
  
     @Test
+    fun extractsExplicitLevelForSingleLocalizedBuildingPanel() {
+        val samples = listOf(
+            "Kitchen\nLevel 6" to "kitchen",
+            "Cuisine Niveau 7" to "kitchen",
+            "Küche\nStufe 8" to "kitchen",
+            "Depo\nSeviye 9" to "warehouse",
+            "Казармы\nУровень 10" to "barracks",
+            "医疗站\n等级 11" to "infirmary",
+            "Command Center Level 12" to "command_center",
+            "工厂\n等级 13" to "factory"
+        )
+        samples.forEach { (sample, expectedId) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            assertEquals("Le bâtiment doit être identifié pour : $sample", expectedId,
+                result.buildingLevels.singleOrNull()?.id)
+            assertTrue(result.buildingLevels.single().niveau.startsWith("Niv. "))
+        }
+    }
+
+    @Test
+    fun refusesBuildingLevelAssignmentWhenSeveralBuildingPanelsAreVisibleWithoutGeometry() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Kitchen\nLevel 6\nWarehouse\nLevel 12"
+        )
+        assertTrue("Sans géométrie fiable, aucun niveau ne doit être attribué entre plusieurs panneaux",
+            result.buildingLevels.isEmpty())
+    }
+
+    @Test
     fun doesNotBorrowBuildingLevelForRobotDetails() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             "Phantom Cat\nKitchen\nLevel 6"
