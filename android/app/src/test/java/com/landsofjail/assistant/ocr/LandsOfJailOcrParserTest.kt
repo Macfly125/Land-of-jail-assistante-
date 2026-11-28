@@ -2063,7 +2063,7 @@ Potential Coil x 8"""
             rawText = "Kitchen\\nLevel 6\\nWarehouse",
             textBoxes = listOf(
                 OcrTextBox("Kitchen", 30, 100, 180, 140),
-                OcrTextBox("Level 6", 600, 152, 680, 185),
+                OcrTextBox("Level 6", 300, 152, 380, 185),
                 OcrTextBox("Warehouse", 570, 100, 800, 140)
             ),
             imageWidth = 1000,
