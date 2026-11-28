@@ -55,6 +55,48 @@ object LandsOfJailOcrParser {
         TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
     }
 
+    /**
+     * ML Kit may split the VIP label and its level into adjacent text boxes.
+     * Rebuild the anchor only when the digit box is immediately right and aligned.
+     */
+    private fun findHomeVipAnchor(
+        boxes: List<OcrTextBox>,
+        imageWidth: Int,
+        imageHeight: Int
+    ): OcrTextBox? {
+        if (imageWidth <= 0 || imageHeight <= 0) return null
+        val combinedPattern = Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE)
+        boxes.firstOrNull {
+            combinedPattern.containsMatchIn(it.text) &&
+                it.left >= 0 && it.left < imageWidth * 0.60f &&
+                it.top >= 0 && it.top < imageHeight * 0.30f
+        }?.let { return it }
+
+        val labels = boxes.filter {
+            it.text.trim().equals("VIP", ignoreCase = true) &&
+                it.left >= 0 && it.left < imageWidth * 0.60f &&
+                it.top >= 0 && it.top < imageHeight * 0.30f
+        }
+        val digitPattern = Regex("""^\d{1,2}$""")
+        return labels.asSequence().mapNotNull { label ->
+            val centerY = (label.top + label.bottom) / 2f
+            val labelHeight = (label.bottom - label.top).coerceAtLeast(1)
+            boxes.asSequence()
+                .filter { digit ->
+                    digitPattern.matches(digit.text.trim()) &&
+                        digit.left >= label.right &&
+                        digit.left - label.right <= maxOf(labelHeight * 1.5f, imageWidth * 0.025f) &&
+                        kotlin.math.abs((digit.top + digit.bottom) / 2f - centerY) <=
+                            maxOf(labelHeight * 0.75f, imageHeight * 0.008f)
+                }
+                .minByOrNull { it.left }
+                ?.let { digit ->
+                    OcrTextBox("VIP" + digit.text.trim(), label.left,
+                        minOf(label.top, digit.top), digit.right, maxOf(label.bottom, digit.bottom))
+                }
+        }.firstOrNull()
+    }
+
     // Le scanner local doit suivre le catalogue complet : une liste codée en dur
     // de quelques héros faisait classer les autres captures comme « autre ».
     private val KNOWN_HEROES = HeroCatalog.entries
@@ -113,11 +155,7 @@ object LandsOfJailOcrParser {
         // Dedicated home-power pass: first locate VIP in the normal OCR result,
         // then isolate the blue pill, remove its left-side fist icon, upscale 3x,
         // and threshold white digits to dark ink on a white background.
-        val vipAnchor = boxes.firstOrNull {
-            Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.text) &&
-                it.left >= 0 && it.left < bitmap.width * 0.60f &&
-                it.top >= 0 && it.top < bitmap.height * 0.30f
-        }
+        val vipAnchor = findHomeVipAnchor(boxes, bitmap.width, bitmap.height)
         if (vipAnchor != null) {
             val badgeCrop = runCatching {
                 OcrImagePreprocessor.createHomePowerBadgeCrop(bitmap, vipAnchor)
@@ -265,16 +303,10 @@ object LandsOfJailOcrParser {
 
         // VIP is the stable HUD anchor: power is the grouped integer immediately
         // to its left, on the same visual row. K/M/B counters are never accepted.
-        val vipPattern = Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE)
         val groupedInteger = Regex("""^\d{1,3}(?:[.,\s]\d{3})+$""")
-        val vipBoxes = boxes.filter { box ->
-            vipPattern.containsMatchIn(box.text) &&
-                box.left < imageWidth * 0.60f &&
-                box.top < imageHeight * 0.30f
-        }
-        if (vipBoxes.isEmpty()) return null
+        val vip = findHomeVipAnchor(boxes, imageWidth, imageHeight) ?: return null
 
-        return vipBoxes.asSequence().mapNotNull { vip ->
+        return sequenceOf(vip).mapNotNull { vip ->
             val vipCenterY = (vip.top + vip.bottom) / 2f
             val vipHeight = (vip.bottom - vip.top).coerceAtLeast(1)
             boxes.asSequence()
