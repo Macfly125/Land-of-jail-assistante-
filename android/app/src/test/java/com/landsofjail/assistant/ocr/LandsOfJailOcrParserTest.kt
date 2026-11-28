@@ -1293,6 +1293,23 @@ Stahl
     }
 
     @Test
+    fun readsRobotLevelsPowerAndSkillsInJapaneseAndKorean() {
+        val japanese = LandsOfJailOcrParser.parseLocalOcrText(
+            "Ranger\nレベル 32\n戦力: 150\nスキル: 迅速な攻撃"
+        ).robots.single()
+        assertEquals("32", japanese.niveau)
+        assertEquals("150", japanese.puissance)
+        assertTrue(japanese.competences.contains("迅速な攻撃"))
+
+        val korean = LandsOfJailOcrParser.parseLocalOcrText(
+            "Ranger\n레벨 33\n전투력: 155\n스킬: 신속 공격"
+        ).robots.single()
+        assertEquals("33", korean.niveau)
+        assertEquals("155", korean.puissance)
+        assertTrue(korean.competences.contains("신속 공격"))
+    }
+
+    @Test
     fun readsTotalPowerWithSpanishAndJapaneseLabels() {
         val spanish = LandsOfJailOcrParser.parseLocalOcrText("Potencia: 82,5M")
         assertEquals(82_500_000L, spanish.power?.puissanceTotaleNumerique)
