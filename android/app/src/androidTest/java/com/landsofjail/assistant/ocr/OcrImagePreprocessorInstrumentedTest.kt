@@ -1,0 +1,45 @@
+package com.landsofjail.assistant.ocr
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class OcrImagePreprocessorInstrumentedTest {
+
+    @Test
+    fun powerCropKeepsPaleRightEdgeAndRejectsBlueBackgroundAsWhiteInk() {
+        val source = Bitmap.createBitmap(720, 400, Bitmap.Config.ARGB_8888)
+        source.eraseColor(Color.BLACK)
+
+        for (x in 100 until 291) {
+            for (y in 90 until 141) source.setPixel(x, y, Color.rgb(80, 130, 220))
+        }
+        for (x in 291 until 328) {
+            for (y in 90 until 141) source.setPixel(x, y, Color.rgb(220, 232, 248))
+        }
+        for (x in 260 until 281) {
+            for (y in 104 until 127) source.setPixel(x, y, Color.WHITE)
+        }
+
+        val crop = OcrImagePreprocessor.createHomePowerBadgeCrop(
+            source,
+            OcrTextBox("VIP4", 330, 100, 380, 130)
+        )
+        assertNotNull("Le crop du badge doit être détecté", crop)
+        crop!!
+
+        assertEquals(549, crop.bitmap.width)
+        val paleGradientPixel = crop.bitmap.getPixel((310 - crop.sourceLeft) * 3, (115 - crop.sourceTop) * 3)
+        val whiteDigitPixel = crop.bitmap.getPixel((270 - crop.sourceLeft) * 3, (115 - crop.sourceTop) * 3)
+        assertEquals("Le dégradé bleu pâle doit rester du papier blanc", Color.WHITE, paleGradientPixel)
+        assertEquals("Les chiffres blancs doivent devenir de l'encre noire", Color.BLACK, whiteDigitPixel)
+
+        crop.bitmap.recycle()
+        source.recycle()
+    }
+}
