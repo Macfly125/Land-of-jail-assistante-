@@ -315,17 +315,17 @@ object LandsOfJailOcrParser {
         // identifiable est présent dans le texte OCR. Plusieurs panneaux sans
         // géométrie fiable = aucun niveau attribué.
         val buildingAliases = listOf(
-            "kitchen" to """(?:kitchen|cuisine|cucina|küche|mutfak|кухня|厨房)""",
-            "warehouse" to """(?:warehouse|entrep[oô]t|lagerhaus|depo|склад|仓库)""",
-            "barracks" to """(?:barracks|caserne|kaserne|kışla|казармы|兵营)""",
-            "infirmary" to """(?:medical\s+station|infirmary|infirmerie|medizinische\s+station|tıbbi\s+istasyon|медпункт|医疗站)""",
-            "command_center" to """(?:command\s+center|centre\s+de\s+commandement|kommandozentrum|komuta\s+merkezi|командный\s+центр|指挥中心)""",
-            "gate" to """(?:gate|porte|tor|kapı|ворота|大门)""",
-            "robot_center" to """(?:robot\s+center|centre\s+robot|roboterzentrum|robot\s+merkezi|центр\s+роботов|机器人中心)""",
-            "yard" to """(?:yard|cour|hof|avlu|двор|院子)""",
-            "cell" to """(?:cell|cellule|zelle|hücre|камера|牢房)""",
-            "comms" to """(?:comms|communication\s+center|kommunikationszentrum|iletişim\s+merkezi|центр\s+связи|通讯中心)""",
-            "factory" to """(?:factory|usine|fabrik|fabrika|завод|工厂)"""
+            "kitchen" to """(?:kitchen|cuisine|cucina|küche|mutfak|кухня|厨房|キッチン|주방)""",
+            "warehouse" to """(?:warehouse|entrep[oô]t|lagerhaus|magazzino|depo|склад|仓库|倉庫|창고)""",
+            "barracks" to """(?:barracks|caserne|kaserne|caserma|kışla|казармы|兵营|兵舎|막사)""",
+            "infirmary" to """(?:medical\s+station|infirmary|infirmerie|infermeria|medizinische\s+station|tıbbi\s+istasyon|медпункт|医疗站|医療所|의무실)""",
+            "command_center" to """(?:command\s+center|centre\s+de\s+commandement|centro\s+di\s+comando|kommandozentrum|komuta\s+merkezi|командный\s+центр|指挥中心|司令部|지휘\s*센터)""",
+            "gate" to """(?:gate|porte|cancello|tor|kapı|ворота|大门|門|관문)""",
+            "robot_center" to """(?:robot\s+center|centre\s+robot|centro\s+robot|roboterzentrum|robot\s+merkezi|центр\s+роботов|机器人中心|ロボットセンター|로봇\s*센터)""",
+            "yard" to """(?:yard|cour|cortile|hof|avlu|двор|院子|中庭|마당)""",
+            "cell" to """(?:cell|cellule|cella|zelle|hücre|камера|牢房|独房|감방)""",
+            "comms" to """(?:comms|communication\s+center|centro\s+comunicazioni|kommunikationszentrum|iletişim\s+merkezi|центр\s+связи|通讯中心|通信センター|통신\s*센터)""",
+            "factory" to """(?:factory|usine|fabbrica|fabrik|fabrika|завод|工厂|工場|공장)"""
         )
         val detectedBuildingAliases = buildingAliases.mapNotNull { (id, pattern) ->
             val regex = Regex("""(?:^|[^\p{L}\p{N}])(?:$pattern)(?:$|[^\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
