@@ -1967,7 +1967,9 @@ Potential Coil x 8"""
         val result = LandsOfJailOcrParser.parseLocalOcrText("Forticlad Lab\nLevel 6")
 
         assertEquals("forticlad_lab", result.detectedCategory)
-        assertNull("Le niveau du laboratoire Forticlad ne doit pas devenir le niveau du QG", result.power)
+        assertNull("Le niveau du laboratoire Forticlad ne doit pas devenir le niveau du QG",
+            result.power?.niveauPrisonOuQG)
+        assertEquals("Niv. 6", result.power?.niveauLaboratoireForticlad)
     }
  
     @Test
