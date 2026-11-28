@@ -78,7 +78,10 @@ object OcrImagePreprocessor {
         if (pillWidth < 45 || pillWidth > source.width * 0.48f) return null
 
         val cropLeft = (pill.first + pillWidth * 0.24f).toInt().coerceAtMost(pill.last - 12)
-        val cropRight = pill.last.coerceAtLeast(cropLeft + 1)
+        // The blue gradient can become too pale for the colour scan near the
+        // right edge. VIP is a stronger geometric boundary: include everything
+        // up to just before it so the final power digits are never clipped.
+        val cropRight = scanRight.coerceIn(cropLeft + 1, source.width)
         val cropWidth = cropRight - cropLeft
         val cropHeight = bottom - top
         if (cropWidth < 24 || cropHeight < 8) return null
@@ -95,11 +98,10 @@ object OcrImagePreprocessor {
                 val red = Color.red(pixel)
                 val green = Color.green(pixel)
                 val blue = Color.blue(pixel)
-                val luminance = (red * 0.299f + green * 0.587f + blue * 0.114f)
-                val saturation = maxOf(red, green, blue) - minOf(red, green, blue)
-                // White/near-white glyph pixels become black ink; the blue gradient
-                // and icon background become white paper for ML Kit.
-                val ink = luminance >= 150f && saturation <= 75
+                // Use RGB channels rather than a loose luminance-only test:
+                // a pale blue gradient can be very bright without being a white glyph.
+                // Keep antialiased white strokes while rejecting the blue background.
+                val ink = red >= 195 && green >= 195 && blue >= 200
                 val value = if (ink) Color.BLACK else Color.WHITE
                 thresholded.setPixel(x, y, value)
             }
