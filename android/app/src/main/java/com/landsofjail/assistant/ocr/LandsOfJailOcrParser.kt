@@ -176,7 +176,10 @@ object LandsOfJailOcrParser {
         imageHeight: Int
     ): String? {
         if (boxes.isEmpty() || imageWidth <= 0 || imageHeight <= 0) return null
-        val compactNumber = Regex("""\b[0-9]+(?:[.,][0-9]+)?\s*[KMB]\b""", RegexOption.IGNORE_CASE)
+        val powerNumber = Regex(
+            """^(?:[0-9]+(?:[.,][0-9]+)?\s*[KMB]|[0-9]{1,3}(?:[\\s.,][0-9]{3}){2,3})$""",
+            RegexOption.IGNORE_CASE
+        )
         // Require profile-specific anchors. A lone "Eliminations" label can occur
         // in other screens and must never turn a nearby quantity into player power.
         val hasPlayerId = boxes.any {
@@ -197,13 +200,16 @@ object LandsOfJailOcrParser {
         return boxes.asSequence()
             .filter { box ->
                 val centerY = (box.top + box.bottom) / 2f
-                centerY in minY..anchorY &&
+                // La puissance doit être entièrement au-dessus de la ligne
+                // d'éliminations : un compteur aligné sur cette ligne est exclu.
+                box.bottom <= eliminationBox.top &&
+                    centerY in minY..anchorY &&
                     box.left >= imageWidth * 0.30f &&
                     box.left <= imageWidth * 0.90f &&
                     box.right <= imageWidth * 0.95f
             }
             .mapNotNull { box ->
-                compactNumber.find(box.text)?.value?.trim()
+                box.text.trim().takeIf(powerNumber::matches)
             }
             .firstOrNull()
     }
