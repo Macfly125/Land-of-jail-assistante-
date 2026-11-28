@@ -505,16 +505,16 @@ object LandsOfJailOcrParser {
         }
 
         val resourcePatterns = listOf(
-            "Nourriture (Food)" to Regex("""(?<![\\p{L}\\p{N}])(?:nourriture|food|vivres|nahrung|yiyecek|еда|食物|cibo)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Bois (Wood)" to Regex("""(?<![\\p{L}\\p{N}])(?:bois|wood|lumber|holz|odun|дерево|木材|legno)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Acier (Steel)" to Regex("""(?<![\\p{L}\\p{N}])(?:acier|steel|fer|iron|stahl|çelik|сталь|钢材|acciaio)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Essence (Gasoline)" to Regex("""(?<![\\p{L}\\p{N}])(?:essence|gasoline|fuel|p[ée]trole|benzina|carburante|benzin|бензин|汽油)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Diamants (Gems)" to Regex("""(?<![\\p{L}\\p{N}])(?:diamanti|diamants?|diamonds?|gemmes?|gems?|diamanten|elmas|алмазы|钻石|宝石)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Argent liquide (Cash)" to Regex("""(?<![\\p{L}\\p{N}])(?:cash|argent\s+liquide|liquid\s+cash|bargeld|nakit|наличные|现金|contanti)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Carte en or (Gold Card)" to Regex("""(?<![\\p{L}\\p{N}])(?:carte\s+en\s+or|gold\s+card|golden\s+card)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Endurance (Stamina)" to Regex("""(?<![\\p{L}\\p{N}])(?:endurance|stamina|ausdauer|resistenza|выносливость|体力)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "EXP d'équipement (Equipment EXP)" to Regex("""(?<![\\p{L}\\p{N}])(?:exp\s+d['’]équipement|equipment\s+exp|equipment\s+experience|ausrüstungs-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "XP de héros (Hero XP)" to Regex("""(?<![\\p{L}\\p{N}])(?:xp\s+de\s+h[ée]ros|hero\s+xp|hero\s+experience|helden-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE)
+            "Nourriture (Food)" to Regex("""(?<![\p{L}\p{N}])(?:nourriture|food|vivres|nahrung|yiyecek|еда|食物|cibo)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Bois (Wood)" to Regex("""(?<![\p{L}\p{N}])(?:bois|wood|lumber|holz|odun|дерево|木材|legno)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Acier (Steel)" to Regex("""(?<![\p{L}\p{N}])(?:acier|steel|fer|iron|stahl|çelik|сталь|钢材|acciaio)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Essence (Gasoline)" to Regex("""(?<![\p{L}\p{N}])(?:essence|gasoline|fuel|p[ée]trole|benzina|carburante|benzin|бензин|汽油)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Diamants (Gems)" to Regex("""(?<![\p{L}\p{N}])(?:diamanti|diamants?|diamonds?|gemmes?|gems?|diamanten|elmas|алмазы|钻石|宝石)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Argent liquide (Cash)" to Regex("""(?<![\p{L}\p{N}])(?:cash|argent\s+liquide|liquid\s+cash|bargeld|nakit|наличные|现金|contanti)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Carte en or (Gold Card)" to Regex("""(?<![\p{L}\p{N}])(?:carte\s+en\s+or|gold\s+card|golden\s+card)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Endurance (Stamina)" to Regex("""(?<![\p{L}\p{N}])(?:endurance|stamina|ausdauer|resistenza|выносливость|体力)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "EXP d'équipement (Equipment EXP)" to Regex("""(?<![\p{L}\p{N}])(?:exp\s+d['’]équipement|equipment\s+exp|equipment\s+experience|ausrüstungs-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "XP de héros (Hero XP)" to Regex("""(?<![\p{L}\p{N}])(?:xp\s+de\s+h[ée]ros|hero\s+xp|hero\s+experience|helden-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE)
         )
 
         for ((index, line) in lines.withIndex()) {
@@ -1200,13 +1200,13 @@ object LandsOfJailOcrParser {
 
     private fun normalizeEquipmentText(value: String): String =
         java.text.Normalizer.normalize(value.lowercase(), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
-            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+            .replace(Regex("\p{Mn}+"), "")
+            .replace(Regex("[^\p{L}\p{N}]+"), " ")
             .trim()
 
     private fun normalizeHeroText(value: String): String =
         java.text.Normalizer.normalize(value.lowercase(), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
+            .replace(Regex("\p{Mn}+"), "")
             .replace(Regex("[^a-z0-9]+"), " ")
             .trim()
 
