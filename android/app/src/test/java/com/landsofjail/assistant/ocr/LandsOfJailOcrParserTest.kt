@@ -602,6 +602,23 @@ Food: 1200"""
     }
 
     @Test
+    fun readsLocalizedResourceStatisticsRowsWithoutMixingColumns() {
+        val samples = listOf(
+            "Total Items Total Resources Food 1.0B 1.2B Wood 2.0B 2.3B" to listOf("1.0B" to "1.2B", "2.0B" to "2.3B"),
+            "Totale oggetti Risorse totali Cibo 1.0B 1.2B Legno 2.0B 2.3B" to listOf("1.0B" to "1.2B", "2.0B" to "2.3B"),
+            "Gesamt Gegenstände Gesamte Ressourcen Nahrung 1.0B 1.2B Holz 2.0B 2.3B" to listOf("1.0B" to "1.2B", "2.0B" to "2.3B")
+        )
+        samples.forEach { (sample, expected) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            assertEquals("Les deux lignes localisées doivent être reconnues : $sample", 2, result.resourceStatsRows.size)
+            assertEquals(expected[0].first, result.resourceStatsRows[0].totalObjetsTexte)
+            assertEquals(expected[0].second, result.resourceStatsRows[0].ressourcesTotalesTexte)
+            assertEquals(expected[1].first, result.resourceStatsRows[1].totalObjetsTexte)
+            assertEquals(expected[1].second, result.resourceStatsRows[1].ressourcesTotalesTexte)
+        }
+    }
+
+    @Test
     fun alignsStatisticsValuesUsingOcrColumnCoordinates() {
         val boxes = listOf(
             OcrTextBox("Total des objets", 140, 10, 250, 35),
