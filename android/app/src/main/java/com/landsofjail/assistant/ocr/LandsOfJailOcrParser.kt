@@ -276,6 +276,7 @@ object LandsOfJailOcrParser {
         val seenResKeys = mutableSetOf<String>()
         var power: PowerMetric? = null
         var wardenLevel: String? = null
+        var forticladLabLevel: String? = null
 
         val powerRegex = Regex("""(?:^|[^\p{L}\p{N}])(?:puissance|power|macht|kampfkraft|potenza|potencia|güç|мощь|comb\.?\s*power|cp|战力|戦力)(?=\s|[:：-]|[0-9])\s*[:：-]?\s*([0-9][0-9\s.,kmbKMB]*)""", RegexOption.IGNORE_CASE)
         val levelRegex = Regex("""(?:niv\.?|lv\.?|level)\s*([0-9]+)""", RegexOption.IGNORE_CASE)
@@ -300,6 +301,15 @@ object LandsOfJailOcrParser {
             wardenBuildingNames,
             RegexOption.IGNORE_CASE
         )
+        // Le laboratoire Forticlad possède son propre niveau : il ne doit jamais
+        // être enregistré comme niveau du QG / Bureau du directeur.
+        val forticladLabNames =
+            """(?:\\bforticlad\\s+lab\\b|\\blaboratoire\\s+forticlad\\b|\\blaboratorio\\s+forticlad\\b|\\bforticlad[- ]labor\\b|\\bforticlad\\s+laboratuvar[ıi]\\b|\\bлаборатория\\s+forticlad\\b|forticlad\\s*实验室)"""
+        val forticladLabLabelRegex = Regex(forticladLabNames, RegexOption.IGNORE_CASE)
+        val forticladInlineLevelRegex = Regex(
+            """(?:(?:$forticladLabNames)\\s*$buildingLevelLabels\\.?\\s*[:：#-]?\\s*([0-9]{1,2})|\\b$buildingLevelLabels\\.?\\s*[:：#-]?\\s*([0-9]{1,2})\\s*(?:$forticladLabNames))""",
+            RegexOption.IGNORE_CASE
+        )
 
         val resourcePatterns = listOf(
             "Nourriture (Food)" to Regex("""(?:nourriture|food|vivres|nahrung|yiyecek|еда|食物|cibo)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*[kmbKMB]?)?""", RegexOption.IGNORE_CASE),
@@ -315,15 +325,32 @@ object LandsOfJailOcrParser {
         )
 
         for ((index, line) in lines.withIndex()) {
-            wardenRegex.find(line)?.let { match ->
-                if (wardenLevel == null) {
-                    wardenLevel = "Niv. ${match.groupValues.drop(1).firstOrNull { it.isNotBlank() }.orEmpty()}"
+            forticladInlineLevelRegex.find(line)?.let { match ->
+                if (forticladLabLevel == null) {
+                    val level = match.groupValues.drop(1).firstOrNull { it.isNotBlank() }
+                    forticladLabLevel = level?.let { "Niv. $it" }
                 }
             }
-            if (wardenLevel == null && wardenBuildingLabelRegex.containsMatchIn(line)) {
+            if (forticladLabLevel == null && forticladLabLabelRegex.containsMatchIn(line)) {
                 val followingLine = lines.getOrNull(index + 1).orEmpty()
                 explicitBuildingLevelRegex.find(followingLine)?.groupValues?.get(1)?.let { level ->
-                    wardenLevel = "Niv. $level"
+                    forticladLabLevel = "Niv. $level"
+                }
+            }
+
+            // Une ligne contenant le nom du laboratoire Forticlad ne peut pas
+            // servir d'ancre QG, même si le jeu ou l'OCR y ajoute « QG ».
+            if (!forticladLabLabelRegex.containsMatchIn(line)) {
+                wardenRegex.find(line)?.let { match ->
+                    if (wardenLevel == null) {
+                        wardenLevel = "Niv. ${match.groupValues.drop(1).firstOrNull { it.isNotBlank() }.orEmpty()}"
+                    }
+                }
+                if (wardenLevel == null && wardenBuildingLabelRegex.containsMatchIn(line)) {
+                    val followingLine = lines.getOrNull(index + 1).orEmpty()
+                    explicitBuildingLevelRegex.find(followingLine)?.groupValues?.get(1)?.let { level ->
+                        wardenLevel = "Niv. $level"
+                    }
                 }
             }
 
@@ -699,15 +726,20 @@ object LandsOfJailOcrParser {
             }
         }
 
-        if (power != null && power?.niveauPrisonOuQG == null && wardenLevel != null) {
-            power = power?.copy(niveauPrisonOuQG = wardenLevel)
-        } else if (power == null && wardenLevel != null) {
-            // Le niveau du Bureau du directeur reste une donnée utile même si
-            // la puissance n'est pas visible/lisible sur cette capture.
-            // Le libellé explicite évite de présenter une puissance inventée.
+        if (power != null && (power?.niveauPrisonOuQG == null || power?.niveauLaboratoireForticlad == null) &&
+            (wardenLevel != null || forticladLabLevel != null)
+        ) {
+            power = power?.copy(
+                niveauPrisonOuQG = power?.niveauPrisonOuQG ?: wardenLevel,
+                niveauLaboratoireForticlad = power?.niveauLaboratoireForticlad ?: forticladLabLevel
+            )
+        } else if (power == null && (wardenLevel != null || forticladLabLevel != null)) {
+            // Les niveaux explicitement libellés restent utiles même sans puissance.
+            // Le laboratoire Forticlad et le QG sont conservés dans des champs distincts.
             power = PowerMetric(
                 puissanceTotaleTexte = "Non mesurée",
                 niveauPrisonOuQG = wardenLevel,
+                niveauLaboratoireForticlad = forticladLabLevel,
                 incertain = false,
                 raisonIncertitude = null
             )
