@@ -817,7 +817,7 @@ object LandsOfJailOcrParser {
                 uncertain.add(UncertainItem(
                     champ = "Puissance",
                     valeurObservee = "Badge VIP visible, nombre non confirmé",
-                    raisonIncertitude = "Le badge bleu a été repéré, mais aucun entier groupé n'a été lu avec certitude. La puissance enregistrée est conservée."
+                    raison = "Le badge bleu a été repéré, mais aucun entier groupé n'a été lu avec certitude. La puissance enregistrée est conservée."
                 ))
             }
         }
