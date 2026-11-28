@@ -229,8 +229,8 @@ object LandsOfJailOcrParser {
 
         // VIP is the stable HUD anchor: power is the grouped integer immediately
         // to its left, on the same visual row. K/M/B counters are never accepted.
-        val vipPattern = Regex("""\\bVIP\\s*\\d+\\b""", RegexOption.IGNORE_CASE)
-        val groupedInteger = Regex("""^\\d{1,3}(?:[.,\\s]\\d{3})+$""")
+        val vipPattern = Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE)
+        val groupedInteger = Regex("""^\d{1,3}(?:[.,\s]\d{3})+$""")
         val vipBoxes = boxes.filter { box ->
             vipPattern.containsMatchIn(box.text) &&
                 box.left < imageWidth * 0.60f &&
