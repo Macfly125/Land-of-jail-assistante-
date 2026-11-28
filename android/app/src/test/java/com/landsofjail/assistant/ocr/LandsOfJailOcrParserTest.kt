@@ -282,6 +282,24 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun reconstructsSplitVipLabelAndLevelFromAdjacentOcrBoxes() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "9,054,696\nVIP\n4",
+            textBoxes = listOf(
+                OcrTextBox("9,054,696", 82, 205, 205, 238),
+                OcrTextBox("VIP", 214, 204, 246, 239),
+                OcrTextBox("4", 248, 205, 258, 238)
+            ),
+            imageWidth = 720,
+            imageHeight = 1600,
+            homePowerBadgeBackgroundConfirmed = true
+        )
+
+        assertEquals(9_054_696L, result.power?.puissanceTotaleNumerique)
+        assertFalse(result.power?.incertain ?: true)
+    }
+
+    @Test
     fun anchorsHomePowerToVipAndRejectsResourceCountersWithoutVip() {
         val anchored = LandsOfJailOcrParser.parseLocalOcrText(
             "9,054,696\nVIP4\n182.7M",
