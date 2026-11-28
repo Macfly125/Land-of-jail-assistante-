@@ -3557,10 +3557,29 @@ private fun HeroesScreen(
                             )
                         }
                         hero.competences.forEach { skill ->
-                            Text(
-                                localizedAppText("• ${when (skill.type.lowercase()) { "war" -> "War"; "arrest" -> "Arrest"; "equipment" -> "Équipement"; else -> "Type à confirmer" }} — ${skill.nom} (${skill.niveau})${if (skill.incertain) " · Incertain" else ""}"),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (skill.type.equals("equipment", true)) {
+                                        Icons.Outlined.Shield
+                                    } else {
+                                        Icons.Outlined.AutoAwesome
+                                    },
+                                    contentDescription = if (skill.type.equals("equipment", true)) {
+                                        localizedUiText(language, "Équipement exclusif", "Exclusive equipment", "Exklusive Ausrüstung", "Özel ekipman", "Эксклюзивное снаряжение", "专属装备", "Equipaggiamento esclusivo")
+                                    } else {
+                                        localizedUiText(language, "Compétence", "Skill", "Fähigkeit", "Beceri", "Навык", "技能", "Abilità")
+                                    },
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    localizedAppText("${when (skill.type.lowercase()) { "war" -> "War"; "arrest" -> "Arrest"; "equipment" -> "Équipement exclusif"; else -> "Type à confirmer" }} — ${skill.nom} (${skill.niveau})${if (skill.incertain) " · Incertain" else ""}"),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                             if (!skill.description.isNullOrBlank()) {
                                 Text(skill.description, style = MaterialTheme.typography.bodySmall)
                             }
@@ -3590,10 +3609,25 @@ private fun HeroesScreen(
                         hero?.competences?.forEach { skill ->
                             Card(modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                    Text(
-                                        localizedAppText("${skill.type.uppercase()} · ${skill.nom} · Niv. ${skill.niveau}"),
-                                        fontWeight = FontWeight.SemiBold
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (skill.type.equals("equipment", true)) Icons.Outlined.Shield else Icons.Outlined.AutoAwesome,
+                                            contentDescription = if (skill.type.equals("equipment", true)) {
+                                                localizedUiText(language, "Équipement exclusif", "Exclusive equipment", "Exklusive Ausrüstung", "Özel ekipman", "Эксклюзивное снаряжение", "专属装备", "Equipaggiamento esclusivo")
+                                            } else {
+                                                localizedUiText(language, "Compétence", "Skill", "Fähigkeit", "Beceri", "Навык", "技能", "Abilità")
+                                            },
+                                            modifier = Modifier.size(20.dp),
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            localizedAppText("${skill.type.uppercase()} · ${skill.nom} · Niv. ${skill.niveau}"),
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                     Text(skill.description ?: localizedAppText(localizedAppText("Description non disponible")), style = MaterialTheme.typography.bodySmall)
                                     if (skill.incertain) Text(localizedAppText(localizedAppText("À vérifier")), color = Color(0xFFFBBF24), style = MaterialTheme.typography.labelSmall)
                                 }
