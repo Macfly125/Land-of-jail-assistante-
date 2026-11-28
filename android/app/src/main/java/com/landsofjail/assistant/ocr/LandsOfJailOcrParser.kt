@@ -1123,7 +1123,7 @@ object LandsOfJailOcrParser {
             "亿", "억" -> 100_000_000.0
             else -> 1.0
         }
-        val spacedNumber = if (suffix != null) original.dropLast(suffix.length) else original
+        val spacedNumber = (if (suffix != null) original.dropLast(suffix.length) else original).trimEnd()
         if (spacedNumber.any(Char::isWhitespace)) {
             val groups = spacedNumber.trim().split(Regex("\\s+"))
             val validFirstGroup = groups.firstOrNull()?.matches(Regex("[0-9]{1,3}")) == true
