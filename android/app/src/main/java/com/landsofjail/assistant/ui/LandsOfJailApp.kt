@@ -139,6 +139,21 @@ internal fun localizedCaptureCategory(language: AppLanguage, raw: String): Strin
     }
 }
 
+internal fun localizedBuildingName(language: AppLanguage, id: String): String = when (id.lowercase()) {
+    "kitchen" -> localizedUiText(language, "Cuisine", "Kitchen", "Küche", "Mutfak", "Кухня", "厨房", "Cucina")
+    "warehouse" -> localizedUiText(language, "Entrepôt", "Warehouse", "Lager", "Depo", "Склад", "仓库", "Magazzino")
+    "barracks" -> localizedUiText(language, "Caserne", "Barracks", "Kaserne", "Kışla", "Казармы", "兵营", "Caserma")
+    "infirmary" -> localizedUiText(language, "Infirmerie", "Infirmary", "Krankenstation", "Revir", "Медпункт", "医疗站", "Infermeria")
+    "command_center" -> localizedUiText(language, "Centre de commandement", "Command Center", "Kommandozentrum", "Komuta Merkezi", "Командный центр", "指挥中心", "Centro di comando")
+    "gate" -> localizedUiText(language, "Porte", "Gate", "Tor", "Kapı", "Ворота", "大门", "Cancello")
+    "robot_center" -> localizedUiText(language, "Centre des robots", "Robot Center", "Roboterzentrum", "Robot Merkezi", "Центр роботов", "机器人中心", "Centro robot")
+    "yard" -> localizedUiText(language, "Cour", "Yard", "Hof", "Avlu", "Двор", "院子", "Cortile")
+    "cell" -> localizedUiText(language, "Cellule", "Cell", "Zelle", "Hücre", "Камера", "牢房", "Cella")
+    "comms" -> localizedUiText(language, "Centre de communications", "Communications Center", "Kommunikationszentrum", "İletişim Merkezi", "Центр связи", "通讯中心", "Centro comunicazioni")
+    "factory" -> localizedUiText(language, "Usine", "Factory", "Fabrik", "Fabrika", "Завод", "工厂", "Fabbrica")
+    else -> id.replace('_', ' ').replaceFirstChar { it.uppercase() }
+}
+
 internal fun localizedResourceName(language: AppLanguage, raw: String): String {
     val key = raw.lowercase()
     if (language == AppLanguage.IT) return when {
@@ -216,7 +231,9 @@ private fun localizedCaptureSummary(item: ScreenshotAnalysis, language: AppLangu
             add(if (language == AppLanguage.IT) "Risorse: $values" else localizedUiText(language, "Ressources : $values", "Resources: $values", "Ressourcen: $values", "Kaynaklar: $values", "Ресурсы: $values", "资源：$values", "Risorse: $values"))
         }
         if (item.buildingLevels.isNotEmpty()) {
-            val levels = item.buildingLevels.joinToString(" · ") { "${it.nom}: ${it.niveau}" }
+            val levels = item.buildingLevels.joinToString(" · ") {
+                "${localizedBuildingName(language, it.id)}: ${it.niveau}"
+            }
             add(localizedUiText(language, "Bâtiments : ", "Buildings: ", "Gebäude: ", "Binalar: ", "Здания: ", "建筑：", "Edifici: ") + levels)
         }
         if (item.resourceStatsRows.isNotEmpty()) {
