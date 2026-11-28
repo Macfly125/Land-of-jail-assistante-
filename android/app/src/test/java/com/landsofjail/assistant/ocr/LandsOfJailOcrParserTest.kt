@@ -311,6 +311,39 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun acceptsFiveDigitHomePowerWhenVipAndBlueBadgeAreConfirmed() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "12,345\\nVIP2",
+            textBoxes = listOf(
+                OcrTextBox("12,345", 82, 205, 145, 238),
+                OcrTextBox("VIP2", 154, 204, 206, 239)
+            ),
+            imageWidth = 720,
+            imageHeight = 1600,
+            homePowerBadgeBackgroundConfirmed = true
+        )
+
+        assertEquals(12_345L, result.power?.puissanceTotaleNumerique)
+        assertFalse(result.power?.incertain ?: true)
+    }
+
+    @Test
+    fun ignoresVipAnchorOutsideHomeHudRegion() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "12,345\\nVIP4",
+            textBoxes = listOf(
+                OcrTextBox("12,345", 82, 805, 145, 838),
+                OcrTextBox("VIP4", 154, 804, 206, 839)
+            ),
+            imageWidth = 720,
+            imageHeight = 1600,
+            homePowerBadgeBackgroundConfirmed = true
+        )
+
+        assertNull("Un VIP situé dans une fenêtre ou un panneau ne doit pas servir d'ancre HUD", result.power)
+    }
+
+    @Test
     fun refusesHomePowerWithoutConfirmedBluePillAndMarksItUncertain() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "9,054,696\nVIP4",
