@@ -1570,21 +1570,6 @@ fun LandsOfJailAssistantApp(
         return merged.values.toList()
     }
 
-    fun mergeResourceRecords(existing: List<ResourceRecord>, incoming: List<ResourceRecord>): List<ResourceRecord> {
-        val merged = existing.associateBy { normalizedKey(it.nom) }.toMutableMap()
-        incoming.forEach { fresh ->
-            val key = normalizedKey(fresh.nom)
-            if (key.isNotBlank()) {
-                val previous = merged[key]
-                merged[key] = if (previous == null) fresh else fresh.copy(
-                    quantiteNumerique = fresh.quantiteNumerique ?: previous.quantiteNumerique,
-                    quantiteTexte = fresh.quantiteTexte.ifBlank { previous.quantiteTexte },
-                    raisonIncertitude = fresh.raisonIncertitude ?: previous.raisonIncertitude
-                )
-            }
-        }
-        return merged.values.toList()
-    }
 
     fun mergeRobotRecords(existing: List<RobotRecord>, incoming: List<RobotRecord>): List<RobotRecord> {
         val merged = existing.toMutableList()
@@ -1656,7 +1641,7 @@ fun LandsOfJailAssistantApp(
             currentPower = preferPowerMetric(currentPower, it)
         }
         heroes = mergeHeroRecords(heroes, result.heros)
-        resources = mergeResourceRecords(resources, result.ressources)
+        resources = com.landsofjail.assistant.model.mergeResourceRecords(resources, result.ressources)
         robots = mergeRobotRecords(robots, result.robots)
     }
 
