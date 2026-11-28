@@ -401,6 +401,14 @@ data class ResourceStatsRow(
 )
 
 @Serializable
+data class BuildingLevelRecord(
+    val id: String,
+    val nom: String,
+    val niveau: String,
+    val source: String = "ocr_local"
+)
+
+@Serializable
 data class RobotRecord(
     val id: String = "",
     val nom: String,
@@ -524,7 +532,8 @@ data class ScreenshotAnalysis(
     val robots: List<RobotRecord> = emptyList(),
     val equipements: List<EquipmentRecord> = emptyList(),
     val champsIncertains: List<UncertainItem> = emptyList(),
-    val resourceStatsRows: List<ResourceStatsRow> = emptyList()
+    val resourceStatsRows: List<ResourceStatsRow> = emptyList(),
+    val buildingLevels: List<BuildingLevelRecord> = emptyList()
 )
 
 @Serializable
