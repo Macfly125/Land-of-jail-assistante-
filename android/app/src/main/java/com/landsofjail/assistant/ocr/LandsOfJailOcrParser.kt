@@ -929,6 +929,11 @@ object LandsOfJailOcrParser {
             return result.distinctBy { it.nom }
         }
 
+        // Si des boîtes OCR existent, mais que les deux en-têtes n'ont pas pu
+        // être localisés, l'ordre du texte brut n'est pas une preuve de colonne.
+        // Le fallback textuel reste réservé aux appels sans aucune coordonnée.
+        if (textBoxes.isNotEmpty()) return emptyList()
+
         val hasObjectsHeader = Regex("total\\s+des\\s+objets|total\\s+items", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
         val hasResourcesHeader = Regex("ressources\\s+totales|total\\s+resources", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
         if (!hasObjectsHeader || !hasResourcesHeader) return emptyList()
