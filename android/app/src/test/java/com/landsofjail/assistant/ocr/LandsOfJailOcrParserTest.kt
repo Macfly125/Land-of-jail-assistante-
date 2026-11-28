@@ -1319,6 +1319,22 @@ Food: 1200"""
     }
 
     @Test
+    fun rejectsResourceAliasesEmbeddedInsideOtherWords() {
+        val falseFood = LandsOfJailOcrParser.parseLocalOcrText("superfood: 500")
+        val falseSteel = LandsOfJailOcrParser.parseLocalOcrText("transfer: 700")
+
+        assertTrue("Le suffixe « food » dans « superfood » ne doit pas créer de nourriture",
+            falseFood.resources.isEmpty())
+        assertTrue("Le suffixe « fer » dans « transfer » ne doit pas créer d'acier",
+            falseSteel.resources.isEmpty())
+
+        val valid = LandsOfJailOcrParser.parseLocalOcrText("Food: 500\\nSteel: 700")
+        assertEquals(2, valid.resources.size)
+        assertTrue(valid.resources.any { it.nom == "Nourriture (Food)" && it.quantiteNumerique == 500.0 })
+        assertTrue(valid.resources.any { it.nom == "Acier (Steel)" && it.quantiteNumerique == 700.0 })
+    }
+
+    @Test
     fun doesNotTreatAnIsolatedFuelLabelAsAConfirmedResource() {
         val inline = LandsOfJailOcrParser.parseLocalOcrText("Fuel: 1200")
         val multiline = LandsOfJailOcrParser.parseLocalOcrText("Fuel\n1200")
