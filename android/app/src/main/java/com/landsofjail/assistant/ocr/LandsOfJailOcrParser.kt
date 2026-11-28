@@ -304,7 +304,7 @@ object LandsOfJailOcrParser {
         // Le laboratoire Forticlad possède son propre niveau : il ne doit jamais
         // être enregistré comme niveau du QG / Bureau du directeur.
         val forticladLabNames =
-            """(?:\\bforticlad\\s+lab\\b|\\blaboratoire\\s+forticlad\\b|\\blaboratorio\\s+forticlad\\b|\\bforticlad[- ]labor\\b|\\bforticlad\\s+laboratuvar[ıi]\\b|\\bлаборатория\\s+forticlad\\b|forticlad\\s*实验室)"""
+            """(?:\bforticlad\s+lab\b|\blaboratoire\s+forticlad\b|\blaboratorio\s+forticlad\b|\bforticlad[- ]labor\b|\bforticlad\s+laboratuvar[ıi]\b|\bлаборатория\s+forticlad\b|forticlad\s*实验室)"""
         val forticladLabLabelRegex = Regex(forticladLabNames, RegexOption.IGNORE_CASE)
         val forticladInlineLevelRegex = Regex(
             """(?:(?:$forticladLabNames)\s*$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})|\b$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})\s*(?:$forticladLabNames))""",
