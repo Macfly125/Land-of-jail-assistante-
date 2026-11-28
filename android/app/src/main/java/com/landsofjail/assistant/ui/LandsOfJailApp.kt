@@ -1903,7 +1903,8 @@ fun LandsOfJailAssistantApp(
                         mimeType = "image/jpeg",
                         imageLabel = localImageUri.ifBlank { "capture-ecran-autorisee.jpg" },
                         playerRole = playerRole,
-                        note = "OCR local : ${ocrRaw.take(400)}"
+                        note = "OCR local : ${ocrRaw.take(400)}",
+                        language = currentLang
                     ).let { remote ->
                         remote.copy(
                             puissance = remote.puissance?.takeIf { it.puissanceTotaleTexte.isNotBlank() }
