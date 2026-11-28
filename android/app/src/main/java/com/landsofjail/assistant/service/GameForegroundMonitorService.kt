@@ -428,6 +428,22 @@ class GameForegroundMonitorService : Service() {
                             imageFileUri = savedUri
                         )
                     )) { "Une capture précédente est encore en attente d'analyse" }
+
+                    // Une capture manuelle doit revenir dans l'application d'assistance :
+                    // sinon l'activité de consentement se ferme et l'utilisateur reste dans le jeu,
+                    // tandis que l'analyse en attente ne sera traitée qu'au prochain retour manuel.
+                    val openAssistant = Intent(
+                        this@GameForegroundMonitorService,
+                        MainActivity::class.java
+                    ).apply {
+                        addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        )
+                    }
+                    startActivity(openAssistant)
+
                     // Le bitmap est maintenant détenu par le payload affiché dans l'interface.
                     bitmapAwaitingTransfer = null
                 } catch (_: Throwable) {
