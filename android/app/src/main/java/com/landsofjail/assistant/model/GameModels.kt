@@ -500,6 +500,13 @@ data class PowerMetric(
     val raisonIncertitude: String? = null
 )
 
+/** Merge a new power observation without allowing a weaker OCR guess to replace a confirmed value. */
+fun preferPowerMetric(existing: PowerMetric?, incoming: PowerMetric?): PowerMetric? {
+    if (incoming == null || incoming.puissanceTotaleTexte.isBlank()) return existing
+    if (existing != null && !existing.incertain && incoming.incertain) return existing
+    return incoming
+}
+
 /** Returns a building level only when the OCR observation is confirmed. */
 fun PowerMetric.confirmedWardenLevel(): Int? {
     if (incertain) return null
