@@ -272,7 +272,7 @@ class LandsOfJailOcrParserTest {
         )
 
         val values = result.resources.associate { it.nom to it.quantiteNumerique }
-        assertEquals(1500.0, values["Or (Gold)"] ?: Double.NaN, 0.1)
+        assertFalse("Or seul ne doit jamais créer une ressource", values.containsKey("Or (Gold)"))
         assertEquals(2500.0, values["Argent liquide (Cash)"] ?: Double.NaN, 0.1)
         assertEquals(3.0, values["Carte en or (Gold Card)"] ?: Double.NaN, 0.1)
         assertEquals(45.0, values["Endurance (Stamina)"] ?: Double.NaN, 0.1)
@@ -1531,37 +1531,37 @@ Magnet
     @Test
     fun recognizesGoldResourceLabelsInTurkishRussianAndChinese() {
         val samples = listOf(
-            "Altın: 2500",
-            "Золото: 3500",
-            "金币：4500",
-            "黄金：5500"
+            "Nakit: 2500",
+            "Наличные: 3500",
+            "现金：4500",
+            "Contanti: 5500"
         )
 
         samples.forEach { sample ->
             val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
-            val gold = result.resources.singleOrNull { it.nom == "Cash / Or" }
+            val gold = result.resources.singleOrNull { it.nom == "Argent liquide (Cash)" }
             assertNotNull("L'or doit être reconnu : $sample", gold)
             assertNotNull("La quantité doit être lue : $sample", gold?.quantiteNumerique)
         }
     }
 
     @Test
-    fun doesNotMistakeFrenchConjunctionOrForTheGoldResource() {
+    fun ignoresStandaloneFrenchOrAndKeepsCashSeparate() {
         val result = LandsOfJailOcrParser.parseLocalOcrText("Or il faut encore de la nourriture : 5M")
         assertTrue(result.resources.none { it.nom == "Cash / Or" })
         assertTrue(result.resources.any { it.nom == "Nourriture (Food)" })
     }
 
     @Test
-    fun recognizesExplicitFrenchGoldLabelAndMarksBillionSuffixAsCompact() {
-        val result = LandsOfJailOcrParser.parseLocalOcrText("Or: 2B")
+    fun recognizesCashLabelAndMarksBillionSuffixAsCompact() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText("Argent liquide: 2B")
         val gold = result.resources.single { it.nom == "Cash / Or" }
         assertEquals(2_000_000_000.0, gold.quantiteNumerique ?: 0.0, 0.1)
         assertTrue(gold.incertain)
     }
 
     @Test
-    fun recognizesGoldResourceLabelsInAllSixSupportedLanguages() {
+    fun recognizesCashResourceLabelsInSupportedLanguages() {
         val samples = listOf(
             "Gold: 1200",
             "Or: 1200",
@@ -1572,7 +1572,7 @@ Magnet
         )
         samples.forEach { sample ->
             val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
-            assertTrue("La ressource Or doit être reconnue : $sample", result.resources.any {
+            assertTrue("La ressource Argent liquide doit être reconnue : $sample", result.resources.any {
                 it.nom == "Cash / Or" && it.quantiteNumerique == 1200.0
             })
         }
@@ -1581,10 +1581,10 @@ Magnet
     @Test
     fun classifiesGoldResourceScreensInEnglishTurkishRussianAndChinese() {
         val samples = listOf(
-            "Gold 1200",
-            "Altın 1200",
-            "Золото 1200",
-            "金币 1200"
+            "Cash 1200",
+            "Nakit 1200",
+            "Наличные 1200",
+            "现金 1200"
         )
         samples.forEach { sample ->
             val result = ScreenRecognitionEngine.analyze(sample)
@@ -1618,7 +1618,7 @@ Magnet
     @Test
     fun parsesItalianResourceNamesAndQuantities() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Cibo: 1200\nLegno: 2300\nAcciaio: 3400\nBenzina: 4500\nDiamanti: 55\nOro: 66"
+            "Cibo: 1200\nLegno: 2300\nAcciaio: 3400\nBenzina: 4500\nDiamanti: 55\nContanti: 66"
         )
         val recognized = result.resources.associate { it.nom to it.quantiteNumerique }
         assertTrue("Cibo non riconosciuto: $recognized", recognized["Nourriture (Food)"] == 1200.0)
@@ -1626,7 +1626,7 @@ Magnet
         assertTrue("Acciaio non riconosciuto: $recognized", recognized["Acier (Steel)"] == 3400.0)
         assertTrue("Benzina non riconosciuta: $recognized", recognized["Essence (Gasoline)"] == 4500.0)
         assertTrue("Diamanti non riconosciuti: $recognized", recognized["Diamants (Gems)"] == 55.0)
-        assertTrue("Oro non riconosciuto: $recognized", recognized["Cash / Or"] == 66.0)
+        assertTrue("Contanti non riconosciuto: $recognized", recognized["Argent liquide (Cash)"] == 66.0)
     }
 
     @Test
@@ -1980,7 +1980,8 @@ Potential Coil x 8"""
             rawText = "177.1M\nVIP8",
             textBoxes = listOf(
                 OcrTextBox("177.1M", 238, 122, 353, 158),
-                OcrTextBox("509 256 511", 18, 166, 203, 215)
+                OcrTextBox("509 256 511", 18, 166, 203, 215),
+                OcrTextBox("VIP8", 214, 166, 264, 215)
             ),
             imageWidth = 698,
             imageHeight = 1536
@@ -2162,7 +2163,7 @@ Potential Coil x 8"""
     @Test
     fun extractsSeveralNamedResourcesFromOneOcrLineWithoutMixingValues() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Food: 1200 Wood: 3400 Steel: 5600 Gasoline: 7800 Gems: 90 Gold: 450"
+            "Food: 1200 Wood: 3400 Steel: 5600 Gasoline: 7800 Gems: 90 Cash: 450"
         )
 
         assertEquals(6, result.resources.size)
@@ -2177,7 +2178,7 @@ Potential Coil x 8"""
     @Test
     fun extractsAllSixResourceTypesFromRussianLabels() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "еда: 1200\nдерево: 3400\nсталь: 5600\nбензин: 7800\nалмазы: 90\nзолото: 450"
+            "еда: 1200\nдерево: 3400\nсталь: 5600\nбензин: 7800\nалмазы: 90\nналичные: 450"
         )
 
         assertEquals(6, result.resources.size)
@@ -2192,7 +2193,7 @@ Potential Coil x 8"""
     @Test
     fun extractsAllSixResourceTypesFromChineseLabels() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "食物: 1200\n木材: 3400\n钢材: 5600\n汽油: 7800\n钻石: 90\n金币: 450"
+            "食物: 1200\n木材: 3400\n钢材: 5600\n汽油: 7800\n钻石: 90\n现金: 450"
         )
 
         assertEquals(6, result.resources.size)
