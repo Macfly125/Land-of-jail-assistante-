@@ -329,11 +329,41 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
-    fun extractsForticladHeadquartersLevelOnlyWhenExplicitlyLabeled() {
-        val result = LandsOfJailOcrParser.parseLocalOcrText("QG Forticlad\nNiveau 6")
+    fun extractsForticladLabLevelSeparatelyFromHeadquarters() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText("Forticlad Lab\nLevel 6")
 
-        assertEquals("Niv. 6", result.power?.niveauPrisonOuQG)
+        assertNull(result.power?.niveauPrisonOuQG)
+        assertEquals("Niv. 6", result.power?.niveauLaboratoireForticlad)
         assertEquals("Non mesurée", result.power?.puissanceTotaleTexte)
+    }
+
+    @Test
+    fun recognizesLocalizedForticladLabLevelsAndInlineLabels() {
+        val samples = listOf(
+            "Laboratoire Forticlad\nNiveau 8" to "Niv. 8",
+            "Livello 12 Laboratorio Forticlad" to "Niv. 12",
+            "Forticlad-Labor Stufe 14" to "Niv. 14",
+            "Forticlad Laboratuvarı Seviye 9" to "Niv. 9",
+            "Лаборатория Forticlad\nУровень 11" to "Niv. 11",
+            "Forticlad 实验室\n等级 7" to "Niv. 7"
+        )
+        samples.forEach { (sample, expected) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            assertEquals("Le niveau Forticlad doit être isolé : $sample",
+                expected, result.power?.niveauLaboratoireForticlad)
+            assertNull("Le niveau Forticlad ne doit pas devenir celui du QG : $sample",
+                result.power?.niveauPrisonOuQG)
+        }
+    }
+
+    @Test
+    fun doesNotTreatForticladLevelAsHeadquartersWhenBothBuildingsAppear() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Forticlad Lab\nLevel 6\nWarden's Office\nLevel 18"
+        )
+
+        assertEquals("Niv. 18", result.power?.niveauPrisonOuQG)
+        assertEquals("Niv. 6", result.power?.niveauLaboratoireForticlad)
     }
 
     @Test
