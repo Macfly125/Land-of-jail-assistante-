@@ -313,7 +313,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun refusesHomePowerWithoutConfirmedBluePillAndMarksItUncertain() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "9,054,696\\nVIP4",
+            rawText = "9,054,696\nVIP4",
             textBoxes = listOf(
                 OcrTextBox("9,054,696", 82, 205, 205, 238),
                 OcrTextBox("VIP4", 214, 204, 266, 239)
