@@ -1200,13 +1200,13 @@ object LandsOfJailOcrParser {
 
     private fun normalizeEquipmentText(value: String): String =
         java.text.Normalizer.normalize(value.lowercase(), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\p{Mn}+"), "")
-            .replace(Regex("[^\p{L}\p{N}]+"), " ")
+            .replace(Regex("\\p{Mn}+"), "")
+            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
             .trim()
 
     private fun normalizeHeroText(value: String): String =
         java.text.Normalizer.normalize(value.lowercase(), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\p{Mn}+"), "")
+            .replace(Regex("\\p{Mn}+"), "")
             .replace(Regex("[^a-z0-9]+"), " ")
             .trim()
 
