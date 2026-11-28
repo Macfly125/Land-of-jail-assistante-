@@ -215,6 +215,32 @@ object LandsOfJailOcrParser {
             .firstOrNull()
     }
 
+    /**
+     * Home screen power badge: the number is displayed in the upper-left player
+     * badge, separate from the resource counters aligned farther to the right.
+     * Require a compact/grouped numeric token in that narrow badge area.
+     */
+    private fun homePowerBadgeFromCoordinates(
+        boxes: List<OcrTextBox>,
+        imageWidth: Int,
+        imageHeight: Int
+    ): String? {
+        if (boxes.isEmpty() || imageWidth <= 0 || imageHeight <= 0) return null
+        val powerNumber = Regex(
+            """^(?:[0-9]+(?:[.,][0-9]+)?\\s*[KMB]|[0-9]{1,3}(?:[\\s.,][0-9]{3}){2,3})$""",
+            RegexOption.IGNORE_CASE
+        )
+        return boxes.asSequence()
+            .filter { box ->
+                val centerY = (box.top + box.bottom) / 2f
+                centerY in (imageHeight * 0.07f)..(imageHeight * 0.22f) &&
+                    box.left >= 0 && box.left <= imageWidth * 0.34f &&
+                    box.right <= imageWidth * 0.38f
+            }
+            .mapNotNull { it.text.trim().takeIf(powerNumber::matches) }
+            .maxByOrNull { it.length }
+    }
+
     private fun topResourceNumberBoxes(
         boxes: List<OcrTextBox>,
         imageWidth: Int,
@@ -395,7 +421,8 @@ object LandsOfJailOcrParser {
             "Acier (Steel)" to Regex("""(?:acier|steel|fer|iron|stahl|çelik|сталь|钢材|acciaio)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Essence (Gasoline)" to Regex("""(?:essence|gasoline|fuel|p[ée]trole|benzina|carburante|benzin|бензин|汽油)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Diamants (Gems)" to Regex("""(?:diamanti|diamants?|diamonds?|gemmes?|gems?|diamanten|elmas|алмазы|钻石|宝石)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Cash / Or" to Regex("""(?:cash|gold|g[oö]ld|argent\s+liquide|altın|золото|金币|黄金|oro)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?|^or\s*[:：\-]\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Or (Gold)" to Regex("""(?:gold|g[oö]ld|altın|золото|金币|黄金|oro)(?=$|\\s|[:：\\-]|[0-9])\\s*[:：\\-]?\\s*([0-9](?:[0-9.,]|\\s+(?=[0-9]))*(?:\\s*(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB]))?)?|^or(?=$|\\s|[:：\\-]|[0-9])\\s*[:：\\-]?\\s*([0-9](?:[0-9.,]|\\s+(?=[0-9]))*(?:\\s*(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Argent liquide (Cash)" to Regex("""(?:cash|argent\\s+liquide|liquid\\s+cash|bargeld|nakit|наличные|现金|contanti)(?=$|\\s|[:：\\-]|[0-9])\\s*[:：\\-]?\\s*([0-9](?:[0-9.,]|\\s+(?=[0-9]))*(?:\\s*(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Carte en or (Gold Card)" to Regex("""(?:carte\s+en\s+or|gold\s+card|golden\s+card)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Endurance (Stamina)" to Regex("""(?:endurance|stamina|ausdauer|resistenza|выносливость|体力)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "EXP d'équipement (Equipment EXP)" to Regex("""(?:exp\s+d['’]équipement|equipment\s+exp|equipment\s+experience|ausrüstungs-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
@@ -492,7 +519,7 @@ object LandsOfJailOcrParser {
                     // Refuser une quantité suivie d'un suffixe inconnu (ex. 12.4Q) :
                     // ne jamais accepter silencieusement le préfixe numérique.
                     if (line.getOrNull(match.range.last + 1)?.isLetterOrDigit() == true) continue
-                    val inlineQuantity = match.groupValues.drop(1).firstOrNull { it.isNotBlank() }?.trim()
+                    val inlineQuantity = match.groupValues.drop(1).firstNotNullOfOrNull { it.takeIf(String::isNotBlank) }?.trim()
                     val nextLineQuantity = (index + 1..minOf(lines.lastIndex, index + 2))
                         .firstNotNullOfOrNull { candidateIndex ->
                             val candidate = lines[candidateIndex]
@@ -723,6 +750,22 @@ object LandsOfJailOcrParser {
                     source = "portrait_local"
                 )
             )
+        }
+
+        // Home screen badge sits left of the top resource counters. This geometric
+        // anchor recovers the power value without treating the resource row as power.
+        if (power == null && textBoxes.isNotEmpty()) {
+            val homeBadge = homePowerBadgeFromCoordinates(textBoxes, imageWidth, imageHeight)
+            val numeric = homeBadge?.let(::parseCompactNumeric)
+            if (homeBadge != null && numeric != null) {
+                power = PowerMetric(
+                    puissanceTotaleTexte = homeBadge,
+                    puissanceTotaleNumerique = numeric.toLong(),
+                    niveauPrisonOuQG = wardenLevel,
+                    incertain = false,
+                    raisonIncertitude = null
+                )
+            }
         }
 
         // Player profile-card badge: unlike the home screen, this value is in the
