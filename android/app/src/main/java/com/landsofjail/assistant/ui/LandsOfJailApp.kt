@@ -1692,7 +1692,8 @@ fun LandsOfJailAssistantApp(
                 ocrRaw,
                 ocrResult?.boxes.orEmpty(),
                 ocrResult?.imageWidth ?: 0,
-                ocrResult?.imageHeight ?: 0
+                ocrResult?.imageHeight ?: 0,
+                homePowerBadgeBackgroundConfirmed = ocrResult?.homePowerBadgeBackgroundConfirmed ?: false
             )
         }
         onProgress(45)
@@ -1880,7 +1881,8 @@ fun LandsOfJailAssistantApp(
                         ocrRaw,
                         ocrResult?.boxes.orEmpty(),
                         ocrResult?.imageWidth ?: 0,
-                        ocrResult?.imageHeight ?: 0
+                        ocrResult?.imageHeight ?: 0,
+                        homePowerBadgeBackgroundConfirmed = ocrResult?.homePowerBadgeBackgroundConfirmed ?: false
                     )
                 }
                 val localImageUri = payload.imageFileUri
