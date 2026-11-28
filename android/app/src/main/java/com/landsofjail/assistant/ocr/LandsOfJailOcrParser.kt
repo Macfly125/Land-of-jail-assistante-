@@ -154,7 +154,7 @@ object LandsOfJailOcrParser {
         val candidates = boxes
             .filter { it.top >= 0 && it.top <= (imageHeight * 0.20).toInt() }
             .filter { it.left >= 0 && it.right <= imageWidth }
-            .filter { Regex("""^[0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?$""").matches(it.text.trim()) }
+            .filter { Regex("""^[0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?$""").matches(it.text.trim()) }
         if (candidates.size < 4) return false
         val tolerance = maxOf(18, (imageHeight * 0.025).toInt())
         return candidates.any { anchor ->
@@ -224,7 +224,7 @@ object LandsOfJailOcrParser {
         val candidates = boxes
             .filter { it.top >= 0 && it.top <= (imageHeight * 0.20).toInt() }
             .filter { it.left >= 0 && it.right <= imageWidth }
-            .filter { Regex("""^[0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?$""").matches(it.text.trim()) }
+            .filter { Regex("""^[0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?$""").matches(it.text.trim()) }
         if (candidates.size < 4) return emptyList()
 
         val tolerance = maxOf(18, (imageHeight * 0.025).toInt())
@@ -349,16 +349,16 @@ object LandsOfJailOcrParser {
         }
 
         val resourcePatterns = listOf(
-            "Nourriture (Food)" to Regex("""(?:nourriture|food|vivres|nahrung|yiyecek|еда|食物|cibo)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "Bois (Wood)" to Regex("""(?:bois|wood|lumber|holz|odun|дерево|木材|legno)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "Acier (Steel)" to Regex("""(?:acier|steel|fer|iron|stahl|çelik|сталь|钢材|acciaio)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "Essence (Gasoline)" to Regex("""(?:essence|gasoline|fuel|p[ée]trole|benzina|carburante|benzin|бензин|汽油)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "Diamants (Gems)" to Regex("""(?:diamanti|diamants?|diamonds?|gemmes?|gems?|diamanten|elmas|алмазы|钻石|宝石)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "Cash / Or" to Regex("""(?:cash|gold|g[oö]ld|argent\s+liquide|altın|золото|金币|黄金|oro)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?|^or\s*[:：\-]\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "Carte en or (Gold Card)" to Regex("""(?:carte\s+en\s+or|gold\s+card|golden\s+card)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "Endurance (Stamina)" to Regex("""(?:endurance|stamina|ausdauer|resistenza|выносливость|体力)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "EXP d'équipement (Equipment EXP)" to Regex("""(?:exp\s+d['’]équipement|equipment\s+exp|equipment\s+experience|ausrüstungs-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE),
-            "XP de héros (Hero XP)" to Regex("""(?:xp\s+de\s+h[ée]ros|hero\s+xp|hero\s+experience|helden-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)?""", RegexOption.IGNORE_CASE)
+            "Nourriture (Food)" to Regex("""(?:nourriture|food|vivres|nahrung|yiyecek|еда|食物|cibo)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "Bois (Wood)" to Regex("""(?:bois|wood|lumber|holz|odun|дерево|木材|legno)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "Acier (Steel)" to Regex("""(?:acier|steel|fer|iron|stahl|çelik|сталь|钢材|acciaio)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "Essence (Gasoline)" to Regex("""(?:essence|gasoline|fuel|p[ée]trole|benzina|carburante|benzin|бензин|汽油)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "Diamants (Gems)" to Regex("""(?:diamanti|diamants?|diamonds?|gemmes?|gems?|diamanten|elmas|алмазы|钻石|宝石)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "Cash / Or" to Regex("""(?:cash|gold|g[oö]ld|argent\s+liquide|altın|золото|金币|黄金|oro)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?|^or\s*[:：\-]\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "Carte en or (Gold Card)" to Regex("""(?:carte\s+en\s+or|gold\s+card|golden\s+card)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "Endurance (Stamina)" to Regex("""(?:endurance|stamina|ausdauer|resistenza|выносливость|体力)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "EXP d'équipement (Equipment EXP)" to Regex("""(?:exp\s+d['’]équipement|equipment\s+exp|equipment\s+experience|ausrüstungs-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE),
+            "XP de héros (Hero XP)" to Regex("""(?:xp\s+de\s+h[ée]ros|hero\s+xp|hero\s+experience|helden-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)?""", RegexOption.IGNORE_CASE)
         )
 
         for ((index, line) in lines.withIndex()) {
@@ -459,7 +459,7 @@ object LandsOfJailOcrParser {
                                 lines[skipped].none { it.isLetterOrDigit() }
                             }
                             if (!skippedLinesAreOnlySymbols) null else {
-                                Regex("""^\s*([0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?)\s*$""", RegexOption.IGNORE_CASE)
+                                Regex("""^\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?)\s*$""", RegexOption.IGNORE_CASE)
                                     .find(candidate)?.groupValues?.get(1)?.trim()
                             }
                         }
@@ -579,7 +579,7 @@ object LandsOfJailOcrParser {
                         val quantityLine = equipmentContextLines.getOrNull(materialIndex + 1)
                             ?.trim()
                             ?.takeIf {
-                                Regex("""^(?:x\s*)?[0-9][0-9.,\s]*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd)?$""", RegexOption.IGNORE_CASE)
+                                Regex("""^(?:x\s*)?[0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:[kmbKMB]|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|mio|mrd))?$""", RegexOption.IGNORE_CASE)
                                     .matches(it)
                             }
                         if (quantityLine.isNullOrBlank()) materialLine.take(80)
