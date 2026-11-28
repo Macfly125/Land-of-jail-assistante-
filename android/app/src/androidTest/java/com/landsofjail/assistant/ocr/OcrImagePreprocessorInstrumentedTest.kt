@@ -20,7 +20,7 @@ class OcrImagePreprocessorInstrumentedTest {
             for (y in 90 until 141) source.setPixel(x, y, Color.rgb(80, 130, 220))
         }
         for (x in 291 until 328) {
-            for (y in 90 until 141) source.setPixel(x, y, Color.rgb(220, 232, 248))
+            for (y in 90 until 141) source.setPixel(x, y, Color.rgb(222, 232, 248))
         }
         for (x in 260 until 281) {
             for (y in 104 until 127) source.setPixel(x, y, Color.WHITE)
