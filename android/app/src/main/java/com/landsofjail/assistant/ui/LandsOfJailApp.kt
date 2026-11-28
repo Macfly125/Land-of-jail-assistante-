@@ -3312,13 +3312,21 @@ private fun DashboardScreen(
                     )
                     if (!currentPower?.niveauPrisonOuQG.isNullOrBlank()) {
                         Text(
-                            localizedAppText("Prison / QG : ${currentPower?.niveauPrisonOuQG}"),
+                            localizedUiText(
+                                LocalAssistantLanguage.current,
+                                "Prison / QG", "Prison / HQ", "Gefängnis / HQ",
+                                "Cezaevi / HQ", "Тюрьма / Штаб", "监狱 / 总部", "Prigione / QG"
+                            ) + " : ${currentPower?.niveauPrisonOuQG}",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                     if (!currentPower?.niveauLaboratoireForticlad.isNullOrBlank()) {
                         Text(
-                            localizedAppText("Laboratoire Forticlad : ${currentPower?.niveauLaboratoireForticlad}"),
+                            localizedUiText(
+                                LocalAssistantLanguage.current,
+                                "Laboratoire Forticlad", "Forticlad Lab", "Forticlad-Labor",
+                                "Forticlad Laboratuvarı", "Лаборатория Forticlad", "Forticlad 实验室", "Laboratorio Forticlad"
+                            ) + " : ${currentPower?.niveauLaboratoireForticlad}",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
