@@ -226,19 +226,39 @@ object LandsOfJailOcrParser {
         imageHeight: Int
     ): String? {
         if (boxes.isEmpty() || imageWidth <= 0 || imageHeight <= 0) return null
-        val powerNumber = Regex(
-            """^(?:[0-9]+(?:[.,][0-9]+)?\s*[KMB]|[0-9]{1,3}(?:[\s.,][0-9]{3}){2,3})$""",
-            RegexOption.IGNORE_CASE
-        )
-        return boxes.asSequence()
-            .filter { box ->
-                val centerY = (box.top + box.bottom) / 2f
-                centerY in (imageHeight * 0.07f)..(imageHeight * 0.22f) &&
-                    box.left >= 0 && box.left <= imageWidth * 0.34f &&
-                    box.right <= imageWidth * 0.38f
-            }
-            .mapNotNull { it.text.trim().takeIf(powerNumber::matches) }
-            .maxByOrNull { it.length }
+
+        // VIP is the stable HUD anchor: power is the grouped integer immediately
+        // to its left, on the same visual row. K/M/B counters are never accepted.
+        val vipPattern = Regex("""\\bVIP\\s*\\d+\\b""", RegexOption.IGNORE_CASE)
+        val groupedInteger = Regex("""^\\d{1,3}(?:[.,\\s]\\d{3})+$""")
+        val vipBoxes = boxes.filter { box ->
+            vipPattern.containsMatchIn(box.text) &&
+                box.left < imageWidth * 0.60f &&
+                box.top < imageHeight * 0.30f
+        }
+        if (vipBoxes.isEmpty()) return null
+
+        return vipBoxes.asSequence().mapNotNull { vip ->
+            val vipCenterY = (vip.top + vip.bottom) / 2f
+            val vipHeight = (vip.bottom - vip.top).coerceAtLeast(1)
+            boxes.asSequence()
+                .filter { candidate ->
+                    val centerY = (candidate.top + candidate.bottom) / 2f
+                    val candidateText = candidate.text.trim()
+                    candidate.right <= vip.left &&
+                        candidate.left < imageWidth * 0.55f &&
+                        kotlin.math.abs(centerY - vipCenterY) <= maxOf(vipHeight * 0.75f, imageHeight * 0.008f) &&
+                        vip.left - candidate.right <= imageWidth * 0.18f &&
+                        groupedInteger.matches(candidateText)
+                }
+                .mapNotNull { candidate ->
+                    val value = candidate.text.trim()
+                    val digits = value.filter(Char::isDigit)
+                    if (digits.length !in 6..12) null else value to parseCompactNumeric(value)
+                }
+                .filter { it.second != null }
+                .maxByOrNull { it.first.filter(Char::isDigit).length }
+        }.firstOrNull()?.first
     }
 
     private fun topResourceNumberBoxes(
@@ -915,37 +935,6 @@ object LandsOfJailOcrParser {
                     raisonIncertitude = "Écran d'amélioration reconnu, mais pièce ou niveau non identifiés avec certitude"
                 )
             )
-        }
-        // Home-screen power badge: the blue fist counter is positioned below
-        // the top resource row, on the left. Only accept a grouped integer in
-        // this narrow normalized region; never promote the resource row itself.
-        if (power == null && textBoxes.isNotEmpty() && imageWidth > 0 && imageHeight > 0) {
-            val powerBadge = textBoxes
-                .filter { box ->
-                    val centerY = (box.top + box.bottom) / 2f
-                    centerY >= imageHeight * 0.095f &&
-                        centerY <= imageHeight * 0.18f &&
-                        box.left >= 0 &&
-                        box.left <= imageWidth * 0.32f &&
-                        box.right <= imageWidth * 0.36f
-                }
-                .mapNotNull { box ->
-                    val valueText = box.text.trim()
-                    val digits = valueText.filter(Char::isDigit)
-                    if (digits.length !in 7..12 ||
-                        !Regex("""^[0-9][0-9\s.,]*$""").matches(valueText)
-                    ) null else valueText to parseCompactNumeric(valueText)
-                }
-                .firstOrNull { it.second != null }
-            if (powerBadge != null) {
-                power = PowerMetric(
-                    puissanceTotaleTexte = powerBadge.first,
-                    puissanceTotaleNumerique = powerBadge.second?.toLong(),
-                    niveauPrisonOuQG = wardenLevel,
-                    incertain = false,
-                    raisonIncertitude = null
-                )
-            }
         }
 
         val detectedCategory = when {
