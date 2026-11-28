@@ -2242,6 +2242,21 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun keepsCommasInsideRobotSkillsAndReadsFieldsBeyondFourLines() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Ranger\\nDescription\\nAdditional details\\nRobot profile\\nLevel 36\\nSkills: Increase attack by 10%, reduce enemy defense, and boost troop damage\\nPower: 155"
+        )
+
+        val robot = result.robots.single { it.nom == "Ranger" }
+        assertEquals("36", robot.niveau)
+        assertEquals("155", robot.puissance)
+        assertEquals(
+            "Increase attack by 10%, reduce enemy defense, and boost troop damage",
+            robot.competences
+        )
+    }
+
+    @Test
     fun keepsRobotLevelWhenItBelongsToTheRobotCard() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             "Phantom Cat\nLevel 90\nPower 120"
