@@ -2041,7 +2041,7 @@ Potential Coil x 8"""
     @Test
     fun associatesSeveralBuildingLevelsByTheirOcrCoordinates() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Kitchen\\nLevel 6\\nWarehouse\\nLevel 12",
+            rawText = "Kitchen\nLevel 6\nWarehouse\nLevel 12",
             textBoxes = listOf(
                 OcrTextBox("Kitchen", 40, 100, 190, 140),
                 OcrTextBox("Level 6", 55, 152, 125, 185),
@@ -2060,7 +2060,7 @@ Potential Coil x 8"""
     @Test
     fun doesNotAssignBuildingLevelFromAnotherPanelWhenCoordinatesAreFarApart() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Kitchen\\nLevel 6\\nWarehouse",
+            rawText = "Kitchen\nLevel 6\nWarehouse",
             textBoxes = listOf(
                 OcrTextBox("Kitchen", 30, 100, 180, 140),
                 OcrTextBox("Level 6", 300, 152, 380, 185),
