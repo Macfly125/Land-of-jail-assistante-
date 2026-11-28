@@ -1136,7 +1136,7 @@ object LandsOfJailOcrParser {
             if (!validFirstGroup || !validFollowingGroups) return null
         }
         val cleaned = original.replace(Regex("\\s+"), "")
-        val rawNumber = if (suffix != null) cleaned.dropLast(1) else cleaned
+        val rawNumber = if (suffix != null) cleaned.dropLast(suffix.length) else cleaned
         if (rawNumber.isEmpty() || !Regex("[0-9.,]+").matches(rawNumber)) return null
 
         val hasComma = rawNumber.contains(',')
