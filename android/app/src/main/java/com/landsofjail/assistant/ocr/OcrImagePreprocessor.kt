@@ -1,6 +1,7 @@
 package com.landsofjail.assistant.ocr
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
@@ -16,8 +17,108 @@ import kotlin.math.roundToInt
  * bitmap is an OCR aid only: all returned coordinates are mapped back to the
  * original screenshot before they are merged with the primary OCR result.
  */
+data class PowerBadgeOcrCrop(
+    val bitmap: Bitmap,
+    val sourceLeft: Int,
+    val sourceTop: Int,
+    val scaleFactor: Float
+)
+
 object OcrImagePreprocessor {
     const val UPSCALE_FACTOR = 1.5f
+    const val POWER_BADGE_UPSCALE_FACTOR = 3f
+
+    /**
+     * Isolates the blue home-screen power pill immediately left of the VIP label.
+     * The fist icon is deliberately excluded; only the right-hand number area is
+     * enlarged and thresholded for a dedicated OCR pass.
+     */
+    fun createHomePowerBadgeCrop(source: Bitmap, vip: OcrTextBox): PowerBadgeOcrCrop? {
+        if (source.width <= 0 || source.height <= 0) return null
+        val vipHeight = (vip.bottom - vip.top).coerceAtLeast(1)
+        val top = (vip.top - vipHeight / 3).coerceIn(0, source.height - 1)
+        val bottom = (vip.bottom + vipHeight / 3).coerceIn(top + 1, source.height)
+        val scanLeft = (vip.left - source.width * 0.48f).toInt().coerceAtLeast(0)
+        val scanRight = vip.left.coerceIn(scanLeft + 1, source.width)
+        val sampleStep = maxOf(1, (bottom - top) / 9)
+        val sampleYs = (top until bottom step sampleStep).toList()
+        val xStep = maxOf(1, source.width / 1200)
+        val blueColumns = mutableListOf<Int>()
+
+        for (x in scanLeft until scanRight step xStep) {
+            val blueSamples = sampleYs.count { y ->
+                val pixel = source.getPixel(x, y)
+                val red = Color.red(pixel)
+                val green = Color.green(pixel)
+                val blue = Color.blue(pixel)
+                blue >= 70 && blue - red >= 28 && blue >= green * 0.88
+            }
+            if (blueSamples >= maxOf(2, (sampleYs.size * 0.30f).toInt())) {
+                blueColumns += x
+            }
+        }
+        if (blueColumns.isEmpty()) return null
+
+        // Keep the contiguous blue run nearest VIP; unrelated blue UI elements
+        // farther left (avatar, buttons) cannot be mistaken for this pill.
+        val runs = mutableListOf<IntRange>()
+        var runStart = blueColumns.first()
+        var previous = runStart
+        for (x in blueColumns.drop(1)) {
+            if (x - previous > xStep * 4) {
+                runs += runStart..previous
+                runStart = x
+            }
+            previous = x
+        }
+        runs += runStart..previous
+        val pill = runs.lastOrNull { it.last >= vip.left - source.width * 0.06f && it.last - it.first >= source.width * 0.07f }
+            ?: return null
+        val pillWidth = pill.last - pill.first
+        if (pillWidth < 45 || pillWidth > source.width * 0.48f) return null
+
+        val cropLeft = (pill.first + pillWidth * 0.24f).toInt().coerceAtMost(pill.last - 12)
+        val cropRight = pill.last.coerceAtLeast(cropLeft + 1)
+        val cropWidth = cropRight - cropLeft
+        val cropHeight = bottom - top
+        if (cropWidth < 24 || cropHeight < 8) return null
+
+        val scale = POWER_BADGE_UPSCALE_FACTOR
+        val outWidth = (cropWidth * scale).toInt().coerceAtLeast(1)
+        val outHeight = (cropHeight * scale).toInt().coerceAtLeast(1)
+        val thresholded = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
+        for (y in 0 until outHeight) {
+            val sourceY = top + (y / scale).toInt().coerceIn(0, cropHeight - 1)
+            for (x in 0 until outWidth) {
+                val sourceX = cropLeft + (x / scale).toInt().coerceIn(0, cropWidth - 1)
+                val pixel = source.getPixel(sourceX, sourceY)
+                val red = Color.red(pixel)
+                val green = Color.green(pixel)
+                val blue = Color.blue(pixel)
+                val luminance = (red * 0.299f + green * 0.587f + blue * 0.114f)
+                val saturation = maxOf(red, green, blue) - minOf(red, green, blue)
+                // White/near-white glyph pixels become black ink; the blue gradient
+                // and icon background become white paper for ML Kit.
+                val ink = luminance >= 150f && saturation <= 75
+                val value = if (ink) Color.BLACK else Color.WHITE
+                thresholded.setPixel(x, y, value)
+            }
+        }
+        return PowerBadgeOcrCrop(thresholded, cropLeft, top, scale)
+    }
+
+    fun mapPowerBadgeBoxesToOriginal(
+        boxes: List<OcrTextBox>,
+        crop: PowerBadgeOcrCrop
+    ): List<OcrTextBox> = boxes.map { box ->
+        OcrTextBox(
+            text = box.text,
+            left = crop.sourceLeft + (box.left / crop.scaleFactor).toInt(),
+            top = crop.sourceTop + (box.top / crop.scaleFactor).toInt(),
+            right = crop.sourceLeft + (box.right / crop.scaleFactor).toInt(),
+            bottom = crop.sourceTop + (box.bottom / crop.scaleFactor).toInt()
+        )
+    }
 
     fun enhanceForOcr(source: Bitmap): Bitmap {
         require(source.width > 0 && source.height > 0)
