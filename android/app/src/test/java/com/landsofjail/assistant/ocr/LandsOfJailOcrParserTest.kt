@@ -2241,4 +2241,35 @@ Potential Coil x 8"""
         assertEquals(confirmed, preferPowerMetric(uncertain, confirmed))
     }
 
+    @Test
+    fun parsesLocalizedCompactSuffixesForResourcesAndPower() {
+        val samples = listOf(
+            "Food: 12.4M" to 12_400_000.0,
+            "Food: 12,4 Mio" to 12_400_000.0,
+            "Food: 12,4 млн" to 12_400_000.0,
+            "Food: 12 тыс." to 12_000.0,
+            "Food: 1.2万" to 12_000.0,
+            "Food: 1.2亿" to 120_000_000.0,
+            "Food: 1.2만" to 12_000.0,
+            "Food: 1.2억" to 120_000_000.0,
+            "Food: 1.2Mrd" to 1_200_000_000.0
+        )
+        samples.forEach { (sample, expected) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            assertEquals("Suffixe compact localisé incorrect : $sample", expected,
+                result.resources.singleOrNull()?.quantiteNumerique ?: Double.NaN, 0.1)
+        }
+
+        val russianPower = LandsOfJailOcrParser.parseLocalOcrText("Мощь: 12,4 млн")
+        assertEquals(12_400_000L, russianPower.power?.puissanceTotaleNumerique)
+        val chinesePower = LandsOfJailOcrParser.parseLocalOcrText("战力: 1.2亿")
+        assertEquals(120_000_000L, chinesePower.power?.puissanceTotaleNumerique)
+    }
+
+    @Test
+    fun rejectsUnknownCompactSuffixInsteadOfGuessing() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText("Food: 12.4Q")
+        assertTrue(result.resources.isEmpty() || result.resources.single().quantiteNumerique == null)
+    }
+
 }
