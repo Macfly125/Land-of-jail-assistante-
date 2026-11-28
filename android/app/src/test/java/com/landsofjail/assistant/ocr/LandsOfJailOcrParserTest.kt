@@ -2039,6 +2039,42 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun associatesSeveralBuildingLevelsByTheirOcrCoordinates() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Kitchen\\nLevel 6\\nWarehouse\\nLevel 12",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 40, 100, 190, 140),
+                OcrTextBox("Level 6", 55, 152, 125, 185),
+                OcrTextBox("Warehouse", 540, 100, 760, 140),
+                OcrTextBox("Level 12", 555, 152, 635, 185)
+            ),
+            imageWidth = 1000,
+            imageHeight = 800
+        )
+
+        assertEquals(2, result.buildingLevels.size)
+        assertEquals("Niv. 6", result.buildingLevels.single { it.id == "kitchen" }.niveau)
+        assertEquals("Niv. 12", result.buildingLevels.single { it.id == "warehouse" }.niveau)
+    }
+
+    @Test
+    fun doesNotAssignBuildingLevelFromAnotherPanelWhenCoordinatesAreFarApart() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Kitchen\\nLevel 6\\nWarehouse",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 30, 100, 180, 140),
+                OcrTextBox("Level 6", 600, 152, 680, 185),
+                OcrTextBox("Warehouse", 570, 100, 800, 140)
+            ),
+            imageWidth = 1000,
+            imageHeight = 800
+        )
+
+        assertTrue("Un niveau situé dans une autre carte ne doit pas être emprunté",
+            result.buildingLevels.isEmpty())
+    }
+
+    @Test
     fun doesNotBorrowBuildingLevelForRobotDetails() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             "Phantom Cat\nKitchen\nLevel 6"
