@@ -227,7 +227,7 @@ object LandsOfJailOcrParser {
     ): String? {
         if (boxes.isEmpty() || imageWidth <= 0 || imageHeight <= 0) return null
         val powerNumber = Regex(
-            """^(?:[0-9]+(?:[.,][0-9]+)?\\s*[KMB]|[0-9]{1,3}(?:[\\s.,][0-9]{3}){2,3})$""",
+            """^(?:[0-9]+(?:[.,][0-9]+)?\s*[KMB]|[0-9]{1,3}(?:[\s.,][0-9]{3}){2,3})$""",
             RegexOption.IGNORE_CASE
         )
         return boxes.asSequence()
