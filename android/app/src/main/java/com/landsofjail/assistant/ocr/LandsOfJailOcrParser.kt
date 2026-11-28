@@ -888,7 +888,9 @@ object LandsOfJailOcrParser {
             // Les deux colonnes doivent être géométriquement ordonnées. Si les
             // en-têtes sont inversés ou superposés, ne jamais retomber sur l'ordre
             // textuel OCR : il pourrait attribuer une valeur à la mauvaise colonne.
-            if (objectCenterX >= totalsCenterX) return emptyList()
+            if (objectCenterX >= totalsCenterX || objectsHeader.right >= totalsHeader.left) {
+                return emptyList()
+            }
             val result = mutableListOf<ResourceStatsRow>()
                 val labelBoxes = normalizedBoxes.mapNotNull { box ->
                     val entry = labels.firstOrNull { (label, _) ->
