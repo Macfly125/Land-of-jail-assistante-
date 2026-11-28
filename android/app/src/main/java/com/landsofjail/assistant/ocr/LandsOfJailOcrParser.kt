@@ -39,6 +39,22 @@ data class LocalOcrExtraction(
 
 object LandsOfJailOcrParser {
 
+    // Reuse a bounded set of ML Kit clients for the lifetime of the app process.
+    // Creating one client per capture is expensive; closing a cached client after
+    // each image would defeat the cache.
+    private val latinRecognizer: TextRecognizer by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+    }
+    private val chineseRecognizer: TextRecognizer by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+    }
+    private val japaneseRecognizer: TextRecognizer by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build())
+    }
+    private val koreanRecognizer: TextRecognizer by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build())
+    }
+
     // Le scanner local doit suivre le catalogue complet : une liste codée en dur
     // de quelques héros faisait classer les autres captures comme « autre ».
     private val KNOWN_HEROES = HeroCatalog.entries
@@ -69,15 +85,10 @@ object LandsOfJailOcrParser {
     suspend fun recognizeBitmapDetailed(bitmap: Bitmap): OcrRecognition {
         val boxes = mutableListOf<OcrTextBox>()
         var homePowerBadgeBackgroundConfirmed = false
-        val recognizerFactories: List<() -> TextRecognizer> = listOf(
-            { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) },
-            { TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build()) },
-            { TextRecognition.getClient(JapaneseTextRecognizerOptions.Builder().build()) },
-            { TextRecognition.getClient(KoreanTextRecognizerOptions.Builder().build()) }
-        )
-        for (createRecognizer in recognizerFactories) {
+        val recognizers = listOf(latinRecognizer, chineseRecognizer, japaneseRecognizer, koreanRecognizer)
+        for (recognizer in recognizers) {
             // A script-specific model failure must not discard successful Latin/CJK output.
-            val recognized = runCatching { recognizeWith(createRecognizer(), bitmap) }.getOrDefault(emptyList())
+            val recognized = runCatching { recognizeWith(recognizer, bitmap) }.getOrDefault(emptyList())
             boxes += recognized
         }
 
@@ -89,10 +100,7 @@ object LandsOfJailOcrParser {
         if (enhancedBitmap != null) {
             try {
                 val enhancedBoxes = runCatching {
-                    recognizeWith(
-                        TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS),
-                        enhancedBitmap
-                    )
+                    recognizeWith(latinRecognizer, enhancedBitmap)
                 }.getOrDefault(emptyList())
                 boxes += OcrImagePreprocessor.mapBoxesToOriginal(enhancedBoxes)
             } finally {
@@ -104,7 +112,9 @@ object LandsOfJailOcrParser {
         // then isolate the blue pill, remove its left-side fist icon, upscale 3x,
         // and threshold white digits to dark ink on a white background.
         val vipAnchor = boxes.firstOrNull {
-            Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("""\bVIP\s*\d+\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.text) &&
+                it.left >= 0 && it.left < bitmap.width * 0.60f &&
+                it.top >= 0 && it.top < bitmap.height * 0.30f
         }
         if (vipAnchor != null) {
             val badgeCrop = runCatching {
@@ -114,10 +124,7 @@ object LandsOfJailOcrParser {
                 homePowerBadgeBackgroundConfirmed = true
                 try {
                     val badgeBoxes = runCatching {
-                        recognizeWith(
-                            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS),
-                            badgeCrop.bitmap
-                        )
+                        recognizeWith(latinRecognizer, badgeCrop.bitmap)
                     }.getOrDefault(emptyList())
                     boxes += OcrImagePreprocessor.mapPowerBadgeBoxesToOriginal(badgeBoxes, badgeCrop)
                 } finally {
@@ -146,10 +153,8 @@ object LandsOfJailOcrParser {
         bitmap: Bitmap
     ): List<OcrTextBox> = suspendCancellableCoroutine { cont ->
         val image = InputImage.fromBitmap(bitmap, 0)
-        cont.invokeOnCancellation { recognizer.close() }
         recognizer.process(image)
             .addOnSuccessListener { result ->
-                recognizer.close()
                 val boxes = result.textBlocks.flatMap { block ->
                     block.lines.mapNotNull { line ->
                         line.boundingBox?.let { rect ->
@@ -160,7 +165,6 @@ object LandsOfJailOcrParser {
                 if (cont.isActive) cont.resume(boxes)
             }
             .addOnFailureListener { error ->
-                recognizer.close()
                 if (cont.isActive) cont.resumeWithException(error)
             }
     }
@@ -284,7 +288,7 @@ object LandsOfJailOcrParser {
                 .mapNotNull { candidate ->
                     val value = candidate.text.trim()
                     val digits = value.filter(Char::isDigit)
-                    if (digits.length !in 6..12) null else value to parseCompactNumeric(value)
+                    if (digits.length !in 5..12) null else value to parseCompactNumeric(value)
                 }
                 .filter { it.second != null }
                 .maxByOrNull { it.first.filter(Char::isDigit).length }
