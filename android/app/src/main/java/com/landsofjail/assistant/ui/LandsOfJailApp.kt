@@ -1652,8 +1652,8 @@ fun LandsOfJailAssistantApp(
 
     fun mergeNewAnalysis(result: ScreenshotAnalysis) {
         analyses = (listOf(result) + analyses).take(50)
-        result.puissance?.takeIf { it.puissanceTotaleTexte.isNotBlank() }?.let {
-            currentPower = it
+        result.puissance?.let {
+            currentPower = preferPowerMetric(currentPower, it)
         }
         heroes = mergeHeroRecords(heroes, result.heros)
         resources = mergeResourceRecords(resources, result.ressources)
