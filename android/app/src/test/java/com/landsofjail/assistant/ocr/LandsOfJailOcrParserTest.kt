@@ -268,7 +268,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun extractsGoldCashGoldCardsStaminaAndEquipmentExpSeparately() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Or: 1 500\\nArgent liquide: 2 500\\nCarte en or: 3\\nEndurance: 45\\nEXP d'équipement: 1 200"
+            "Or: 1 500\nArgent liquide: 2 500\nCarte en or: 3\nEndurance: 45\nEXP d'équipement: 1 200"
         )
 
         val values = result.resources.associate { it.nom to it.quantiteNumerique }
