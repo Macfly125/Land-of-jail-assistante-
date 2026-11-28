@@ -441,8 +441,7 @@ object LandsOfJailOcrParser {
             "Acier (Steel)" to Regex("""(?:acier|steel|fer|iron|stahl|çelik|сталь|钢材|acciaio)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Essence (Gasoline)" to Regex("""(?:essence|gasoline|fuel|p[ée]trole|benzina|carburante|benzin|бензин|汽油)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Diamants (Gems)" to Regex("""(?:diamanti|diamants?|diamonds?|gemmes?|gems?|diamanten|elmas|алмазы|钻石|宝石)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Or (Gold)" to Regex("""(?:gold|g[oö]ld|altın|золото|金币|黄金|oro)(?=$|\\s|[:：\\-]|[0-9])\\s*[:：\\-]?\\s*([0-9](?:[0-9.,]|\\s+(?=[0-9]))*(?:\\s*(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB]))?)?|^or(?=$|\\s|[:：\\-]|[0-9])\\s*[:：\\-]?\\s*([0-9](?:[0-9.,]|\\s+(?=[0-9]))*(?:\\s*(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "Argent liquide (Cash)" to Regex("""(?:cash|argent\\s+liquide|liquid\\s+cash|bargeld|nakit|наличные|现金|contanti)(?=$|\\s|[:：\\-]|[0-9])\\s*[:：\\-]?\\s*([0-9](?:[0-9.,]|\\s+(?=[0-9]))*(?:\\s*(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Argent liquide (Cash)" to Regex("""(?:cash|argent\s+liquide|liquid\s+cash|bargeld|nakit|наличные|现金|contanti)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Carte en or (Gold Card)" to Regex("""(?:carte\s+en\s+or|gold\s+card|golden\s+card)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Endurance (Stamina)" to Regex("""(?:endurance|stamina|ausdauer|resistenza|выносливость|体力)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "EXP d'équipement (Equipment EXP)" to Regex("""(?:exp\s+d['’]équipement|equipment\s+exp|equipment\s+experience|ausrüstungs-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
@@ -1019,9 +1018,10 @@ object LandsOfJailOcrParser {
         // Alias des libellés de lignes du tableau : toutes les langues du jeu
         // aboutissent au même nom canonique sans changer l'ordre des colonnes.
         val labels = listOf(
-            "Argent liquide" to "Cash / Or", "Cash" to "Cash / Or", "Gold" to "Cash / Or",
-            "Altın" to "Cash / Or", "Золото" to "Cash / Or", "金币" to "Cash / Or",
-            "黄金" to "Cash / Or", "Oro" to "Cash / Or",
+            "Argent liquide" to "Argent liquide (Cash)", "Cash" to "Argent liquide (Cash)",
+            "Liquid Cash" to "Argent liquide (Cash)", "Bargeld" to "Argent liquide (Cash)",
+            "Nakit" to "Argent liquide (Cash)", "Наличные" to "Argent liquide (Cash)",
+            "现金" to "Argent liquide (Cash)", "Contanti" to "Argent liquide (Cash)",
             "Nourriture" to "Nourriture (Food)", "Food" to "Nourriture (Food)",
             "Nahrung" to "Nourriture (Food)", "Yiyecek" to "Nourriture (Food)",
             "Еда" to "Nourriture (Food)", "食物" to "Nourriture (Food)", "Cibo" to "Nourriture (Food)",
