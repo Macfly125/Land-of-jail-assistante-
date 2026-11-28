@@ -266,6 +266,20 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun extractsGoldCashGoldCardsStaminaAndEquipmentExpSeparately() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Or: 1 500\\nArgent liquide: 2 500\\nCarte en or: 3\\nEndurance: 45\\nEXP d'équipement: 1 200"
+        )
+
+        val values = result.resources.associate { it.nom to it.quantiteNumerique }
+        assertEquals(1500.0, values["Or (Gold)"] ?: Double.NaN, 0.1)
+        assertEquals(2500.0, values["Argent liquide (Cash)"] ?: Double.NaN, 0.1)
+        assertEquals(3.0, values["Carte en or (Gold Card)"] ?: Double.NaN, 0.1)
+        assertEquals(45.0, values["Endurance (Stamina)"] ?: Double.NaN, 0.1)
+        assertEquals(1200.0, values["EXP d'équipement (Equipment EXP)"] ?: Double.NaN, 0.1)
+    }
+
+    @Test
     fun recognizesHomeScreenPowerBadgeByItsPositionWithoutReadingFoodAsPower() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "VIP8",
