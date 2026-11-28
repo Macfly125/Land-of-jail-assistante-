@@ -604,9 +604,24 @@ Food: 1200"""
     @Test
     fun readsLocalizedResourceStatisticsRowsWithoutMixingColumns() {
         val samples = listOf(
-            "Total Items Total Resources Food 1.0B 1.2B Wood 2.0B 2.3B" to listOf("1.0B" to "1.2B", "2.0B" to "2.3B"),
-            "Totale oggetti Risorse totali Cibo 1.0B 1.2B Legno 2.0B 2.3B" to listOf("1.0B" to "1.2B", "2.0B" to "2.3B"),
-            "Gesamt Gegenstände Gesamte Ressourcen Nahrung 1.0B 1.2B Holz 2.0B 2.3B" to listOf("1.0B" to "1.2B", "2.0B" to "2.3B")
+            """
+                Total Items
+                Total Resources
+                Food 1.0B 1.2B
+                Wood 2.0B 2.3B
+            """.trimIndent() to listOf("1.0B" to "1.2B", "2.0B" to "2.3B"),
+            """
+                Totale oggetti
+                Risorse totali
+                Cibo 1.0B 1.2B
+                Legno 2.0B 2.3B
+            """.trimIndent() to listOf("1.0B" to "1.2B", "2.0B" to "2.3B"),
+            """
+                Gesamt Gegenstände
+                Gesamte Ressourcen
+                Nahrung 1.0B 1.2B
+                Holz 2.0B 2.3B
+            """.trimIndent() to listOf("1.0B" to "1.2B", "2.0B" to "2.3B")
         )
         samples.forEach { (sample, expected) ->
             val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
