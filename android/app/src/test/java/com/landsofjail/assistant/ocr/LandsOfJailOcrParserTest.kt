@@ -246,7 +246,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun recognizesGroupedIntegerPowerOnPlayerProfileAndExcludesEliminationCounter() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "ID: 1046814571\\n509 256 511\\nEliminations · 2 000 000\\nAlliance: YRo\\nServer: 311",
+            "ID: 1046814571\n509 256 511\nEliminations · 2 000 000\nAlliance: YRo\nServer: 311",
             textBoxes = listOf(
                 OcrTextBox("ID: 1046814571", 430, 970, 690, 1010),
                 OcrTextBox("509 256 511", 490, 1030, 675, 1080),
