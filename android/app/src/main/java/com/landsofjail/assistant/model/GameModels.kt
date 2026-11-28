@@ -487,6 +487,7 @@ data class PowerMetric(
     val puissanceTotaleTexte: String,
     val puissanceTotaleNumerique: Long? = null,
     val niveauPrisonOuQG: String? = null,
+    val niveauLaboratoireForticlad: String? = null,
     val incertain: Boolean = false,
     val raisonIncertitude: String? = null
 )
