@@ -967,7 +967,7 @@ object LandsOfJailOcrParser {
             "XP de héros" to "XP de héros (Hero XP)", "Hero XP" to "XP de héros (Hero XP)",
             "Helden-EP" to "XP de héros (Hero XP)"
         )
-        val numberRegex = Regex("(?:[0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+(?:[.,][0-9]+)?)(?:[kmbKMB]|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|mio|mrd)?")
+        val numberRegex = Regex("(?:[0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+(?:[.,][0-9]+)?)(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB])?")
         val normalizedBoxes = textBoxes.filter { it.text.isNotBlank() && it.right > it.left && it.bottom > it.top }
         val objectsHeader = normalizedBoxes.firstOrNull {
             Regex("total\\s+des\\s+objets|total\\s+items|totale\\s+oggetti|gesamt\\s+gegenstände|toplam\\s+öğe|всего\\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
