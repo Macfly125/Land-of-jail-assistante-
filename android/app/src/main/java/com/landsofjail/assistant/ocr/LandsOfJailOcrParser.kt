@@ -32,7 +32,8 @@ data class LocalOcrExtraction(
     val robots: List<RobotRecord> = emptyList(),
     val uncertainItems: List<UncertainItem>,
     val equipment: List<EquipmentRecord> = emptyList(),
-    val resourceStatsRows: List<ResourceStatsRow> = emptyList()
+    val resourceStatsRows: List<ResourceStatsRow> = emptyList(),
+    val buildingLevels: List<BuildingLevelRecord> = emptyList()
 )
 
 object LandsOfJailOcrParser {
@@ -310,6 +311,42 @@ object LandsOfJailOcrParser {
             """(?:(?:$forticladLabNames)\s*$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})|\b$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})\s*(?:$forticladLabNames))""",
             RegexOption.IGNORE_CASE
         )
+        // Autres bâtiments : extraction prudente uniquement si un seul panneau
+        // identifiable est présent dans le texte OCR. Plusieurs panneaux sans
+        // géométrie fiable = aucun niveau attribué.
+        val buildingAliases = listOf(
+            "kitchen" to """(?:kitchen|cuisine|cucina|küche|mutfak|кухня|厨房)""",
+            "warehouse" to """(?:warehouse|entrep[oô]t|lagerhaus|depo|склад|仓库)""",
+            "barracks" to """(?:barracks|caserne|kaserne|kışla|казармы|兵营)""",
+            "infirmary" to """(?:medical\s+station|infirmary|infirmerie|medizinische\s+station|tıbbi\s+istasyon|медпункт|医疗站)""",
+            "command_center" to """(?:command\s+center|centre\s+de\s+commandement|kommandozentrum|komuta\s+merkezi|командный\s+центр|指挥中心)""",
+            "gate" to """(?:gate|porte|tor|kapı|ворота|大门)""",
+            "robot_center" to """(?:robot\s+center|centre\s+robot|roboterzentrum|robot\s+merkezi|центр\s+роботов|机器人中心)""",
+            "yard" to """(?:yard|cour|hof|avlu|двор|院子)""",
+            "cell" to """(?:cell|cellule|zelle|hücre|камера|牢房)""",
+            "comms" to """(?:comms|communication\s+center|kommunikationszentrum|iletişim\s+merkezi|центр\s+связи|通讯中心)""",
+            "factory" to """(?:factory|usine|fabrik|fabrika|завод|工厂)"""
+        )
+        val detectedBuildingAliases = buildingAliases.mapNotNull { (id, pattern) ->
+            val regex = Regex("""(?:^|[^\p{L}\p{N}])(?:$pattern)(?:$|[^\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
+            if (lines.any(regex::containsMatchIn)) id to regex else null
+        }
+        val buildingLevels = mutableListOf<BuildingLevelRecord>()
+        if (detectedBuildingAliases.size == 1) {
+            val (buildingId, buildingRegex) = detectedBuildingAliases.single()
+            val buildingLineIndex = lines.indexOfFirst(buildingRegex::containsMatchIn)
+            if (buildingLineIndex >= 0) {
+                val sameLineLevel = explicitBuildingLevelRegex.find(lines[buildingLineIndex])?.groupValues?.get(1)
+                val nextLineLevel = lines.getOrNull(buildingLineIndex + 1)
+                    ?.let(explicitBuildingLevelRegex::find)?.groupValues?.get(1)
+                val level = sameLineLevel ?: nextLineLevel
+                if (level != null) {
+                    val buildingName = buildingAliases.first { it.first == buildingId }.first
+                        .replace('_', ' ').replaceFirstChar { it.uppercase() }
+                    buildingLevels.add(BuildingLevelRecord(buildingId, buildingName, "Niv. $level"))
+                }
+            }
+        }
 
         val resourcePatterns = listOf(
             "Nourriture (Food)" to Regex("""(?:nourriture|food|vivres|nahrung|yiyecek|еда|食物|cibo)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9][0-9.,\s]*[kmbKMB]?)?""", RegexOption.IGNORE_CASE),
@@ -892,7 +929,8 @@ object LandsOfJailOcrParser {
             robots = robots,
             uncertainItems = uncertain,
             equipment = equipment,
-            resourceStatsRows = resourceStatsRows
+            resourceStatsRows = resourceStatsRows,
+            buildingLevels = buildingLevels
         )
     }
 
