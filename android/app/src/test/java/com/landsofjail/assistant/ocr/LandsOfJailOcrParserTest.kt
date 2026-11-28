@@ -274,6 +274,7 @@ class LandsOfJailOcrParserTest {
 
         val values = result.resources.associate { it.nom to it.quantiteNumerique }
         assertFalse("Or seul ne doit jamais créer une ressource", values.containsKey("Or (Gold)"))
+        assertEquals("Seules les quatre ressources existantes doivent être conservées", 4, values.size)
         assertEquals(2500.0, values["Argent liquide (Cash)"] ?: Double.NaN, 0.1)
         assertEquals(3.0, values["Carte en or (Gold Card)"] ?: Double.NaN, 0.1)
         assertEquals(45.0, values["Endurance (Stamina)"] ?: Double.NaN, 0.1)
@@ -307,6 +308,25 @@ class LandsOfJailOcrParserTest {
             imageHeight = 1600
         )
         assertNull("Sans ancre VIP, le nombre ne doit pas être promu en puissance", noVip.power?.puissanceTotaleNumerique)
+    }
+
+    @Test
+    fun refusesHomePowerWithoutConfirmedBluePillAndMarksItUncertain() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "9,054,696\\nVIP4",
+            textBoxes = listOf(
+                OcrTextBox("9,054,696", 82, 205, 205, 238),
+                OcrTextBox("VIP4", 214, 204, 266, 239)
+            ),
+            imageWidth = 720,
+            imageHeight = 1600
+        )
+
+        assertNull("Sans confirmation du fond bleu, la puissance ne doit pas être enregistrée", result.power)
+        assertTrue(
+            "L'incertitude doit être visible",
+            result.uncertainItems.any { it.champ == "Puissance" && it.valeurObservee.contains("fond bleu") }
+        )
     }
 
     @Test
