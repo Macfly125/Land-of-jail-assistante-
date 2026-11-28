@@ -280,11 +280,40 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun anchorsHomePowerToVipAndRejectsResourceCountersWithoutVip() {
+        val anchored = LandsOfJailOcrParser.parseLocalOcrText(
+            "9,054,696\nVIP4\n182.7M",
+            textBoxes = listOf(
+                OcrTextBox("9,054,696", 82, 205, 205, 238),
+                OcrTextBox("VIP4", 214, 204, 266, 239),
+                OcrTextBox("182.7M", 390, 160, 480, 190),
+                OcrTextBox("49.1M", 500, 160, 580, 190)
+            ),
+            imageWidth = 720,
+            imageHeight = 1600
+        )
+        assertEquals(9_054_696L, anchored.power?.puissanceTotaleNumerique)
+        assertFalse(anchored.power?.incertain ?: true)
+
+        val noVip = LandsOfJailOcrParser.parseLocalOcrText(
+            "9,054,696\n182.7M",
+            textBoxes = listOf(
+                OcrTextBox("9,054,696", 82, 205, 205, 238),
+                OcrTextBox("182.7M", 390, 160, 480, 190)
+            ),
+            imageWidth = 720,
+            imageHeight = 1600
+        )
+        assertNull("Sans ancre VIP, le nombre ne doit pas être promu en puissance", noVip.power?.puissanceTotaleNumerique)
+    }
+
+    @Test
     fun recognizesHomeScreenPowerBadgeByItsPositionWithoutReadingFoodAsPower() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "VIP8",
             textBoxes = listOf(
                 OcrTextBox("509 256 511", 18, 166, 203, 215),
+                OcrTextBox("VIP8", 214, 166, 264, 215),
                 OcrTextBox("177.1M", 238, 122, 353, 158)
             ),
             imageWidth = 698,
@@ -303,6 +332,7 @@ class LandsOfJailOcrParserTest {
         val baseHeight = 1536
         val baseBoxes = listOf(
             OcrTextBox("509 256 511", 18, 166, 203, 215),
+            OcrTextBox("VIP8", 214, 166, 264, 215),
             OcrTextBox("177.1M", 238, 122, 353, 158)
         )
 
