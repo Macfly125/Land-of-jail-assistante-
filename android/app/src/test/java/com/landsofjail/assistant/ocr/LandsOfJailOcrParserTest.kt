@@ -244,6 +244,26 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun recognizesGroupedIntegerPowerOnPlayerProfileAndExcludesEliminationCounter() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "ID: 1046814571\\n509 256 511\\nEliminations · 2 000 000\\nAlliance: YRo\\nServer: 311",
+            textBoxes = listOf(
+                OcrTextBox("ID: 1046814571", 430, 970, 690, 1010),
+                OcrTextBox("509 256 511", 490, 1030, 675, 1080),
+                OcrTextBox("Eliminations", 430, 1084, 600, 1120),
+                OcrTextBox("2 000 000", 620, 1084, 760, 1120),
+                OcrTextBox("Alliance: YRo", 430, 1140, 760, 1180),
+                OcrTextBox("Server: 311", 430, 1190, 650, 1230)
+            ),
+            imageWidth = 1152,
+            imageHeight = 1536
+        )
+
+        assertEquals("509 256 511", result.power?.puissanceTotaleTexte)
+        assertEquals(509_256_511L, result.power?.puissanceTotaleNumerique)
+    }
+
+    @Test
     fun recognizesHomeScreenPowerBadgeByItsPositionWithoutReadingFoodAsPower() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "VIP8",
