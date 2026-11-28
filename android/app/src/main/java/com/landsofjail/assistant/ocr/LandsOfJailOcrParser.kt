@@ -287,7 +287,7 @@ object LandsOfJailOcrParser {
         val wardenBuildingNames =
             """(?:\bwarden(?:['’]s)?\s*office\b|\bdirector(?:['’]s)?\s*office\b|\bbureau\s*du\s*directeur\b|\bbüro\s+des\s+direktors\b|\bmüdür(?:ün)?\s+ofisi\b|\bофис\s+начальника\b|典狱长办公室|\bufficio\s+del\s+direttore\b|\bprison\b|\bqg\b|\bhq\b)"""
         val buildingLevelLabels =
-            """(?:niv(?:eau)?|lv|lvl|level|livello|stufe|seviye|уровень|等级)"""
+            """(?:niv(?:eau)?|lv|lvl|level|livello|stufe|seviye|уровень|等级|レベル|레벨)"""
         val wardenRegex = Regex(
             """(?:(?:$wardenBuildingNames)\s*$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})|\b([0-9]{1,2})\s+(?:$wardenBuildingNames)\b|\b$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})\s+(?:$wardenBuildingNames)\b|\b(?:hq|qg)\s+([0-9]{1,2})\b)""",
             RegexOption.IGNORE_CASE
