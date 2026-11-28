@@ -339,7 +339,8 @@ class LandsOfJailOcrParserTest {
                 OcrTextBox("177.1M", 238, 122, 353, 158)
             ),
             imageWidth = 698,
-            imageHeight = 1536
+            imageHeight = 1536,
+            homePowerBadgeBackgroundConfirmed = true
         )
 
         assertEquals("509 256 511", result.power?.puissanceTotaleTexte)
@@ -1054,11 +1055,11 @@ Food: 1200"""
     }
 
     @Test
-    fun classifiesGoldOnlyResourceScreensAcrossLanguages() {
-        val samples = listOf("Gold", "Altın", "Золото", "金币", "黄金")
+    fun classifiesCashOnlyResourceScreensAcrossLanguages() {
+        val samples = listOf("Cash", "Nakit", "Наличные", "现金", "Contanti")
         samples.forEach { sample ->
             val result = ScreenRecognitionEngine.analyze(sample)
-            assertEquals("L'écran de ressource or doit être reconnu : $sample", "ressources", result.category)
+            assertEquals("L'écran de ressource argent liquide doit être reconnu : $sample", "ressources", result.category)
         }
     }
 
