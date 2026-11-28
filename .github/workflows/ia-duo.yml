@@ -53,13 +53,13 @@ jobs:
               if [ -d "$root" ]; then
                 find "$root" -type f \( -name '*.kt' -o -name '*.kts' -o -name '*.ts' -o -name '*.tsx' \) -print
               elif [ -f "$root" ]; then
-                printf '%s\\n' "$root"
+                printf '%s\n' "$root"
               fi
             done | sort -u | head -n 45 > /tmp/ia-files.txt
 
             while IFS= read -r file; do
               [ -f "$file" ] || continue
-              printf '\\n===== %s =====\\n' "$file"
+              printf '\n===== %s =====\n' "$file"
               sed -n '1,150p' "$file"
             done < /tmp/ia-files.txt
           } > repo_context.txt
@@ -73,7 +73,7 @@ jobs:
             echo "**Issue:** #${ISSUE_NUMBER}"
             echo "**Titre:** ${ISSUE_TITLE}"
             echo
-            printf '%s\\n' "${ISSUE_BODY:-Aucune description fournie.}"
+            printf '%s\n' "${ISSUE_BODY:-Aucune description fournie.}"
           } > issue_request.txt
 
       - name: Analyse et auto-vérification par Gemini
@@ -139,14 +139,14 @@ jobs:
             generationConfig: {temperature: 0.2, maxOutputTokens: 12000}
           }' > gemini-request.json
 
-          curl --fail-with-body --silent --show-error \\
-            "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \\
-            -H "x-goog-api-key: ${GEMINI_API_KEY}" \\
-            -H "Content-Type: application/json" \\
-            --data-binary @gemini-request.json \\
+          curl --fail-with-body --silent --show-error \
+            "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \
+            -H "x-goog-api-key: ${GEMINI_API_KEY}" \
+            -H "Content-Type: application/json" \
+            --data-binary @gemini-request.json \
             -o gemini-response.json
 
-          jq -er '[.candidates[0].content.parts[]?.text // empty] | join("\\n") | select(length > 0)' \\
+          jq -er '[.candidates[0].content.parts[]?.text // empty] | join("\n") | select(length > 0)' \
             gemini-response.json > resultat_gemini.md
 
       - name: Publier le rapport Gemini dans l'issue
