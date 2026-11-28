@@ -1328,7 +1328,7 @@ Food: 1200"""
         assertTrue("Le suffixe « fer » dans « transfer » ne doit pas créer d'acier",
             falseSteel.resources.isEmpty())
 
-        val valid = LandsOfJailOcrParser.parseLocalOcrText("Food: 500\\nSteel: 700")
+        val valid = LandsOfJailOcrParser.parseLocalOcrText("Food: 500\nSteel: 700")
         assertEquals(2, valid.resources.size)
         assertTrue(valid.resources.any { it.nom == "Nourriture (Food)" && it.quantiteNumerique == 500.0 })
         assertTrue(valid.resources.any { it.nom == "Acier (Steel)" && it.quantiteNumerique == 700.0 })
