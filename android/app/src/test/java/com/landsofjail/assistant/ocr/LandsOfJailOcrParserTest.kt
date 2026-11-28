@@ -258,7 +258,8 @@ class LandsOfJailOcrParserTest {
                 OcrTextBox("Server: 311", 430, 1190, 650, 1230)
             ),
             imageWidth = 1152,
-            imageHeight = 1536
+            imageHeight = 1536,
+            homePowerBadgeBackgroundConfirmed = true
         )
 
         assertEquals("509 256 511", result.power?.puissanceTotaleTexte)
@@ -290,7 +291,8 @@ class LandsOfJailOcrParserTest {
                 OcrTextBox("49.1M", 500, 160, 580, 190)
             ),
             imageWidth = 720,
-            imageHeight = 1600
+            imageHeight = 1600,
+            homePowerBadgeBackgroundConfirmed = true
         )
         assertEquals(9_054_696L, anchored.power?.puissanceTotaleNumerique)
         assertFalse(anchored.power?.incertain ?: true)
@@ -350,7 +352,8 @@ class LandsOfJailOcrParserTest {
                 rawText = "VIP8",
                 textBoxes = scaledBoxes,
                 imageWidth = (baseWidth * scale).toInt(),
-                imageHeight = (baseHeight * scale).toInt()
+                imageHeight = (baseHeight * scale).toInt(),
+                homePowerBadgeBackgroundConfirmed = true
             )
 
             assertEquals("La puissance doit rester distincte à l'échelle $scale", 509_256_511L,
@@ -1984,7 +1987,8 @@ Potential Coil x 8"""
                 OcrTextBox("VIP8", 214, 166, 264, 215)
             ),
             imageWidth = 698,
-            imageHeight = 1536
+            imageHeight = 1536,
+            homePowerBadgeBackgroundConfirmed = true
         )
 
         assertEquals("Le compteur de nourriture ne doit pas bloquer la lecture du badge de puissance",
