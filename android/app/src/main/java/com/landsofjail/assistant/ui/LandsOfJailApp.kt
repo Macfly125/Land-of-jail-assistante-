@@ -2673,7 +2673,7 @@ fun LandsOfJailAssistantApp(
 
     // Persist only unfinished work. A task interrupted during analysis is restored
     // as waiting and safely retried; completed analyses already live in history.
-    LaunchedEffect(analysisQueue) {
+    LaunchedEffect(analysisQueue.map { "${it.id}|${it.status}|${it.uri}" }) {
         val pending = org.json.JSONArray()
         analysisQueue.filter { it.status != "done" }.forEach { item ->
             val file = File(item.uri.path.orEmpty())
@@ -3101,6 +3101,7 @@ fun LandsOfJailAssistantApp(
     }
 
     LaunchedEffect(queueWorkerGeneration) {
+        if (!isQueueRunning && analysisQueue.none { it.status == "waiting" }) return@LaunchedEffect
         if (!isQueueRunning) isQueueRunning = true
         isAnalyzing = true
         errorMessage = null
