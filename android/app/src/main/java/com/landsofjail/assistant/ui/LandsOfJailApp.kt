@@ -328,7 +328,6 @@ private fun localizedAppText(source: String): String {
         AppLanguage.RU -> 4
         AppLanguage.ZH -> 5
         AppLanguage.IT -> 6
-        AppLanguage.JA, AppLanguage.KO -> 1
     }
     val dictionary = mapOf(
         "Annuler" to listOf("Annuler", "Cancel", "Abbrechen", "İptal", "Отмена", "取消", "Annulla"),
