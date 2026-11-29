@@ -4573,7 +4573,7 @@ private fun DashboardScreen(
         val detectedBuildings = analyses
             .sortedByDescending { it.analyzedAtIso }
             .flatMap { it.buildingLevels }
-            .distinctBy { normalizedKey(it.nom) }
+            .distinctBy { it.nom.lowercase().trim().replace(Regex("\\s+"), " ") }
             .sortedBy { it.nom.lowercase() }
         val currentWardenLevel = currentPower?.confirmedWardenLevel()
         val nextWardenRequirement = currentWardenLevel?.let { current -> WARDEN_LEVELS_TABLE.firstOrNull { requirement -> requirement.level == current + 1 } }
