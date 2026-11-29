@@ -24,7 +24,6 @@ class LocalizedPowerFormattingTest {
         val value = "1 234 567"
         assertEquals("Puissance $value", localizedDynamicUiText(AppLanguage.FR, "Puissance $value", "Power $value"))
     }
-}
 
     @Test
     fun italianLocalizesDynamicProgressLabels() {
@@ -72,4 +71,4 @@ class LocalizedPowerFormattingTest {
         assertEquals(french, localizedDynamicUiText(AppLanguage.IT, french, "Progress data to verify"))
         assertEquals(french, localizedDynamicUiText(AppLanguage.RU, french, "Progress data to verify"))
     }
-
+}
