@@ -273,4 +273,33 @@ class LegacyUiTranslationDictionaryTest {
         }
     }
 
+
+
+    @Test
+    fun frenchItalianAndRussianDynamicLabelsStayInTheSelectedLanguage() {
+        val fr = com.landsofjail.assistant.model.AppLanguage.FR
+        val it = com.landsofjail.assistant.model.AppLanguage.IT
+        val ru = com.landsofjail.assistant.model.AppLanguage.RU
+
+        assertEquals("Niveau 17", localizedDynamicUiText(fr, "Niveau 17", "Level 17"))
+        assertEquals("Livello 17", localizedDynamicUiText(it, "Niveau 17", "Level 17"))
+        assertEquals("Уровень 17", localizedDynamicUiText(ru, "Niveau 17", "Level 17"))
+        assertEquals("Puissance 125000", localizedDynamicUiText(fr, "Puissance 125000", "Power 125000"))
+        assertEquals("Potenza 125000", localizedDynamicUiText(it, "Puissance 125000", "Power 125000"))
+        assertEquals("Мощность 125000", localizedDynamicUiText(ru, "Puissance 125000", "Power 125000"))
+        assertEquals("• Prossimo obiettivo edificio: livello 18", localizedDynamicUiText(it, "• Prochain objectif bâtiment : niveau 18", "• Next building objective: level 18"))
+        assertEquals("• Следующая цель здания: уровень 18", localizedDynamicUiText(ru, "• Prochain objectif bâtiment : niveau 18", "• Next building objective: level 18"))
+        assertEquals("Prerequisiti: QG 17", localizedDynamicUiText(it, "Prérequis : QG 17", "Prerequisites: HQ 17"))
+        assertEquals("Требования: QG 17", localizedDynamicUiText(ru, "Prérequis : QG 17", "Prerequisites: HQ 17"))
+        assertEquals("Mancanti: 1 200", localizedDynamicUiText(it, "Manquants : 1 200", "Missing: 1,200"))
+        assertEquals("Не хватает: 1 200", localizedDynamicUiText(ru, "Manquants : 1 200", "Missing: 1,200"))
+        assertEquals("Sincronizzazione interrotta: rete non disponibile", localizedDynamicUiText(it, "Synchronisation interrompue : rete non disponibile", "Sync interrupted: network unavailable"))
+        assertEquals("Синхронизация прервана: сеть недоступна", localizedDynamicUiText(ru, "Synchronisation interrompue : сеть недоступна", "Sync interrupted: network unavailable"))
+        assertEquals("Coda completata (100%): analizzate 3 acquisizioni", localizedDynamicUiText(it, "File terminée (100 %) : 3 capture(s) analysée(s)", "Queue complete (100%): 3 captures analyzed"))
+        assertEquals("Очередь завершена (100%): проанализировано снимков: 3", localizedDynamicUiText(ru, "File terminée (100 %) : 3 capture(s) analysée(s)", "Queue complete (100%): 3 captures analyzed"))
+        assertEquals("Conferma registrata: 3/5.", localizedDynamicUiText(it, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
+        assertEquals("Подтверждение сохранено: 3/5.", localizedDynamicUiText(ru, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
+        assertEquals("Level 17", localizedDynamicUiText(com.landsofjail.assistant.model.AppLanguage.EN, "Niveau 17", "Level 17"))
+    }
+
 }
