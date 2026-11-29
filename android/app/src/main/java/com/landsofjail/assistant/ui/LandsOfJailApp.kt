@@ -3739,6 +3739,7 @@ private fun RobotsProfileSection(
     var robotPower by remember(profileId) { mutableStateOf("") }
     var robotBonus by remember(profileId) { mutableStateOf("") }
     var robotSkills by remember(profileId) { mutableStateOf("") }
+    var editingRobotId by remember(profileId) { mutableStateOf<String?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
@@ -3768,7 +3769,25 @@ private fun RobotsProfileSection(
                                 Text(robot.nom, fontWeight = FontWeight.SemiBold)
                                 if (robot.niveau.isNotBlank()) Text("Niv. ${robot.niveau}", style = MaterialTheme.typography.bodySmall)
                             }
-                            TextButton(onClick = { onSaveRobots(robots.filterNot { it.id == robot.id }) }) {
+                            TextButton(onClick = {
+                                editingRobotId = robot.id
+                                robotName = robot.nom
+                                robotLevel = robot.niveau
+                                robotRarity = robot.rarete
+                                robotPower = robot.puissance
+                                robotBonus = robot.bonus
+                                robotSkills = robot.competences
+                            }) {
+                                Text(localizedUiText(language, "Modifier", "Edit", "Bearbeiten", "Düzenle", "Изменить", "编辑", "Modifica"))
+                            }
+                            TextButton(onClick = {
+                                onSaveRobots(robots.filterNot { it.id == robot.id })
+                                if (editingRobotId == robot.id) {
+                                    editingRobotId = null
+                                    robotName = ""; robotLevel = ""; robotRarity = ""
+                                    robotPower = ""; robotBonus = ""; robotSkills = ""
+                                }
+                            }) {
                                 Text(resourceUiText(language, "remove"))
                             }
                         }
@@ -3828,7 +3847,8 @@ private fun RobotsProfileSection(
                     onClick = {
                         val now = Instant.now().toString()
                         val normalizedName = robotName.trim()
-                        val previous = robots.firstOrNull { it.nom.equals(normalizedName, ignoreCase = true) }
+                        val previous = robots.firstOrNull { it.id == editingRobotId }
+                            ?: robots.firstOrNull { it.nom.equals(normalizedName, ignoreCase = true) }
                         val fieldsToCheck = when {
                             previous == null -> setOf("niveau", "rarete", "bonus", "competences", "puissance")
                             previous.incertain && previous.champsIncertains.isEmpty() ->
@@ -3859,12 +3879,27 @@ private fun RobotsProfileSection(
                             source = "saisie_manuel",
                             updatedAtIso = now
                         )
-                        onSaveRobots(robots.filterNot { it.nom.equals(normalizedName, ignoreCase = true) } + updated)
+                        onSaveRobots(robots.filterNot {
+                            it.id == previous?.id || it.nom.equals(normalizedName, ignoreCase = true)
+                        } + updated)
+                        editingRobotId = null
                         robotName = ""; robotLevel = ""; robotRarity = ""
                         robotPower = ""; robotBonus = ""; robotSkills = ""
                     },
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(resourceUiText(language, "save_robot")) }
+                ) {
+                    Text(if (editingRobotId == null) resourceUiText(language, "save_robot") else
+                        localizedUiText(language, "Enregistrer les modifications", "Save changes", "Änderungen speichern", "Değişiklikleri kaydet", "Сохранить изменения", "保存修改", "Salva modifiche"))
+                }
+                if (editingRobotId != null) {
+                    TextButton(onClick = {
+                        editingRobotId = null
+                        robotName = ""; robotLevel = ""; robotRarity = ""
+                        robotPower = ""; robotBonus = ""; robotSkills = ""
+                    }) {
+                        Text(localizedUiText(language, "Annuler la modification", "Cancel editing", "Bearbeitung abbrechen", "Düzenlemeyi iptal et", "Отменить редактирование", "取消编辑", "Annulla modifica"))
+                    }
+                }
             }
         }
         Text(
