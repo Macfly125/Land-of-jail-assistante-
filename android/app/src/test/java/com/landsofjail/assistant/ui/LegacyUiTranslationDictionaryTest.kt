@@ -185,4 +185,68 @@ class LegacyUiTranslationDictionaryTest {
         }
     }
 
+
+    @Test
+    fun japaneseAndKoreanAllianceMessagesAndRosterLabelsAreTranslated() {
+        val source = sourceText()
+        val functionStart = source.indexOf("private fun localizedUiText(")
+        val japaneseStart = source.indexOf("AppLanguage.JA -> mapOf(", functionStart)
+        val koreanStart = source.indexOf("AppLanguage.KO -> mapOf(", japaneseStart)
+        val dictionaryEnd = source.indexOf("\\n    )", koreanStart)
+        assertTrue(functionStart >= 0 && japaneseStart > functionStart && koreanStart > japaneseStart && dictionaryEnd > koreanStart)
+        val japanese = source.substring(japaneseStart, koreanStart)
+        val korean = source.substring(koreanStart, dictionaryEnd)
+        val keys = listOf(
+            "Des modèles prêts à copier dans le chat du jeu. Tu peux les charger, les modifier et conserver les couleurs BBCode ainsi que les dessins ASCII.",
+            "Copier",
+            "Messages importants · R4 / R5",
+            "Les R4 et R5 peuvent publier les consignes importantes de l'alliance. Les messages sont conservés dans le cloud et visibles par les membres. Seul le R5 ou le développeur de l'application peut les supprimer.",
+            "Titre de l'annonce",
+            "Catégorie : ",
+            "Événement",
+            "Guerre",
+            "Règles",
+            "Général",
+            "Épingler en haut de la liste",
+            "Nouveau message important",
+            "Écris une consigne à conserver…",
+            "Charger le message modèle de la Cage",
+            "Enregistrement…",
+            "Enregistrer le message",
+            "Lecture seule : la publication est réservée aux R4 et R5 confirmés par le serveur.",
+            "Messages actualisés.",
+            "Actualiser les messages",
+            "Aucun message enregistré pour le moment.",
+            "Message copié dans le presse-papiers.",
+            "Message désépinglé.",
+            "Message épinglé en haut.",
+            "Désépingler",
+            "Épingler",
+            "Message supprimé.",
+            "Espace Alliance",
+            "Ton profil vient de ton compte. Consulte le roster et prépare les événements avec les capacités de tes membres.",
+            "Roster de l'alliance",
+            "Ajouter un membre au roster",
+            "Demande à un R4/R5 d'ajouter les profils des membres.",
+            "Chargement de la liste…",
+            "Actualiser depuis le cloud",
+            "Vérification collaborative des profils",
+            "Deux membres distincts valident un profil. Maximum cinq confirmations par version du profil.",
+            "Vérifié",
+            "Profil absent",
+            "Aucun profil synchronisé à vérifier.",
+            "Ta confirmation était déjà enregistrée.",
+            "Confirmation enregistrée, mais actualisation impossible. Réessaie de recharger la liste.",
+            "Déjà confirmé par toi",
+            "Maximum atteint",
+            "Confirmer ce profil",
+            "Simulateur de performance",
+            "Compare les profils disponibles et propose une répartition des rôles. Les données manquantes ne sont pas inventées."
+        )
+        keys.forEach { key ->
+            assertTrue("Japanese alliance translation missing for: $key", japanese.contains("\\\"$key\\\" to"))
+            assertTrue("Korean alliance translation missing for: $key", korean.contains("\\\"$key\\\" to"))
+        }
+    }
+
 }
