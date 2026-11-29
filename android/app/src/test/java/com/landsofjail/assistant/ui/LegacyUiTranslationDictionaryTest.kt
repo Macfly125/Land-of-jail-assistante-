@@ -87,6 +87,33 @@ class LegacyUiTranslationDictionaryTest {
     }
 
     @Test
+    fun japaneseAndKoreanCoverAllLegacyDictionaryValues() {
+        val source = sourceText()
+        val dictionaryStart = source.indexOf("val dictionary = mapOf(")
+        val dictionaryEnd = source.indexOf("\\n    )\\n    var translated", dictionaryStart)
+        assertTrue(dictionaryStart >= 0 && dictionaryEnd > dictionaryStart)
+        val englishValues = source.substring(dictionaryStart, dictionaryEnd)
+            .lineSequence()
+            .mapNotNull { line ->
+                Regex("""to listOf\\("((?:\\\\.|[^"\\\\])*)",\\s*"((?:\\\\.|[^"\\\\])*)""")
+                    .find(line)?.groupValues?.get(2)
+            }
+        assertEquals(143, englishValues.count())
+
+        val nativeStart = source.indexOf("val nativeUi = when (language)")
+        val japaneseStart = source.indexOf("AppLanguage.JA -> mapOf(", nativeStart)
+        val koreanStart = source.indexOf("AppLanguage.KO -> mapOf(", japaneseStart)
+        val nativeEnd = source.indexOf("else -> emptyMap()", koreanStart)
+        assertTrue(nativeStart >= 0 && japaneseStart > nativeStart && koreanStart > japaneseStart && nativeEnd > koreanStart)
+        val japanese = source.substring(japaneseStart, koreanStart)
+        val korean = source.substring(koreanStart, nativeEnd)
+        englishValues.forEach { value ->
+            assertTrue("Japanese translation missing for: $value", japanese.contains("\\"$value\\" to \\""))
+            assertTrue("Korean translation missing for: $value", korean.contains("\\"$value\\" to \\""))
+        }
+    }
+
+    @Test
     fun japaneseAndKoreanCaptureResourceAndEquipmentLabelsAreNative() {
         assertEquals("英雄", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.JA, "heroes"))
         assertEquals("영웅", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.KO, "heroes"))
