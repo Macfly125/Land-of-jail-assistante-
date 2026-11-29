@@ -678,7 +678,7 @@ object LandsOfJailOcrParser {
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     // Les compétences contiennent souvent des virgules : ne pas tronquer
                     // au premier séparateur. Arrêter seulement devant un autre champ identifié.
-                    val skillText = Regex("""(?:skill|skills|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
+                    val skillText = Regex("""(?:skills|skill|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     val hasDetails = level != null || powerText.isNotBlank() || bonusText.isNotBlank() || skillText.isNotBlank()
                     robots.add(RobotRecord(
