@@ -912,7 +912,26 @@ private fun localizedAppText(source: String): String {
             "Suggestion sent. You will receive the response in this section." to "提案を送信しました。この欄で回答を確認できます。",
             "Could not send." to "送信できませんでした。", "Reply to suggestion" to "提案に返信",
             "Your reply to the player" to "プレイヤーへの返信", "Reply saved and visible to the player." to "返信を保存しました。プレイヤーに表示されます。",
-            "Could not save." to "保存できませんでした。", "Saving…" to "保存中…", "Send reply" to "返信を送信"
+            "Could not save." to "保存できませんでした。", "Saving…" to "保存中…", "Send reply" to "返信を送信",
+            "Lands of Jail detected in the foreground." to "Lands of Jailを前面で検出しました。",
+            "heroes listed" to "登録済み英雄", " heroes tracked on your account" to "人の英雄をアカウントで追跡中",
+            "Specific fields to verify:" to "確認が必要な項目：", "Fields to verify:" to "確認項目：",
+            "Equipment" to "装備", "Type to confirm" to "確認が必要な種類", "Uncertain" to "不確実",
+            "Rarity:" to "レア度：", "Season:" to "シーズン：", "Class:" to "クラス：",
+            "Current power:" to "現在の戦力：", "Not captured" to "未取得", "truncated display" to "表示が途中で切れています",
+            "Golden rule from Lv. 9: keep the Communications Center at Lv." to "レベル9以降の重要ルール：通信センターをレベルに維持",
+            "Total 1★→5★: 1,075 shards (+10 recruitment). Recommended 4★ threshold: 475 shards." to "1★から5★まで合計1,075欠片（募集10回分を含む）。推奨4★到達数：475欠片。",
+            "Profile heroes — matching skills" to "プロフィールの英雄 — 対応するスキル",
+            "Profile robots — matches to verify" to "プロフィールのロボット — 照合が必要",
+            "Profile:" to "プロフィール：", " with identified War skill · " to "（Warスキル確認済み）· ",
+            " heroes · " to "人の英雄 · ", " robots · " to "台のロボット · ",
+            " with a bonus or skill recorded." to "（ボーナスまたはスキル登録済み）",
+            "You:" to "あなた：", " heroes analyzed" to "人の英雄を分析済み",
+            "Updating…" to "更新中…",
+            "Synced profiles are loaded from the cloud according to alliance-rank visibility permissions. Manual additions made here remain stored locally on this device." to "同期済みプロフィールは同盟ランクの閲覧権限に応じてクラウドから読み込まれます。ここで手動追加した内容はこの端末に保存されます。",
+            "Heroes and War skills (paste information)" to "英雄とWarスキル（情報を貼り付け）",
+            "Refresh the cloud link after signing in" to "ログイン後にクラウド連携を更新",
+            "Creating…" to "作成中…", "Generating…" to "生成中…"
         )
         AppLanguage.KO -> mapOf(
             "Home" to "홈", "Heroes" to "영웅", "Robots" to "로봇",
@@ -956,7 +975,26 @@ private fun localizedAppText(source: String): String {
             "Suggestion sent. You will receive the response in this section." to "제안이 전송되었습니다. 이 항목에서 답변을 확인할 수 있습니다.",
             "Could not send." to "전송할 수 없습니다.", "Reply to suggestion" to "제안에 답변",
             "Your reply to the player" to "플레이어에게 보내는 답변", "Reply saved and visible to the player." to "답변이 저장되어 플레이어에게 표시됩니다.",
-            "Could not save." to "저장할 수 없습니다.", "Saving…" to "저장 중…", "Send reply" to "답변 보내기"
+            "Could not save." to "저장할 수 없습니다.", "Saving…" to "저장 중…", "Send reply" to "답변 보내기",
+            "Lands of Jail detected in the foreground." to "Lands of Jail이 전면에서 감지되었습니다.",
+            "heroes listed" to "등록된 영웅", " heroes tracked on your account" to "명의 영웅을 계정에서 추적 중",
+            "Specific fields to verify:" to "확인이 필요한 항목:", "Fields to verify:" to "확인할 항목:",
+            "Equipment" to "장비", "Type to confirm" to "확인할 유형", "Uncertain" to "불확실",
+            "Rarity:" to "희귀도:", "Season:" to "시즌:", "Class:" to "분류:",
+            "Current power:" to "현재 전투력:", "Not captured" to "수집되지 않음", "truncated display" to "표시가 잘렸습니다",
+            "Golden rule from Lv. 9: keep the Communications Center at Lv." to "레벨 9부터 중요 규칙: 통신 센터를 다음 레벨로 유지",
+            "Total 1★→5★: 1,075 shards (+10 recruitment). Recommended 4★ threshold: 475 shards." to "1★에서 5★까지 총 1,075개 조각(모집 10회 포함). 권장 4★ 기준: 475개 조각.",
+            "Profile heroes — matching skills" to "프로필 영웅 — 일치하는 스킬",
+            "Profile robots — matches to verify" to "프로필 로봇 — 확인할 일치 항목",
+            "Profile:" to "프로필:", " with identified War skill · " to " (War 스킬 확인됨) · ",
+            " heroes · " to "명의 영웅 · ", " robots · " to "대의 로봇 · ",
+            " with a bonus or skill recorded." to " (보너스 또는 스킬 등록됨)",
+            "You:" to "나:", " heroes analyzed" to "명의 영웅 분석 완료",
+            "Updating…" to "업데이트 중…",
+            "Synced profiles are loaded from the cloud according to alliance-rank visibility permissions. Manual additions made here remain stored locally on this device." to "동기화된 프로필은 동맹 직급의 공개 권한에 따라 클라우드에서 불러옵니다. 여기서 직접 추가한 정보는 이 기기에 저장됩니다.",
+            "Heroes and War skills (paste information)" to "영웅 및 War 스킬(정보 붙여넣기)",
+            "Refresh the cloud link after signing in" to "로그인 후 클라우드 연결 새로고침",
+            "Creating…" to "생성 중…", "Generating…" to "생성 중…"
         )
         else -> emptyMap()
     }
