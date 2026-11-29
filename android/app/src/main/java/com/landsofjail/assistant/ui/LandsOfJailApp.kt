@@ -122,7 +122,10 @@ private fun localizedUiText(
         "Porte" to "門", "Centre des robots" to "ロボットセンター", "Cour" to "中庭",
         "Cellule" to "独房", "Centre de communications" to "通信センター", "Usine" to "工場",
         "Nourriture" to "食料", "Bois" to "木材", "Acier" to "鋼材", "Essence" to "ガソリン",
-        "Diamants" to "ダイヤモンド", "Argent liquide" to "現金", "Carte en or" to "ゴールドカード"
+        "Diamants" to "ダイヤモンド", "Argent liquide" to "現金", "Carte en or" to "ゴールドカード",
+        "Endurance" to "体力", "EXP d'équipement" to "装備EXP",
+        "Arme" to "武器", "Armure" to "防具", "Casque" to "ヘルメット",
+        "Gants" to "手袋", "Bottes" to "ブーツ", "Accessoire" to "アクセサリー"
     )[fr] ?: if (fr.startsWith("Connecté avec : ")) "ログイン中：" + fr.substringAfter("Connecté avec : ") else en
     AppLanguage.KO -> mapOf(
         "Choisir la langue" to "언어 선택", "Langue de l’application" to "앱 언어",
@@ -160,7 +163,10 @@ private fun localizedUiText(
         "Porte" to "문", "Centre des robots" to "로봇 센터", "Cour" to "마당",
         "Cellule" to "감방", "Centre de communications" to "통신 센터", "Usine" to "공장",
         "Nourriture" to "식량", "Bois" to "목재", "Acier" to "강철", "Essence" to "휘발유",
-        "Diamants" to "다이아몬드", "Argent liquide" to "현금", "Carte en or" to "골드 카드"
+        "Diamants" to "다이아몬드", "Argent liquide" to "현금", "Carte en or" to "골드 카드",
+        "Endurance" to "스태미나", "EXP d'équipement" to "장비 경험치",
+        "Arme" to "무기", "Armure" to "방어구", "Casque" to "헬멧",
+        "Gants" to "장갑", "Bottes" to "부츠", "Accessoire" to "액세서리"
     )[fr] ?: if (fr.startsWith("Connecté avec : ")) "로그인 계정: " + fr.substringAfter("Connecté avec : ") else en
 }
 
