@@ -70,4 +70,21 @@ class RobotProfileSnapshotTest {
 
         assertEquals(robot, restored)
     }
+    @Test
+    fun knownRobotAliasesResolveToOneCanonicalIdentity() {
+        assertEquals(
+            canonicalRobotIdentity("Hercules α"),
+            canonicalRobotIdentity("Hercules Alpha")
+        )
+    }
+
+    @Test
+    fun unknownRobotNamesRemainDistinctAfterNormalization() {
+        assertEquals(canonicalRobotIdentity("  Phantom Cat "), canonicalRobotIdentity("phantom   cat"))
+        org.junit.Assert.assertNotEquals(
+            canonicalRobotIdentity("Phantom Cat"),
+            canonicalRobotIdentity("Phantom Dog")
+        )
+    }
+
 }
