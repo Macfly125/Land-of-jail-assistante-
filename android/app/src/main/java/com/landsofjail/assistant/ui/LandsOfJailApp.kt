@@ -108,7 +108,21 @@ private fun localizedUiText(
         "La déconnexion ne supprime pas tes données de jeu enregistrées sur cet appareil. Tu pourras ensuite te connecter avec un autre compte." to "ログアウトしても、この端末に保存されたゲームデータは削除されません。その後、別のアカウントでログインできます。",
         "Aucun compte connecté. Ouvre la rubrique Alliance pour te connecter ou créer un compte." to "ログイン中のアカウントはありません。同盟の項目からログインまたはアカウントを作成してください。",
         "Se connecter / changer de compte" to "ログイン／アカウントを切り替える",
-        "Confirmer" to "確認", "Annuler" to "キャンセル"
+        "Confirmer" to "確認", "Annuler" to "キャンセル",
+        "Héros" to "英雄", "Robots" to "ロボット", "Hangar d’armure de puissance" to "パワーアーマー格納庫",
+        "Laboratoire Forticlad" to "Forticlad研究所", "Laboratoire" to "研究所",
+        "Centre cosmique" to "宇宙センター", "Donjon" to "ダンジョン",
+        "Amélioration d'équipements" to "装備強化", "Ressources" to "資源", "Bâtiments" to "建物",
+        "Troupes" to "部隊", "Profil" to "プロフィール", "Légion de Gorilla" to "ゴリラ軍団",
+        "Cage d’essai" to "試練の檻", "Conflit cristallin" to "クリスタルクラッシュ",
+        "Conquête de sable" to "砂海征服", "Vague de chaos" to "混乱の波",
+        "Chasseur d’or" to "ゴールドハンター", "Autre capture" to "その他の画面",
+        "Cuisine" to "厨房", "Entrepôt" to "倉庫", "Caserne" to "兵舎",
+        "Infirmerie" to "医療所", "Centre de commandement" to "司令センター",
+        "Porte" to "門", "Centre des robots" to "ロボットセンター", "Cour" to "中庭",
+        "Cellule" to "独房", "Centre de communications" to "通信センター", "Usine" to "工場",
+        "Nourriture" to "食料", "Bois" to "木材", "Acier" to "鋼材", "Essence" to "ガソリン",
+        "Diamants" to "ダイヤモンド", "Argent liquide" to "現金", "Carte en or" to "ゴールドカード"
     )[fr] ?: if (fr.startsWith("Connecté avec : ")) "ログイン中：" + fr.substringAfter("Connecté avec : ") else en
     AppLanguage.KO -> mapOf(
         "Choisir la langue" to "언어 선택", "Langue de l’application" to "앱 언어",
@@ -132,7 +146,21 @@ private fun localizedUiText(
         "La déconnexion ne supprime pas tes données de jeu enregistrées sur cet appareil. Tu pourras ensuite te connecter avec un autre compte." to "로그아웃해도 이 기기에 저장된 게임 데이터는 삭제되지 않습니다. 이후 다른 계정으로 로그인할 수 있습니다.",
         "Aucun compte connecté. Ouvre la rubrique Alliance pour te connecter ou créer un compte." to "로그인된 계정이 없습니다. 동맹 메뉴에서 로그인하거나 계정을 만드세요.",
         "Se connecter / changer de compte" to "로그인 / 계정 전환",
-        "Confirmer" to "확인", "Annuler" to "취소"
+        "Confirmer" to "확인", "Annuler" to "취소",
+        "Héros" to "영웅", "Robots" to "로봇", "Hangar d’armure de puissance" to "파워 아머 격납고",
+        "Laboratoire Forticlad" to "Forticlad 연구소", "Laboratoire" to "연구소",
+        "Centre cosmique" to "우주 허브", "Donjon" to "던전",
+        "Amélioration d'équipements" to "장비 강화", "Ressources" to "자원", "Bâtiments" to "건물",
+        "Troupes" to "병력", "Profil" to "프로필", "Légion de Gorilla" to "고릴라 군단",
+        "Cage d’essai" to "시련의 우리", "Conflit cristallin" to "크리스탈 격돌",
+        "Conquête de sable" to "모래바다 정복", "Vague de chaos" to "혼란의 파도",
+        "Chasseur d’or" to "골드 헌터", "Autre capture" to "기타 화면",
+        "Cuisine" to "주방", "Entrepôt" to "창고", "Caserne" to "막사",
+        "Infirmerie" to "의무실", "Centre de commandement" to "지휘 센터",
+        "Porte" to "문", "Centre des robots" to "로봇 센터", "Cour" to "마당",
+        "Cellule" to "감방", "Centre de communications" to "통신 센터", "Usine" to "공장",
+        "Nourriture" to "식량", "Bois" to "목재", "Acier" to "강철", "Essence" to "휘발유",
+        "Diamants" to "다이아몬드", "Argent liquide" to "현금", "Carte en or" to "골드 카드"
     )[fr] ?: if (fr.startsWith("Connecté avec : ")) "로그인 계정: " + fr.substringAfter("Connecté avec : ") else en
 }
 
