@@ -25,7 +25,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         LEADER_RALLIEMENT -> when (language) {
             AppLanguage.FR -> labelFr
             AppLanguage.EN -> "Rally Leader"
-            AppLanguage.JA, AppLanguage.KO -> "Rally Leader"
+            AppLanguage.JA -> "集結リーダー"
+            AppLanguage.KO -> "집결 지휘관"
             AppLanguage.IT -> "Capo della spedizione"
             AppLanguage.DE -> "Rallye-Anführer"
             AppLanguage.TR -> "Ralli Lideri"
@@ -35,7 +36,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         ASSAUT_DPS -> when (language) {
             AppLanguage.FR -> labelFr
             AppLanguage.EN -> "Assault / DPS"
-            AppLanguage.JA, AppLanguage.KO -> "Assault / DPS"
+            AppLanguage.JA -> "突撃 / DPS"
+            AppLanguage.KO -> "공격 / DPS"
             AppLanguage.IT -> "Assalto / DPS"
             AppLanguage.DE -> "Angriff / DPS"
             AppLanguage.TR -> "Taarruz / DPS"
@@ -45,7 +47,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         DEFENSEUR_GARNISON -> when (language) {
             AppLanguage.FR -> labelFr
             AppLanguage.EN -> "Defender / Garrison"
-            AppLanguage.JA, AppLanguage.KO -> "Defender / Garrison"
+            AppLanguage.JA -> "防衛 / 守備隊"
+            AppLanguage.KO -> "방어 / 주둔"
             AppLanguage.IT -> "Difensore / Guarnigione"
             AppLanguage.DE -> "Verteidiger / Garnison"
             AppLanguage.TR -> "Savunma / Garnizon"
@@ -55,7 +58,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         SOUTIEN_CONTROLE -> when (language) {
             AppLanguage.FR -> labelFr
             AppLanguage.EN -> "Support / Control"
-            AppLanguage.JA, AppLanguage.KO -> "Support / Control"
+            AppLanguage.JA -> "支援 / 制御"
+            AppLanguage.KO -> "지원 / 제어"
             AppLanguage.IT -> "Supporto / Controllo"
             AppLanguage.DE -> "Unterstützung / Kontrolle"
             AppLanguage.TR -> "Destek / Kontrol"
@@ -65,7 +69,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         POLYVALENT_F2P -> when (language) {
             AppLanguage.FR -> labelFr
             AppLanguage.EN -> "Versatile / F2P"
-            AppLanguage.JA, AppLanguage.KO -> "Versatile / F2P"
+            AppLanguage.JA -> "万能型 / 無課金"
+            AppLanguage.KO -> "다재다능 / 무과금"
             AppLanguage.IT -> "Versatile / F2P"
             AppLanguage.DE -> "Vielseitig / F2P"
             AppLanguage.TR -> "Çok yönlü / F2P"
@@ -78,7 +83,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         LEADER_RALLIEMENT -> when (language) {
             AppLanguage.FR -> descriptionFr
             AppLanguage.EN -> "Optimizes rally capacity and group damage."
-            AppLanguage.JA, AppLanguage.KO -> "Optimizes rally capacity and group damage."
+            AppLanguage.JA -> "集結容量とチームダメージを最適化します。"
+            AppLanguage.KO -> "집결 수용량과 팀 피해를 최적화합니다."
             AppLanguage.IT -> "Ottimizza la capienza delle spedizioni e i danni di gruppo."
             AppLanguage.DE -> "Optimiert Rallye-Kapazität und Gruppenschaden."
             AppLanguage.TR -> "Ralli kapasitesini ve grup hasarını artırır."
@@ -88,7 +94,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         ASSAUT_DPS -> when (language) {
             AppLanguage.FR -> descriptionFr
             AppLanguage.EN -> "Maximizes raw damage in skirmishes and duels."
-            AppLanguage.JA, AppLanguage.KO -> "Maximizes raw damage in skirmishes and duels."
+            AppLanguage.JA -> "小競り合いと決闘で直接ダメージを最大化します。"
+            AppLanguage.KO -> "교전과 결투에서 직접 피해를 극대화합니다."
             AppLanguage.IT -> "Massimizza i danni diretti negli scontri e nei duelli."
             AppLanguage.DE -> "Maximiert direkten Schaden in Gefechten und Duellen."
             AppLanguage.TR -> "Çatışma ve düellolarda ham hasarı en üst düzeye çıkarır."
@@ -98,7 +105,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         DEFENSEUR_GARNISON -> when (language) {
             AppLanguage.FR -> descriptionFr
             AppLanguage.EN -> "Protects the base with tanks, shields and counterattacks."
-            AppLanguage.JA, AppLanguage.KO -> "Protects the base with tanks, shields and counterattacks."
+            AppLanguage.JA -> "タンク、シールド、反撃で基地を守ります。"
+            AppLanguage.KO -> "탱커, 보호막, 반격으로 기지를 방어합니다."
             AppLanguage.IT -> "Protegge la base con unità resistenti, scudi e contrattacchi."
             AppLanguage.DE -> "Schützt die Basis mit Tanks, Schilden und Gegenangriffen."
             AppLanguage.TR -> "Tanklar, kalkanlar ve karşı saldırılarla üssü korur."
@@ -108,7 +116,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         SOUTIEN_CONTROLE -> when (language) {
             AppLanguage.FR -> descriptionFr
             AppLanguage.EN -> "Provides healing, damage reduction and control effects."
-            AppLanguage.JA, AppLanguage.KO -> "Provides healing, damage reduction and control effects."
+            AppLanguage.JA -> "回復、ダメージ軽減、制御効果を提供します。"
+            AppLanguage.KO -> "치유, 피해 감소 및 제어 효과를 제공합니다."
             AppLanguage.IT -> "Fornisce cure, riduzione dei danni ed effetti di controllo."
             AppLanguage.DE -> "Bietet Heilung, Schadensminderung und Kontrolleffekte."
             AppLanguage.TR -> "İyileştirme, hasar azaltma ve kontrol etkileri sağlar."
@@ -118,7 +127,8 @@ enum class PlayerRole(val labelFr: String, val descriptionFr: String) {
         POLYVALENT_F2P -> when (language) {
             AppLanguage.FR -> descriptionFr
             AppLanguage.EN -> "Balances progression with strict resource management."
-            AppLanguage.JA, AppLanguage.KO -> "Balances progression with strict resource management."
+            AppLanguage.JA -> "資源を慎重に管理しながらバランスよく成長します。"
+            AppLanguage.KO -> "자원을 엄격하게 관리하며 균형 있게 성장합니다."
             AppLanguage.IT -> "Bilancia la progressione con una gestione rigorosa delle risorse."
             AppLanguage.DE -> "Gleicht den Fortschritt durch striktes Ressourcenmanagement aus."
             AppLanguage.TR -> "Dengeli ilerleme ve sıkı kaynak yönetimi sağlar."
@@ -224,7 +234,18 @@ enum class AdviceMode(
         AppLanguage.ZH -> labelZh
         AppLanguage.DE -> labelDe
         AppLanguage.EN -> labelEn
-        AppLanguage.JA, AppLanguage.KO -> labelEn
+        AppLanguage.JA -> when (labelEn) {
+            "Trial Cage" -> "試練の檻"; "Crystal Clash" -> "クリスタルクラッシュ"
+            "Sandsea Conquest" -> "砂海征服"; "SvS / Supreme Honor" -> "SvS / 至高の栄誉"
+            "Turmoil Surge" -> "混乱の波"; "Gold Hunter" -> "ゴールドハンター"
+            "Gorilla Legion" -> "ゴリラ軍団"; else -> labelEn
+        }
+        AppLanguage.KO -> when (labelEn) {
+            "Trial Cage" -> "시련의 우리"; "Crystal Clash" -> "크리스탈 격돌"
+            "Sandsea Conquest" -> "모래바다 정복"; "SvS / Supreme Honor" -> "SvS / 최고의 명예"
+            "Turmoil Surge" -> "혼란의 파도"; "Gold Hunter" -> "골드 헌터"
+            "Gorilla Legion" -> "고릴라 군단"; else -> labelEn
+        }
         AppLanguage.IT -> labelEn
     }
 
@@ -794,10 +815,10 @@ object ResourceNameMatcher {
     // Aliases are kept language-neutral so the stock/cost comparison works
     // even when the game language differs from the app language.
     private val aliases = mapOf(
-        "food" to listOf("nourriture", "food", "vivres", "nahrung", "yiyecek", "еда", "食物", "cibo"),
-        "wood" to listOf("bois", "wood", "lumber", "holz", "odun", "дерево", "木材", "legno"),
-        "steel" to listOf("acier", "steel", "fer", "iron", "stahl", "çelik", "сталь", "钢材", "acciaio"),
-        "gasoline" to listOf("essence", "gasoline", "fuel", "pétrole", "petrole", "benzin", "бензин", "汽油", "benzina", "carburante")
+        "food" to listOf("nourriture", "food", "vivres", "nahrung", "yiyecek", "еда", "食物", "cibo", "食料", "식량"),
+        "wood" to listOf("bois", "wood", "lumber", "holz", "odun", "дерево", "木材", "legno", "木材", "목재"),
+        "steel" to listOf("acier", "steel", "fer", "iron", "stahl", "çelik", "сталь", "钢材", "acciaio", "鋼材", "강철"),
+        "gasoline" to listOf("essence", "gasoline", "fuel", "pétrole", "petrole", "benzin", "бензин", "汽油", "benzina", "carburante", "ガソリン", "휘발유")
     )
 
     fun matchesWardenCost(resourceName: String, resourceKey: String): Boolean {
