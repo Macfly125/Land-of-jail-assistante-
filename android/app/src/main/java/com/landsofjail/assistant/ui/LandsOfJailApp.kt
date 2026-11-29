@@ -2391,6 +2391,7 @@ fun LandsOfJailAssistantApp(
                                         AppLanguage.RU -> "RU"
                                         AppLanguage.ZH -> "中文"
                                         AppLanguage.IT -> "IT"
+                                        AppLanguage.JA, AppLanguage.KO -> "EN"
                                     },
                                     color = Color(0xFFFFC18A),
                                     fontWeight = FontWeight.Bold,
@@ -2454,6 +2455,7 @@ fun LandsOfJailAssistantApp(
                                     AppLanguage.DE -> "Scannen"
                                     AppLanguage.EN -> "Scan"
                                     AppLanguage.IT -> "Scansiona"
+                                    AppLanguage.JA, AppLanguage.KO -> "Scan"
                                 },
                                 maxLines = 1,
                                 fontSize = 12.sp
@@ -2581,6 +2583,7 @@ fun LandsOfJailAssistantApp(
                             AppLanguage.DE -> "OCR-Analyse läuft: $pct %"
                             AppLanguage.EN -> "OCR screen analysis: $pct%"
                             AppLanguage.IT -> "Analisi OCR dello schermo: $pct%"
+                            AppLanguage.JA, AppLanguage.KO -> "OCR screen analysis: $pct%"
                         },
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -2898,6 +2901,7 @@ private fun LanguageSelectorRow(
         AppLanguage.RU -> "Русский"
         AppLanguage.ZH -> "中文"
         AppLanguage.IT -> "Italiano"
+        AppLanguage.JA, AppLanguage.KO -> "English"
     }
 
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -3001,6 +3005,7 @@ private fun DashboardScreen(
                                     AppLanguage.DE -> "Erfassung & Erkennung bereit"
                                     AppLanguage.EN -> "Capture & Detection Ready"
                                     AppLanguage.IT -> "Acquisizione e rilevamento pronti"
+                                    AppLanguage.JA, AppLanguage.KO -> "Capture & Detection Ready"
                                 }
                             } else {
                                 when (currentLang) {
@@ -3011,6 +3016,7 @@ private fun DashboardScreen(
                                     AppLanguage.DE -> "Einmalige Einrichtung"
                                     AppLanguage.EN -> "Required Setup (once)"
                                     AppLanguage.IT -> "Configurazione richiesta (una sola volta)"
+                                    AppLanguage.JA, AppLanguage.KO -> "Required Setup (once)"
                                 }
                             },
                             fontWeight = FontWeight.SemiBold
@@ -3104,6 +3110,7 @@ private fun DashboardScreen(
                                         AppLanguage.DE -> "Im Spiel starten"
                                         AppLanguage.EN -> "Start on Game"
                                         AppLanguage.IT -> "Avvia nel gioco"
+                                        AppLanguage.JA, AppLanguage.KO -> "Start on Game"
                                     }
                                 )
                             }
@@ -3118,6 +3125,7 @@ private fun DashboardScreen(
                                         AppLanguage.DE -> "Stoppen"
                                         AppLanguage.EN -> "Stop detection"
                                         AppLanguage.IT -> "Interrompi rilevamento"
+                                        AppLanguage.JA, AppLanguage.KO -> "Stop detection"
                                     }
                                 )
                             }
@@ -3143,6 +3151,7 @@ private fun DashboardScreen(
                                     AppLanguage.DE -> "Bildschirm scannen"
                                     AppLanguage.EN -> "Scan screen"
                                     AppLanguage.IT -> "Scansiona schermata"
+                                    AppLanguage.JA, AppLanguage.KO -> "Scan screen"
                                 }
                             )
                         }
@@ -3156,6 +3165,7 @@ private fun DashboardScreen(
                                     AppLanguage.DE -> "Bild wählen"
                                     AppLanguage.EN -> "Import image"
                                     AppLanguage.IT -> "Importa immagine"
+                                    AppLanguage.JA, AppLanguage.KO -> "Import image"
                                 }
                             )
                         }
@@ -3175,6 +3185,7 @@ private fun DashboardScreen(
                                     AppLanguage.DE -> "Automatische Analyse"
                                     AppLanguage.EN -> "Automatic analysis"
                                     AppLanguage.IT -> "Analisi automatica"
+                                    AppLanguage.JA, AppLanguage.KO -> "Automatic analysis"
                                 },
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -3187,6 +3198,7 @@ private fun DashboardScreen(
                                     AppLanguage.DE -> "Aufnahme und Analyse nur bei geöffnetem Spiel."
                                     AppLanguage.EN -> "Capture and analyze only while the game is in the foreground."
                                     AppLanguage.IT -> "Acquisisci e analizza solo mentre il gioco è in primo piano."
+                                    AppLanguage.JA, AppLanguage.KO -> "Capture and analyze only while the game is in the foreground."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -3203,6 +3215,7 @@ private fun DashboardScreen(
                                         AppLanguage.DE -> "Stoppen"
                                         AppLanguage.EN -> "Stop"
                                         AppLanguage.IT -> "Interrompi"
+                                        AppLanguage.JA, AppLanguage.KO -> "Stop"
                                     }
                                 )
                             }
@@ -3230,6 +3243,7 @@ private fun DashboardScreen(
                                                         AppLanguage.DE -> "${seconds} Sekunden"
                                                         AppLanguage.EN -> "${seconds} seconds"
                                                         AppLanguage.IT -> "${seconds} secondi"
+                                                        AppLanguage.JA, AppLanguage.KO -> "${seconds} seconds"
                                                     }
                                                 )
                                             },
@@ -3254,6 +3268,7 @@ private fun DashboardScreen(
                                         AppLanguage.DE -> "Start"
                                         AppLanguage.EN -> "Start"
                                         AppLanguage.IT -> "Avvia"
+                                        AppLanguage.JA, AppLanguage.KO -> "Start"
                                     }
                                 )
                             }
@@ -3268,6 +3283,7 @@ private fun DashboardScreen(
                             AppLanguage.DE -> if (!isMonitoringRunning || !hasUsagePermission) "Aktiviere zuerst die Spielerkennung und den Nutzungszugriff." else if (isAutoCapturing) "Aktiv: immer nur eine Analyse; nahezu identische Bildschirme werden übersprungen. Das Profil bleibt gesperrt, damit keine Daten vermischt werden." else "Zielintervall: 10–60 s. Analysen überlappen sich nicht und nutzen das KI-Kontingent."
                             AppLanguage.EN -> if (!isMonitoringRunning || !hasUsagePermission) "Enable game detection and usage access first." else if (isAutoCapturing) "Active: one analysis at a time; near-identical screens are skipped. The profile stays locked to prevent data mixing." else "Target interval: 10–60 s. Analyses never overlap; each uses network and AI quota."
                             AppLanguage.IT -> if (!isMonitoringRunning || !hasUsagePermission) "Attiva prima il rilevamento del gioco e l'accesso ai dati di utilizzo." else if (isAutoCapturing) "Attivo: una sola analisi alla volta; le schermate quasi identiche vengono ignorate. Il profilo resta bloccato per evitare di mescolare i dati." else "Intervallo previsto: 10–60 s. Le analisi non si sovrappongono; ognuna utilizza la rete e la quota IA."
+                            AppLanguage.JA, AppLanguage.KO -> if (!isMonitoringRunning || !hasUsagePermission) "Enable game detection and usage access first." else if (isAutoCapturing) "Active: one analysis at a time; near-identical screens are skipped. The profile stays locked to prevent data mixing." else "Target interval: 10–60 s. Analyses never overlap; each uses network and AI quota."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -3348,6 +3364,7 @@ private fun DashboardScreen(
                                     AppLanguage.TR -> "$label: gereken ${required} · mevcut ${available?.toLong()?.toString() ?: "doğrulanmadı"} · eksik ${shortage?.toString() ?: "bilinmiyor"}"
                                     AppLanguage.RU -> "$label: нужно ${required} · есть ${available?.toLong()?.toString() ?: "не подтверждено"} · не хватает ${shortage?.toString() ?: "неизвестно"}"
                                     AppLanguage.ZH -> "$label：需要 ${required} · 当前 ${available?.toLong()?.toString() ?: "未确认"} · 缺少 ${shortage?.toString() ?: "未知"}"
+                                    AppLanguage.JA, AppLanguage.KO -> "$label: required ${required} · available ${available?.toLong()?.toString() ?: "unconfirmed"} · shortfall ${shortage?.toString() ?: "unknown"}${if (stock?.incertain == true) " (verify reading)" else ""}"
                                 },
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -5126,6 +5143,7 @@ private fun ResourcesScreen(
                                 AppLanguage.DE -> "Alle aktiven Zyklen starten"
                                 AppLanguage.EN -> "Start All Active Cycles"
                                 AppLanguage.IT -> "Avvia tutti i cicli attivi"
+                                AppLanguage.JA, AppLanguage.KO -> "Start All Active Cycles"
                             }
                         )
                     }
@@ -5244,6 +5262,7 @@ private fun ResourcesScreen(
                         resources = resources
                     )
                 }
+                                AppLanguage.JA, AppLanguage.KO -> "Start All Active Cycles"
             }
         }
     }
@@ -5355,6 +5374,7 @@ private fun AdviceScreen(
                             AppLanguage.DE -> "Suche Guides & Fotos…"
                             AppLanguage.EN -> "Searching Internet & photos…"
                             AppLanguage.IT -> "Ricerca di guide e foto su Internet…"
+                            AppLanguage.JA, AppLanguage.KO -> "Searching Internet & photos…"
                         }
                     } else {
                         when (currentLang) {
@@ -5365,6 +5385,7 @@ private fun AdviceScreen(
                             AppLanguage.DE -> "Internet-Guides & Fotos abrufen"
                             AppLanguage.EN -> "Get Internet Guides & Photos"
                             AppLanguage.IT -> "Carica guide e foto da Internet"
+                            AppLanguage.JA, AppLanguage.KO -> "Get Internet Guides & Photos"
                         }
                     }
                 )
@@ -5387,6 +5408,7 @@ private fun AdviceScreen(
                             AppLanguage.DE -> "Fotos aus Guides"
                             AppLanguage.EN -> "Photos from Internet Guides"
                             AppLanguage.IT -> "Foto dalle guide online"
+                            AppLanguage.JA, AppLanguage.KO -> "Photos from Internet Guides"
                         },
                         fontWeight = FontWeight.SemiBold
                     )
