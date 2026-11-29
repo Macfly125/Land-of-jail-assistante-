@@ -180,7 +180,7 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
 private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en: String): String {
     val italian = language == AppLanguage.IT
     val staticMessages = mapOf(
-        "Niveau du QG / prison à mesurer" to ("Livello QG / prigione da rilevare" to "Livello QG / prigione da misurare"),
+        "Niveau du QG / prison à mesurer" to ("Livello QG / prigione da rilevare" to "Уровень штаба / тюрьмы для определения"),
         "Coûts / prérequis estimés : à confirmer dans le jeu." to ("Costi / prerequisiti stimati: da confermare nel gioco." to "Расчётные затраты / требования: подтвердить в игре."),
         "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to ("• Obiettivo edificio: livello massimo attualmente documentato (30)." to "• Цель здания: максимальный уровень, указанный в источниках (30).")
     )
