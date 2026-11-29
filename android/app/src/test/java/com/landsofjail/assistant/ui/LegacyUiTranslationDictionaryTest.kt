@@ -131,4 +131,18 @@ class LegacyUiTranslationDictionaryTest {
         val source = sourceText()
         assertFalse(source.contains("if (language == AppLanguage.IT) dictionary[source]?.getOrNull(1)"))
     }
+    @Test
+    fun japaneseAndKoreanDynamicUiMessagesKeepTheirValuesAndTranslateLabels() {
+        val ja = com.landsofjail.assistant.model.AppLanguage.JA
+        val ko = com.landsofjail.assistant.model.AppLanguage.KO
+        assertEquals("レベル 17", localizedDynamicUiText(ja, "Niveau 17", "Level 17"))
+        assertEquals("레벨 17", localizedDynamicUiText(ko, "Niveau 17", "Level 17"))
+        assertEquals("戦力 125000", localizedDynamicUiText(ja, "Puissance 125000", "Power 125000"))
+        assertEquals("전투력 125000", localizedDynamicUiText(ko, "Puissance 125000", "Power 125000"))
+        assertEquals("ログイン中：player@example.com", localizedDynamicUiText(ja, "Connecté avec : player@example.com", "Signed in: player@example.com"))
+        assertEquals("로그인 계정: player@example.com", localizedDynamicUiText(ko, "Connecté avec : player@example.com", "Signed in: player@example.com"))
+        assertEquals("Level 17", localizedDynamicUiText(com.landsofjail.assistant.model.AppLanguage.EN, "Niveau 17", "Level 17"))
+        assertEquals("Unknown message", localizedDynamicUiText(ja, "Texte non répertorié", "Unknown message"))
+    }
+
 }
