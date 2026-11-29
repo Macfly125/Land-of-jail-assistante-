@@ -127,6 +127,30 @@ class LegacyUiTranslationDictionaryTest {
     }
 
     @Test
+    fun japaneseAndKoreanDynamicProgressAndRobotLabelsKeepTheirValues() {
+        val ja = com.landsofjail.assistant.model.AppLanguage.JA
+        val ko = com.landsofjail.assistant.model.AppLanguage.KO
+
+        assertEquals("• 次の建物目標：レベル 18", localizedDynamicUiText(ja, "• Prochain objectif bâtiment : niveau 18", "• Next building objective: level 18"))
+        assertEquals("• 다음 건물 목표: 레벨 18", localizedDynamicUiText(ko, "• Prochain objectif bâtiment : niveau 18", "• Next building objective: level 18"))
+        assertEquals("前提条件：QG 17", localizedDynamicUiText(ja, "Prérequis : QG 17", "Prerequisites: HQ 17"))
+        assertEquals("선행 조건: QG 17", localizedDynamicUiText(ko, "Prérequis : QG 17", "Prerequisites: HQ 17"))
+        assertEquals("ボーナス：+10% attaque", localizedDynamicUiText(ja, "Bonus : +10% attaque", "Bonus: +10% attack"))
+        assertEquals("보너스: +10% attaque", localizedDynamicUiText(ko, "Bonus : +10% attaque", "Bonus: +10% attack"))
+        assertEquals("スキル：War / Arrest", localizedDynamicUiText(ja, "Compétences : War / Arrest", "Skills: War / Arrest"))
+        assertEquals("스킬: War / Arrest", localizedDynamicUiText(ko, "Compétences : War / Arrest", "Skills: War / Arrest"))
+        assertEquals("不足：1 200", localizedDynamicUiText(ja, "Manquants : 1 200", "Missing: 1,200"))
+        assertEquals("부족: 1 200", localizedDynamicUiText(ko, "Manquants : 1 200", "Missing: 1,200"))
+        assertEquals("コスト：500 チップ · 不足：20", localizedDynamicUiText(ja, "Coût : 500 puces · Manquantes : 20", "Cost: 500 chips · Missing: 20"))
+        assertEquals("비용: 500 칩 · 부족: 20", localizedDynamicUiText(ko, "Coût : 500 puces · Manquantes : 20", "Cost: 500 chips · Missing: 20"))
+        assertEquals("必要数：100 · 不足：25", localizedDynamicUiText(ja, "Requis : 100 · Manquant : 25", "Required: 100 · Missing: 25"))
+        assertEquals("필요량: 100 · 부족: 25", localizedDynamicUiText(ko, "Requis : 100 · Manquant : 25", "Required: 100 · Missing: 25"))
+        assertEquals("役割：R4", localizedDynamicUiText(ja, "Rôle : R4", "Role: R4"))
+        assertEquals("역할: R4", localizedDynamicUiText(ko, "Rôle : R4", "Role: R4"))
+        assertEquals("동기화가 중단되었습니다: réseau indisponible", localizedDynamicUiText(ko, "Synchronisation interrompue : réseau indisponible", "Sync interrupted: network unavailable"))
+    }
+
+    @Test
     fun italianLegacyFallbackNeverSelectsTheEnglishValue() {
         val source = sourceText()
         assertFalse(source.contains("if (language == AppLanguage.IT) dictionary[source]?.getOrNull(1)"))
