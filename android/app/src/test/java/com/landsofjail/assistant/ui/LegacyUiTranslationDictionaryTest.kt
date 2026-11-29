@@ -87,6 +87,18 @@ class LegacyUiTranslationDictionaryTest {
     }
 
     @Test
+    fun japaneseAndKoreanCaptureResourceAndEquipmentLabelsAreNative() {
+        assertEquals("英雄", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.JA, "heroes"))
+        assertEquals("영웅", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.KO, "heroes"))
+        assertEquals("建物", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.JA, "buildings"))
+        assertEquals("건물", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.KO, "buildings"))
+        assertEquals("装備EXP", localizedResourceName(com.landsofjail.assistant.model.AppLanguage.JA, "Equipment EXP"))
+        assertEquals("장비 경험치", localizedResourceName(com.landsofjail.assistant.model.AppLanguage.KO, "Equipment EXP"))
+        assertEquals("武器", localizedEquipmentPiece(com.landsofjail.assistant.model.AppLanguage.JA, "Weapon"))
+        assertEquals("무기", localizedEquipmentPiece(com.landsofjail.assistant.model.AppLanguage.KO, "Weapon"))
+    }
+
+    @Test
     fun italianLegacyFallbackNeverSelectsTheEnglishValue() {
         val source = sourceText()
         assertFalse(source.contains("if (language == AppLanguage.IT) dictionary[source]?.getOrNull(1)"))
