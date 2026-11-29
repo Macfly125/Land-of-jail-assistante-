@@ -334,4 +334,19 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("Level 17", localizedDynamicUiText(com.landsofjail.assistant.model.AppLanguage.EN, "Niveau 17", "Level 17"))
     }
 
+    @Test
+    fun forticladAndHyperalloyResourcesAreLocalizedInPriorityLanguages() {
+        val fr = com.landsofjail.assistant.model.AppLanguage.FR
+        val it = com.landsofjail.assistant.model.AppLanguage.IT
+        val ru = com.landsofjail.assistant.model.AppLanguage.RU
+
+        assertEquals("Forticlad", localizedResourceName(fr, "Forticlad"))
+        assertEquals("Forticlad", localizedResourceName(it, "Forticlad"))
+        assertEquals("Фортиклад", localizedResourceName(ru, "Forticlad"))
+        assertEquals("Hyperalliage", localizedResourceName(fr, "Hyperalloy"))
+        assertEquals("Iperlega", localizedResourceName(it, "Hyperalloy"))
+        assertEquals("Гиперсплав", localizedResourceName(ru, "Hyperalloy"))
+        assertEquals("Iperlega", localizedResourceName(it, "Hyperalliage"))
+    }
+
 }
