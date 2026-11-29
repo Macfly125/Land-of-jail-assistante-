@@ -1083,8 +1083,10 @@ private val LocalAssistantLanguage = staticCompositionLocalOf { AppLanguage.FR }
 
 /** Central UI fallback for screens whose labels were previously hard-coded in French. */
 @Composable
-private fun localizedAppText(source: String): String {
-    val language = LocalAssistantLanguage.current
+private fun localizedAppText(source: String): String =
+    localizedAppText(source, LocalAssistantLanguage.current)
+
+internal fun localizedAppText(source: String, language: AppLanguage): String {
     if (language == AppLanguage.FR) return source
     val index = when (language) {
         AppLanguage.FR -> 0
