@@ -115,6 +115,10 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
         else "직책 이전이 완료되었습니다. " + player + "님이 새로운 R5입니다."
     }
 
+    Regex("""^Niveau (\\d+)$""").matchEntire(fr)?.let { return (if (japanese) "レベル " else "레벨 ") + it.groupValues[1] }
+    Regex("""^Niv\\. (\\d+)$""").matchEntire(fr)?.let { return (if (japanese) "Lv. " else "레벨 ") + it.groupValues[1] }
+    Regex("""^Puissance ([0-9., ]+)$""").matchEntire(fr)?.let { return (if (japanese) "戦力 " else "전투력 ") + it.groupValues[1] }
+
     val dynamicPrefixes = listOf(
         Triple("Impossible d'ouvrir ce profil : ", "プロフィールを開けません：", "프로필을 열 수 없습니다: "),
         Triple("Synchronisation interrompue : ", "同期が中断されました：", "동기화가 중단되었습니다: "),
@@ -124,9 +128,6 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
         Triple("• Données de prérequis manquantes pour le niveau ", "• レベルの前提条件データが不足：", "• 다음 레벨의 선행 조건 데이터 누락: "),
         Triple("• Héros à compléter : ", "• 育成が必要なヒーロー：", "• 육성이 필요한 영웅: "),
         Triple("Incertain : ", "不確実：", "불확실: "),
-        Triple("Niveau ", "レベル ", "레벨 "),
-        Triple("Niv. ", "Lv. ", "레벨 "),
-        Triple("Puissance ", "戦力 ", "전투력 "),
         Triple("Bonus : ", "ボーナス：", "보너스: "),
         Triple("Compétences : ", "スキル：", "스킬: "),
         Triple("Manquants : ", "不足：", "부족: "),
