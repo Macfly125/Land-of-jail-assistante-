@@ -1639,7 +1639,6 @@ private fun localizedAppText(source: String): String {
             "Actualiser le lien cloud après connexion" to "Aggiorna il collegamento cloud dopo l'accesso",
             "Création…" to "Creazione…",
             "Génération…" to "Generazione…",
-            "Compte & sauvegarde cloud" to "Account e backup cloud",
             "Connecte ton compte pour synchroniser ton profil de joueur et tes héros dans l'espace cloud sécurisé." to "Accedi al tuo account per sincronizzare il profilo giocatore e gli eroi nello spazio cloud sicuro.",
             "Langue de l’application" to "Lingua dell’applicazione",
             "Adresse e-mail" to "Indirizzo e-mail",
