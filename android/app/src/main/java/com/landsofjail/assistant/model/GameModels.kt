@@ -257,7 +257,8 @@ enum class AdviceMode(
             AppLanguage.ZH -> "试炼之笼是伤害竞赛。起始兵种比例（Shieldbearer / Bomber / Shooter）：无 Ada 队长 0/10/90；Ada 队长 1/9/90（按行军规模约 1,000 名 Shieldbearer）；混合兵种队员 0/10/90，纯 Shooter 队员 0/0/100。队员只派一名英雄，且只计算其第一项 War 技能，最多计入 4 个队员技能。优先攻击、杀伤、伤害和降低敌方防御；不要为了伤害分数选择生命/防御/生存加成。请核对实际生效加成并比较战报；这些只是起始比例。"
             AppLanguage.DE -> "Trial Cage ist ein Schadensrennen. Startverhältnisse (Shieldbearer / Bomber / Shooter): Anführer ohne Ada 0/10/90; mit Ada 1/9/90 (etwa 1.000 Shieldbearer abhängig von der Marschgröße); gemischter Joiner 0/10/90 oder nur Shooter 0/0/100. Joiner senden nur einen Helden; nur dessen erste War-Fähigkeit zählt, maximal vier Joiner-Fähigkeiten. ATK, Letalität, Schaden und gegnerische DEF-Senkung priorisieren; HP/DEF/Überleben nicht für den Schadenswert wählen. Tatsächlich angewendete Boni und Kampfberichte prüfen; Startwerte, keine Garantie."
             AppLanguage.EN -> "Trial Cage is a damage race. Starting ratios (Shieldbearer / Bomber / Shooter): leader without Ada 0/10/90; leader with Ada 1/9/90 (about 1,000 Shieldbearers depending on march size); mixed joiner 0/10/90 or Shooter-only 0/0/100. A joiner sends one hero: only that hero's first War skill counts, up to four joiner skills. Prioritize ATK, Lethality, damage and enemy DEF reduction; do not pick HP/DEF/survival buffs for the damage score. Verify applied bonuses and compare battle reports; these are starting ratios, not guaranteed optimal."
-            AppLanguage.JA, AppLanguage.KO -> "Trial Cage is a damage race. Starting ratios (Shieldbearer / Bomber / Shooter): leader without Ada 0/10/90; leader with Ada 1/9/90 (about 1,000 Shieldbearers depending on march size); mixed joiner 0/10/90 or Shooter-only 0/0/100. A joiner sends one hero: only that hero's first War skill counts, up to four joiner skills. Prioritize ATK, Lethality, damage and enemy DEF reduction; do not pick HP/DEF/survival buffs for the damage score. Verify applied bonuses and compare battle reports; these are starting ratios, not guaranteed optimal."
+            AppLanguage.JA -> "Trial Cageはダメージ競争です。初期比率（Shieldbearer / Bomber / Shooter）：Adaなしのリーダーは0/10/90、Adaありは1/9/90（行軍規模に応じてShieldbearer約1,000）、混合部隊の参加者は0/10/90、Shooterのみなら0/0/100です。参加者は英雄を1人だけ派遣し、その英雄の最初のWarスキルのみが適用されます（参加者スキルは最大4つ）。ATK、致死率、ダメージ、敵DEF低下を優先してください。ダメージスコア目的でHP/DEF/生存ボーナスを選ばないでください。実際に適用されたボーナスと戦闘レポートを確認してください。これは開始比率であり、最適解を保証しません。"
+            AppLanguage.KO -> "Trial Cage는 피해량 경쟁입니다. 시작 비율(Shieldbearer / Bomber / Shooter): Ada가 없는 지휘관은 0/10/90, Ada가 있는 지휘관은 1/9/90(행군 규모에 따라 Shieldbearer 약 1,000명), 혼합 병력 참가자는 0/10/90, Shooter만 보낼 경우 0/0/100입니다. 참가자는 영웅 한 명만 보내며 해당 영웅의 첫 번째 War 스킬만 적용됩니다(참가자 스킬은 최대 4개). ATK, 치명타, 피해량, 적 DEF 감소를 우선하세요. 피해 점수를 위해 HP/DEF/생존 보너스를 선택하지 마세요. 실제 적용된 보너스와 전투 보고서를 확인하세요. 이는 시작 비율이며 최적 조합을 보장하지 않습니다."
             AppLanguage.IT -> "La Gabbia di prova è una gara di danni. Rapporti iniziali (Shieldbearer / Bomber / Shooter): capo senza Ada 0/10/90; capo con Ada 1/9/90 (circa 1.000 Shieldbearer in base alla dimensione della marcia); partecipante misto 0/10/90 o solo Shooter 0/0/100. Ogni partecipante invia un eroe: conta solo la sua prima abilità War, fino a quattro abilità dei partecipanti. Dai priorità ad ATK, letalità, danni e riduzione della DEF nemica; non scegliere bonus HP/DEF/sopravvivenza per il punteggio danni. Verifica i bonus applicati e confronta i rapporti di battaglia: sono rapporti iniziali, non una garanzia di ottimalità."
         }
         CRYSTAL_CLASH -> when (lang) {
@@ -267,7 +268,8 @@ enum class AdviceMode(
             AppLanguage.ZH -> "第1阶段夺取Crystal Prisons与Energy Hubs，第2阶段强攻Central Ironprison并利用治疗窗口。"
             AppLanguage.DE -> "Phase 1 Crystal Prisons & Energy Hubs sichern, Phase 2 Central Ironprison angreifen, Heilzyklen nutzen."
             AppLanguage.EN -> "Secure Crystal Prisons, Ironholds & Energy Hubs in Phase 1, push Central Ironprison in Phase 2, use 12-min healing cycles."
-            AppLanguage.JA, AppLanguage.KO -> "Secure Crystal Prisons, Ironholds & Energy Hubs in Phase 1, push Central Ironprison in Phase 2, use 12-min healing cycles."
+            AppLanguage.JA -> "フェーズ1でCrystal Prisons、Ironholds、Energy Hubsを確保し、フェーズ2でCentral Ironprisonを攻めます。約12分の回復サイクルを活用してください。"
+            AppLanguage.KO -> "1단계에서 Crystal Prisons, Ironholds, Energy Hubs를 확보하고 2단계에서 Central Ironprison을 공격하세요. 약 12분의 회복 주기를 활용하세요."
             AppLanguage.IT -> "Conquista Crystal Prisons, Ironholds ed Energy Hubs nella fase 1; attacca Central Ironprison nella fase 2 e sfrutta i cicli di cura di circa 12 minuti."
         }
         SANDSEA_CONQUEST -> when (lang) {
@@ -277,7 +279,8 @@ enum class AdviceMode(
             AppLanguage.ZH -> "节省队伍燃料，保护船坞站点，占领灯塔，配合战术官推进至S100。"
             AppLanguage.DE -> "Treibstoff sparen, Vessel Stations schützen, Leuchttürme einnehmen und koordiniert auf S100 vorrücken."
             AppLanguage.EN -> "Save squad Fuel on sand roads, protect Vessel Stations, capture Lighthouses and coordinate pushes toward S100."
-            AppLanguage.JA, AppLanguage.KO -> "Save squad Fuel on sand roads, protect Vessel Stations, capture Lighthouses and coordinate pushes toward S100."
+            AppLanguage.JA -> "砂道で部隊Fuelを節約し、Vessel Stationsを守り、灯台を占領して、Tacticianと連携しながらS100へ進みましょう。"
+            AppLanguage.KO -> "모래 길에서 부대 Fuel을 아끼고 Vessel Stations를 보호하며 등대를 점령하세요. Tactician과 협력해 S100으로 진격하세요."
             AppLanguage.IT -> "Risparmia carburante durante gli spostamenti sulla sabbia, proteggi le Vessel Stations, conquista i fari e coordina l’avanzata verso S100."
         }
         SVS -> when (lang) {
@@ -287,7 +290,8 @@ enum class AdviceMode(
             AppLanguage.ZH -> "匹配前优化战力，加速道具和碎片留给准备阶段，战争阶段协同攻防。"
             AppLanguage.DE -> "Macht vor Matchmaking prüfen, Beschleuniger/Splitter für Vorbereitung sparen, dann Kriegsphase."
             AppLanguage.EN -> "Manage matchmaking power, save speedups & hero shards for Preparation Phase, then fight in War Phase."
-            AppLanguage.JA, AppLanguage.KO -> "Manage matchmaking power, save speedups & hero shards for Preparation Phase, then fight in War Phase."
+            AppLanguage.JA -> "マッチング前に戦力を調整し、加速アイテムと英雄の欠片は準備フェーズ用に温存して、戦争フェーズで攻守に参加してください。"
+            AppLanguage.KO -> "매칭 전에 전투력을 조정하고 가속 아이템과 영웅 조각은 준비 단계까지 아껴 두세요. 전쟁 단계에서 공격과 방어에 참여하세요."
             AppLanguage.IT -> "Gestisci la potenza prima del matchmaking, conserva accelerazioni e frammenti eroe per la fase di preparazione, poi combatti nella fase di guerra."
         }
         TURMOIL_SURGE -> when (lang) {
@@ -297,7 +301,8 @@ enum class AdviceMode(
             AppLanguage.ZH -> "20波进攻：第10、20波攻击炮塔，第7、14、17波攻击在线玩家，与盟友互换驻防。"
             AppLanguage.DE -> "20 Wellen: 10 & 20 treffen Sentry Turrets; 7, 14 & 17 aktive Spieler. Garnisonen mit Verbündeten tauschen."
             AppLanguage.EN -> "20 waves (~40 min): waves 10 & 20 hit Sentry Turrets; Frenzy waves 7, 14 & 17 hit online players. Swap ally garrisons."
-            AppLanguage.JA, AppLanguage.KO -> "20 waves (~40 min): waves 10 & 20 hit Sentry Turrets; Frenzy waves 7, 14 & 17 hit online players. Swap ally garrisons."
+            AppLanguage.JA -> "全20ウェーブ（約40分）です。10・20ウェーブはSentry Turretsを攻撃し、Frenzyの7・14・17ウェーブはオンライン中のプレイヤーを狙います。同盟メンバーと守備部隊を交換してください。"
+            AppLanguage.KO -> "총 20개 웨이브(약 40분)입니다. 10·20웨이브는 Sentry Turrets를 공격하고, Frenzy 7·14·17웨이브는 접속 중인 플레이어를 공격합니다. 동맹원과 주둔 병력을 교환하세요."
             AppLanguage.IT -> "20 ondate (circa 40 min): le ondate 10 e 20 colpiscono le torrette Sentry; le ondate Frenzy 7, 14 e 17 attaccano i giocatori online. Scambia le guarnigioni con gli alleati."
         }
         GOLD_HUNTER -> when (lang) {
@@ -307,7 +312,8 @@ enum class AdviceMode(
             AppLanguage.ZH -> "将英雄碎片、技能书、军械材料与大型建筑升级留到活动窗口再集中使用。"
             AppLanguage.DE -> "Splitter, Skillbücher, Ausrüstungsmaterialien und große Ausbauten für Event-Tage aufsparen."
             AppLanguage.EN -> "Save hero shards, skill books, Arsenal materials and long upgrades exclusively for event milestone days."
-            AppLanguage.JA, AppLanguage.KO -> "Save hero shards, skill books, Arsenal materials and long upgrades exclusively for event milestone days."
+            AppLanguage.JA -> "英雄の欠片、スキル書、Arsenal素材、時間のかかる強化は、イベントの節目の日まで温存してください。"
+            AppLanguage.KO -> "영웅 조각, 스킬 책, Arsenal 재료와 오래 걸리는 업그레이드는 이벤트 주요 단계 날짜까지 아껴 두세요."
             AppLanguage.IT -> "Conserva frammenti eroe, libri abilità, materiali dell’Arsenale e miglioramenti lunghi per i giorni delle tappe evento."
         }
         GORILLA_LEGION -> when (lang) {
@@ -317,7 +323,8 @@ enum class AdviceMode(
             AppLanguage.ZH -> "先确认游戏内显示的首领和每日加成：当日加成额外提高 1000%。只有英雄技能、专属装备和当日加成生效。社区起始比例：Shieldbearers 0% / Bombers 10% / Shooters 90%；比较多次战报，再按首领调整。"
             AppLanguage.DE -> "Prüfe den angezeigten Gorilla und Tagesbonus im Spiel: Der Tagesbonus wird um +1000 % verstärkt. Es zählen nur Heldenfähigkeiten, exklusive Ausrüstung und der Tagesbonus. Community-Startverhältnis: 0 % Shieldbearers / 10 % Bombers / 90 % Shooters; mehrere Kampfberichte vergleichen und je Boss anpassen."
             AppLanguage.EN -> "Check the in-game boss and daily bonus: that day's bonus is amplified by +1000%. Only hero skills, exclusive equipment and the daily bonus count. Community starting ratio: 0% Shieldbearers / 10% Bombers / 90% Shooters; compare several battle reports and adjust for the boss."
-            AppLanguage.JA, AppLanguage.KO -> "Check the in-game boss and daily bonus: that day's bonus is amplified by +1000%. Only hero skills, exclusive equipment and the daily bonus count. Community starting ratio: 0% Shieldbearers / 10% Bombers / 90% Shooters; compare several battle reports and adjust for the boss."
+            AppLanguage.JA -> "ゲーム内に表示されるボスと日替わりボーナスを確認してください。その日のボーナスは+1000%増幅されます。対象となるのは英雄スキル、専用装備、日替わりボーナスのみです。コミュニティの初期比率はShieldbearer 0% / Bomber 10% / Shooter 90%です。複数の戦闘レポートを比較し、ボスに合わせて調整してください。"
+            AppLanguage.KO -> "게임에 표시된 보스와 일일 보너스를 확인하세요. 해당 날짜의 보너스는 +1000% 증폭됩니다. 영웅 스킬, 전용 장비, 일일 보너스만 적용됩니다. 커뮤니티 시작 비율은 Shieldbearer 0% / Bomber 10% / Shooter 90%입니다. 여러 전투 보고서를 비교하고 보스에 맞게 조정하세요."
             AppLanguage.IT -> "Controlla il boss e il bonus giornaliero mostrati nel gioco: il bonus del giorno è amplificato del +1000%. Contano solo le abilità degli eroi, l’equipaggiamento esclusivo e il bonus giornaliero. Rapporto iniziale della community: 0% Shieldbearer / 10% Bomber / 90% Shooter; confronta più rapporti di battaglia e adatta la formazione al boss."
         }
     }
@@ -335,7 +342,8 @@ enum class AllianceRank(val labelFr: String) {
         R5 -> when (language) {
             AppLanguage.FR -> labelFr
             AppLanguage.EN -> "R5 · Leader"
-            AppLanguage.JA, AppLanguage.KO -> "R5 · Leader"
+            AppLanguage.JA -> "R5 · リーダー"
+            AppLanguage.KO -> "R5 · 리더"
             AppLanguage.IT -> "R5 · Capo"
             AppLanguage.DE -> "R5 · Anführer"
             AppLanguage.TR -> "R5 · Lider"
@@ -345,7 +353,8 @@ enum class AllianceRank(val labelFr: String) {
         R4 -> when (language) {
             AppLanguage.FR -> labelFr
             AppLanguage.EN -> "R4 · Officer"
-            AppLanguage.JA, AppLanguage.KO -> "R4 · Officer"
+            AppLanguage.JA -> "R4 · 幹部"
+            AppLanguage.KO -> "R4 · 장교"
             AppLanguage.IT -> "R4 · Ufficiale"
             AppLanguage.DE -> "R4 · Offizier"
             AppLanguage.TR -> "R4 · Subay"
