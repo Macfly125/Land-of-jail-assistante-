@@ -3740,6 +3740,7 @@ private fun RobotsProfileSection(
     var robotBonus by remember(profileId) { mutableStateOf("") }
     var robotSkills by remember(profileId) { mutableStateOf("") }
     var editingRobotId by remember(profileId) { mutableStateOf<String?>(null) }
+    var robotFormError by remember(profileId) { mutableStateOf<String?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
@@ -3771,6 +3772,7 @@ private fun RobotsProfileSection(
                             }
                             TextButton(onClick = {
                                 editingRobotId = robot.id
+                                robotFormError = null
                                 robotName = robot.nom
                                 robotLevel = robot.niveau
                                 robotRarity = robot.rarete
@@ -3784,6 +3786,7 @@ private fun RobotsProfileSection(
                                 onSaveRobots(robots.filterNot { it.id == robot.id })
                                 if (editingRobotId == robot.id) {
                                     editingRobotId = null
+                                    robotFormError = null
                                     robotName = ""; robotLevel = ""; robotRarity = ""
                                     robotPower = ""; robotBonus = ""; robotSkills = ""
                                 }
@@ -3834,7 +3837,7 @@ private fun RobotsProfileSection(
                         "I robot ora hanno una scheda dedicata. Inserisci i bonus come appaiono nel gioco; nessuna statistica viene inventata."),
                     style = MaterialTheme.typography.bodySmall
                 )
-                OutlinedTextField(robotName, { robotName = it }, label = { Text(resourceUiText(language, "robot_name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(robotName, { robotName = it; robotFormError = null }, label = { Text(resourceUiText(language, "robot_name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(robotLevel, { robotLevel = it }, label = { Text(resourceUiText(language, "level")) }, modifier = Modifier.weight(1f), singleLine = true)
                     OutlinedTextField(robotRarity, { robotRarity = it }, label = { Text(resourceUiText(language, "rarity_stars")) }, modifier = Modifier.weight(1f), singleLine = true)
@@ -3847,6 +3850,18 @@ private fun RobotsProfileSection(
                     onClick = {
                         val now = Instant.now().toString()
                         val normalizedName = robotName.trim()
+                        if (editingRobotId != null && robots.any { it.id != editingRobotId && it.nom.equals(normalizedName, ignoreCase = true) }) {
+                            robotFormError = localizedUiText(language,
+                                "Ce nom est déjà utilisé par un autre robot. Choisis un autre nom pour éviter d’écraser sa fiche.",
+                                "Another robot already uses this name. Choose a different name to avoid overwriting its profile.",
+                                "Ein anderer Roboter verwendet diesen Namen. Wähle einen anderen Namen, um sein Profil nicht zu überschreiben.",
+                                "Bu adı başka bir robot kullanıyor. Profilinin üzerine yazmamak için farklı bir ad seç.",
+                                "Это имя уже используется другим роботом. Выберите другое, чтобы не перезаписать его профиль.",
+                                "另一个机器人已使用此名称。请更换名称，以免覆盖其档案。",
+                                "Un altro robot usa già questo nome. Scegline uno diverso per non sovrascrivere la sua scheda.")
+                            return@Button
+                        }
+                        robotFormError = null
                         val previous = robots.firstOrNull { it.id == editingRobotId }
                             ?: robots.firstOrNull { it.nom.equals(normalizedName, ignoreCase = true) }
                         val fieldsToCheck = when {
@@ -3883,6 +3898,7 @@ private fun RobotsProfileSection(
                             it.id == previous?.id || it.nom.equals(normalizedName, ignoreCase = true)
                         } + updated)
                         editingRobotId = null
+                        robotFormError = null
                         robotName = ""; robotLevel = ""; robotRarity = ""
                         robotPower = ""; robotBonus = ""; robotSkills = ""
                     },
@@ -3891,9 +3907,11 @@ private fun RobotsProfileSection(
                     Text(if (editingRobotId == null) resourceUiText(language, "save_robot") else
                         localizedUiText(language, "Enregistrer les modifications", "Save changes", "Änderungen speichern", "Değişiklikleri kaydet", "Сохранить изменения", "保存修改", "Salva modifiche"))
                 }
+                robotFormError?.let { Text(it, color = Color(0xFFFCA5A5), style = MaterialTheme.typography.bodySmall) }
                 if (editingRobotId != null) {
                     TextButton(onClick = {
                         editingRobotId = null
+                        robotFormError = null
                         robotName = ""; robotLevel = ""; robotRarity = ""
                         robotPower = ""; robotBonus = ""; robotSkills = ""
                     }) {
