@@ -115,8 +115,8 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
         else "직책 이전이 완료되었습니다. " + player + "님이 새로운 R5입니다."
     }
 
-    Regex("""^Niveau (\\d+)$""").matchEntire(fr)?.let { return (if (japanese) "レベル " else "레벨 ") + it.groupValues[1] }
-    Regex("""^Niv\\. (\\d+)$""").matchEntire(fr)?.let { return (if (japanese) "Lv. " else "레벨 ") + it.groupValues[1] }
+    Regex("""^Niveau (\d+)$""").matchEntire(fr)?.let { return (if (japanese) "レベル " else "레벨 ") + it.groupValues[1] }
+    Regex("""^Niv\. (\d+)$""").matchEntire(fr)?.let { return (if (japanese) "Lv. " else "레벨 ") + it.groupValues[1] }
     Regex("""^Puissance ([0-9., ]+)$""").matchEntire(fr)?.let { return (if (japanese) "戦力 " else "전투력 ") + it.groupValues[1] }
 
     val dynamicPrefixes = listOf(
