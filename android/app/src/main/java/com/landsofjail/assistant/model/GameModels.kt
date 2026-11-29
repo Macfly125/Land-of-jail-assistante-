@@ -380,6 +380,21 @@ data class HeroRecord(
     val raisonIncertitude: String? = null
 )
 
+/**
+ * Remplace uniquement l'occurrence sélectionnée d'un héros.
+ * Les noms ne sont pas des identifiants : plusieurs enregistrements homonymes
+ * ne doivent jamais être modifiés ensemble lors de l'édition.
+ */
+fun replaceHeroRecord(
+    records: List<HeroRecord>,
+    original: HeroRecord,
+    updated: HeroRecord
+): List<HeroRecord> {
+    val index = records.indexOfLast { it == original }
+    if (index < 0) return records
+    return records.toMutableList().also { it[index] = updated }
+}
+
 @Serializable
 data class ResourceRecord(
     val nom: String,
