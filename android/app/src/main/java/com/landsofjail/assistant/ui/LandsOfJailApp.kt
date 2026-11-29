@@ -2588,7 +2588,7 @@ fun LandsOfJailAssistantApp(
                             newHero
                         },
                         onUpdateHero = { original, updated ->
-                            heroes = heroes.map { if (it.nom == original.nom) updated else it }
+                            heroes = replaceHeroRecord(heroes, original, updated)
                         }
                     )
                     AssistantTab.ROBOTS -> RobotsScreen(
