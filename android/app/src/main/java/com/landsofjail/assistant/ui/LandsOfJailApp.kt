@@ -963,6 +963,8 @@ internal fun localizedResourceName(language: AppLanguage, raw: String): String {
         key.contains("gold card") || key.contains("carte en or") -> "Carta d'oro"
         key.contains("stamina") || key.contains("endurance") -> "Resistenza"
         key.contains("equipment exp") || key.contains("exp d'équipement") -> "EXP equipaggiamento"
+        key.contains("forticlad") -> "Forticlad"
+        key.contains("hyperalloy") || key.contains("hyperalliage") || key.contains("iperlega") -> "Iperlega"
         else -> raw
     }
     return when {
@@ -975,6 +977,8 @@ internal fun localizedResourceName(language: AppLanguage, raw: String): String {
         key.contains("gold card") || key.contains("carte en or") -> localizedUiText(language, "Carte en or", "Gold card", "Goldkarte", "Altın kart", "Золотая карта", "金卡", "Carta d'oro")
         key.contains("stamina") || key.contains("endurance") -> localizedUiText(language, "Endurance", "Stamina", "Ausdauer", "Dayanıklılık", "Выносливость", "体力", "Resistenza")
         key.contains("equipment exp") || key.contains("exp d'équipement") -> localizedUiText(language, "EXP d'équipement", "Equipment EXP", "Ausrüstungs-EP", "Ekipman EXP", "Опыт снаряжения", "装备经验", "EXP equipaggiamento")
+        key.contains("forticlad") -> localizedUiText(language, "Forticlad", "Forticlad", "Forticlad", "Forticlad", "Фортиклад", "Forticlad", "Forticlad")
+        key.contains("hyperalloy") || key.contains("hyperalliage") || key.contains("iperlega") -> localizedUiText(language, "Hyperalliage", "Hyperalloy", "Hyperlegierung", "Hiper alaşım", "Гиперсплав", "超合金", "Iperlega")
         else -> raw
     }
 }
