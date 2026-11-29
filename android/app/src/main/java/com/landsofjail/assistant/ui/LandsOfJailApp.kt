@@ -81,7 +81,6 @@ private fun localizedUiText(
 ): String = when (language) {
     AppLanguage.FR -> fr
     AppLanguage.EN -> en
-    AppLanguage.JA, AppLanguage.KO -> en
     AppLanguage.DE -> de
     AppLanguage.TR -> tr
     AppLanguage.RU -> ru
