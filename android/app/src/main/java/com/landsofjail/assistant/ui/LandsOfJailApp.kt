@@ -1040,7 +1040,14 @@ private fun localizedAppText(source: String): String {
             "Package (com.justgame.jails)" to "パッケージ（com.justgame.jails）",
             "1. Usage access: Not allowed yet" to "1. 使用状況へのアクセス：未許可",
             "1. Usage access: Allowed" to "1. 使用状況へのアクセス：許可済み",
-            "2. Display over the game: Not allowed yet" to "2. ゲーム上への表示：未許可"
+            "2. Display over the game: Not allowed yet" to "2. ゲーム上への表示：未許可",
+            "2. Display over the game: Allowed" to "2. ゲーム上への表示：許可済み",
+            "If you are the R5 creating the alliance cloud space, you become R5 immediately without approval. For an existing alliance, join as a member first, then ask the current R5 to transfer the role to you." to "同盟クラウドスペースを作成するR5の場合、承認なしですぐにR5になります。既存の同盟では、まずメンバーとして参加し、現在のR5に役職の移譲を依頼してください。",
+            "Requests from players in your alliance appear here. Only permissions confirmed by an officer are applied." to "同盟メンバーからの申請がここに表示されます。幹部が確認した権限のみ適用されます。",
+            "Land of Jail detected in the foreground." to "Land of Jailが前面で検出されました。",
+            "Synced profiles are loaded from the cloud according to alliance-rank visibility permissions. Manual additions here remain stored locally on this device." to "同期済みプロフィールは同盟ランクの閲覧権限に応じてクラウドから読み込まれます。ここで手動追加した内容はこの端末に保存されます。",
+            "War heroes and skills (copy details)" to "War英雄とスキル（詳細をコピー）",
+            "Refresh cloud link after signing in" to "ログイン後にクラウド連携を更新"
         )
         AppLanguage.KO -> mapOf(
             "Home" to "홈", "Heroes" to "영웅", "Robots" to "로봇",
@@ -1167,7 +1174,14 @@ private fun localizedAppText(source: String): String {
             "Package (com.justgame.jails)" to "패키지(com.justgame.jails)",
             "1. Usage access: Not allowed yet" to "1. 사용 정보 접근: 아직 허용되지 않음",
             "1. Usage access: Allowed" to "1. 사용 정보 접근: 허용됨",
-            "2. Display over the game: Not allowed yet" to "2. 게임 위 표시: 아직 허용되지 않음"
+            "2. Display over the game: Not allowed yet" to "2. 게임 위 표시: 아직 허용되지 않음",
+            "2. Display over the game: Allowed" to "2. 게임 위 표시: 허용됨",
+            "If you are the R5 creating the alliance cloud space, you become R5 immediately without approval. For an existing alliance, join as a member first, then ask the current R5 to transfer the role to you." to "동맹 클라우드 공간을 만드는 R5라면 승인 없이 즉시 R5가 됩니다. 기존 동맹에 가입하려면 먼저 일반 멤버로 참여한 뒤 현재 R5에게 직책 이전을 요청하세요.",
+            "Requests from players in your alliance appear here. Only permissions confirmed by an officer are applied." to "동맹 플레이어의 요청이 여기에 표시됩니다. 간부가 확인한 권한만 적용됩니다.",
+            "Land of Jail detected in the foreground." to "Land of Jail이 전면에서 감지되었습니다.",
+            "Synced profiles are loaded from the cloud according to alliance-rank visibility permissions. Manual additions here remain stored locally on this device." to "동기화된 프로필은 동맹 직급의 공개 권한에 따라 클라우드에서 불러옵니다. 여기서 직접 추가한 정보는 이 기기에 저장됩니다.",
+            "War heroes and skills (copy details)" to "War 영웅 및 스킬(세부 정보 복사)",
+            "Refresh cloud link after signing in" to "로그인 후 클라우드 연결 새로고침"
         )
         else -> emptyMap()
     }
