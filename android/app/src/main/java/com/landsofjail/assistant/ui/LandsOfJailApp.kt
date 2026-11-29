@@ -69,6 +69,88 @@ import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.util.UUID
 
+internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: String): String {
+    val japanese = language == AppLanguage.JA
+    if (!japanese && language != AppLanguage.KO) return en
+
+    Regex("""^File terminée \(100 %\) : (\d+) capture\(s\) analysée\(s\)$""")
+        .matchEntire(fr)?.let { match ->
+            val count = match.groupValues[1]
+            return if (japanese) "キュー完了（100%）：" + count + "件のキャプチャを解析しました"
+            else "대기열 완료(100%): 캡처 " + count + "개 분석 완료"
+        }
+    Regex("""^Capture analysée 100 % \((\d+) héros, (\d+) robot\(s\), (\d+) ressource\(s\)\)$""")
+        .matchEntire(fr)?.let { match ->
+            val heroes = match.groupValues[1]
+            val robots = match.groupValues[2]
+            val resources = match.groupValues[3]
+            return if (japanese) "キャプチャ解析完了（ヒーロー" + heroes + "人、ロボット" + robots + "体、資源" + resources + "種）"
+            else "캡처 분석 완료(영웅 " + heroes + "명, 로봇 " + robots + "개, 자원 " + resources + "종)"
+        }
+    Regex("""^Réforme complète 0→20 : (.+?) aimants \+ (.+?) engrenages de précision\. Ton stock : (.+?) aimants et (.+?) engrenages\.$""")
+        .matchEntire(fr)?.let { match ->
+            val requiredMagnets = match.groupValues[1]
+            val requiredGears = match.groupValues[2]
+            val ownedMagnets = match.groupValues[3]
+            val ownedGears = match.groupValues[4]
+            return if (japanese) "改造0→20の必要数：磁石" + requiredMagnets + "個＋精密ギア" + requiredGears + "個。所持数：磁石" + ownedMagnets + "個、ギア" + ownedGears + "個。"
+            else "개조 0→20 필요량: 자석 " + requiredMagnets + "개 + 정밀 기어 " + requiredGears + "개. 보유량: 자석 " + ownedMagnets + "개, 기어 " + ownedGears + "개."
+        }
+
+    if (fr.startsWith("Les données locales de « ") &&
+        fr.endsWith(" » seront supprimées de cet appareil. Cette action ne supprime aucune sauvegarde distante.")) {
+        val profile = fr.removePrefix("Les données locales de « ")
+            .removeSuffix(" » seront supprimées de cet appareil. Cette action ne supprime aucune sauvegarde distante.")
+        return if (japanese) "「" + profile + "」のローカルデータをこの端末から削除します。リモートバックアップは削除されません。"
+        else "이 기기에서 '" + profile + "'의 로컬 데이터를 삭제합니다. 원격 백업은 삭제되지 않습니다."
+    }
+    if (fr.startsWith("Confirmer que ") && fr.endsWith(" devient R5 ? Ton propre rang passera automatiquement à R4.")) {
+        val player = fr.removePrefix("Confirmer que ").removeSuffix(" devient R5 ? Ton propre rang passera automatiquement à R4.")
+        return if (japanese) player + "をR5に任命しますか？あなたのランクは自動的にR4になります。"
+        else player + "님을 R5로 임명할까요? 내 직급은 자동으로 R4가 됩니다."
+    }
+    if (fr.startsWith("Transfert effectué. ") && fr.endsWith(" est le nouveau R5.")) {
+        val player = fr.removePrefix("Transfert effectué. ").removeSuffix(" est le nouveau R5.")
+        return if (japanese) "引き継ぎが完了しました。" + player + "が新しいR5です。"
+        else "직책 이전이 완료되었습니다. " + player + "님이 새로운 R5입니다."
+    }
+
+    val dynamicPrefixes = listOf(
+        Triple("Impossible d'ouvrir ce profil : ", "プロフィールを開けません：", "프로필을 열 수 없습니다: "),
+        Triple("Synchronisation interrompue : ", "同期が中断されました：", "동기화가 중断되었습니다: "),
+        Triple("Suppression impossible : ", "削除できません：", "삭제할 수 없습니다: "),
+        Triple("• Prochain objectif bâtiment : niveau ", "• 次の建物目標：レベル ", "• 다음 건물 목표: 레벨 "),
+        Triple("Prérequis : ", "前提条件：", "선행 조건: "),
+        Triple("• Données de prérequis manquantes pour le niveau ", "• レベルの前提条件データが不足：", "• 다음 레벨의 선행 조건 데이터 누락: "),
+        Triple("• Héros à compléter : ", "• 育成が必要なヒーロー：", "• 육성이 필요한 영웅: "),
+        Triple("Incertain : ", "不確実：", "불확실: "),
+        Triple("Niveau ", "レベル ", "레벨 "),
+        Triple("Niv. ", "Lv. ", "레벨 "),
+        Triple("Puissance ", "戦力 ", "전투력 "),
+        Triple("Bonus : ", "ボーナス：", "보너스: "),
+        Triple("Compétences : ", "スキル：", "스킬: "),
+        Triple("Manquants : ", "不足：", "부족: "),
+        Triple("Coût : ", "コスト：", "비용: "),
+        Triple("Requis : ", "必要数：", "필요량: "),
+        Triple("Rôle : ", "役割：", "역할: "),
+        Triple("Connecté avec : ", "ログイン中：", "로그인 계정: "),
+        Triple("Compte connecté. Demande envoyée aux R4/R5 de ", "ログインしました。同盟のR4/R5に申請を送信しました：", "로그인되었습니다. 동맹 R4/R5에게 요청을 보냈습니다: "),
+        Triple("Compte connecté. Profil conservé ; inscription d'alliance impossible : ", "ログインしました。プロフィールは保持されています。同盟登録に失敗しました：", "로그인되었습니다. 프로필은 유지됩니다. 동맹 가입 등록 실패: ")
+    )
+    dynamicPrefixes.firstOrNull { fr.startsWith(it.first) }?.let { prefix ->
+        val suffix = fr.removePrefix(prefix.first)
+        val translated = (if (japanese) prefix.second else prefix.third) + suffix
+        return when {
+            fr.startsWith("Coût : ") -> translated
+                .replace(" puces · Manquantes : ", if (japanese) " チップ · 不足：" else " 칩 · 부족: ")
+            fr.startsWith("Requis : ") -> translated
+                .replace(" · Manquant : ", if (japanese) " · 不足：" else " · 부족: ")
+            else -> translated
+        }
+    }
+    return en
+}
+
 private fun localizedUiText(
     language: AppLanguage,
     fr: String,
@@ -330,7 +412,7 @@ private fun localizedUiText(
         "Création du code impossible." to "コードを作成できませんでした。",
         "Chargement des propositions impossible." to "提案を読み込めませんでした。",
         "Message copié. Tu peux le coller dans le jeu." to "コピーしました。ゲーム内に貼り付けられます。",
-    )[fr] ?: if (fr.startsWith("Connecté avec : ")) "ログイン中：" + fr.substringAfter("Connecté avec : ") else en
+    )[fr] ?: localizedDynamicUiText(language, fr, en)
     AppLanguage.KO -> mapOf(
         "Choisir la langue" to "언어 선택", "Langue de l’application" to "앱 언어",
         "Déconnexion" to "로그아웃", "Se déconnecter" to "로그아웃",
@@ -575,7 +657,7 @@ private fun localizedUiText(
         "Création du code impossible." to "코드를 생성할 수 없습니다.",
         "Chargement des propositions impossible." to "제안 목록을 불러올 수 없습니다.",
         "Message copié. Tu peux le coller dans le jeu." to "복사했습니다. 게임에 붙여넣을 수 있습니다.",
-    )[fr] ?: if (fr.startsWith("Connecté avec : ")) "로그인 계정: " + fr.substringAfter("Connecté avec : ") else en
+    )[fr] ?: localizedDynamicUiText(language, fr, en)
 }
 
 
