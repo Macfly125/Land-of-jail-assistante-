@@ -2632,6 +2632,9 @@ fun LandsOfJailAssistantApp(
     var singleAnalysisPercent by remember { mutableIntStateOf(0) }
     var analysisQueue by remember { mutableStateOf<List<AndroidQueuedUri>>(emptyList()) }
     var isQueueRunning by remember { mutableStateOf(false) }
+    // A generation token guarantees a worker restart even if true -> false -> true
+    // is coalesced into one Compose frame while new captures arrive at shutdown.
+    var queueWorkerGeneration by remember { mutableIntStateOf(0) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isFetchingAdvice by remember { mutableStateOf(false) }
 
@@ -3024,10 +3027,11 @@ fun LandsOfJailAssistantApp(
         analysisQueue = analysisQueue + added
         if (isQueueRunning) return
         isQueueRunning = true
+        queueWorkerGeneration++
     }
 
-    LaunchedEffect(isQueueRunning) {
-        if (!isQueueRunning) return@LaunchedEffect
+    LaunchedEffect(queueWorkerGeneration) {
+        if (!isQueueRunning) isQueueRunning = true
         isAnalyzing = true
         errorMessage = null
         try {
@@ -3066,6 +3070,14 @@ fun LandsOfJailAssistantApp(
         } finally {
             isQueueRunning = false
             isAnalyzing = false
+            // A capture can be enqueued after the worker's last empty-queue
+            // check (for example while the completion snackbar is visible).
+            // Re-arm with a new key so the next worker cannot be lost to
+            // Compose state-update coalescing.
+            if (analysisQueue.any { it.status == "waiting" }) {
+                isQueueRunning = true
+                queueWorkerGeneration++
+            }
         }
     }
 
