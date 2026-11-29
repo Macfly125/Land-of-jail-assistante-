@@ -81,11 +81,13 @@ private fun localizedUiText(
 ): String = when (language) {
     AppLanguage.FR -> fr
     AppLanguage.EN -> en
+    AppLanguage.JA, AppLanguage.KO -> en
     AppLanguage.DE -> de
     AppLanguage.TR -> tr
     AppLanguage.RU -> ru
     AppLanguage.ZH -> zh
     AppLanguage.IT -> it
+    AppLanguage.JA, AppLanguage.KO -> en
 }
 
 
@@ -286,11 +288,13 @@ private fun localizedAppText(source: String): String {
     val index = when (language) {
         AppLanguage.FR -> 0
         AppLanguage.EN -> 1
+        AppLanguage.JA, AppLanguage.KO -> 1
         AppLanguage.DE -> 2
         AppLanguage.TR -> 3
         AppLanguage.RU -> 4
         AppLanguage.ZH -> 5
         AppLanguage.IT -> 6
+        AppLanguage.JA, AppLanguage.KO -> 1
     }
     val dictionary = mapOf(
         "Annuler" to listOf("Annuler", "Cancel", "Abbrechen", "İptal", "Отмена", "取消", "Annulla"),
@@ -443,6 +447,35 @@ private fun localizedAppText(source: String): String {
     val fragments = when (language) {
         AppLanguage.FR -> emptyMap()
         AppLanguage.EN -> mapOf(
+            "Héros suivis :" to "Heroes tracked:", "Ressources :" to "Resources:", "Puissance :" to "Power:",
+            "Compétences :" to "Skills:", "Robot :" to "Robot:", "Rang demandé :" to "Requested rank:",
+            "À compléter" to "to complete", "profil(s) suffisamment renseigné(s)" to "profile(s) sufficiently completed",
+            "à compléter" to "to complete", "Puissance (facultatif)" to "Power (optional)", "Rareté / étoiles" to "Rarity / stars",
+            "Bonus :" to "Bonuses:", "Éclats de héros" to "Hero shards", "Départ :" to "From:",
+            "Cible :" to "Target:", "Requis :" to "Required:", "Manquants :" to "Missing:",
+            "Tomes de troupes" to "Troop tomes", "De :" to "From:", "À :" to "To:",
+            "Seal of Wisdom :" to "Seal of Wisdom:", "Seal of Knowledge :" to "Seal of Knowledge:",
+            "Synthèse (" to "Summary (", "Composition :" to "Composition:", "Ratios de troupes" to "Troop ratios",
+            "À vérifier :" to "To verify:", "Session enregistrée :" to "Session saved:",
+            "Rareté lue sur capture :" to "Rarity read from screenshot:", "Spécialité observée :" to "Observed specialty:",
+            "Source :" to "Source:", "War / équipement observé :" to "Observed war / equipment:",
+            "Alliance cloud liée :" to "Linked cloud alliance:", "Ton rang confirmé dans le cloud :" to "Your confirmed cloud rank:",
+            "Compte joueur :" to "Player account:", "Pré-analyse IA :" to "AI pre-analysis:",
+            "Héros / compétences :" to "Heroes / skills:", "non renseignée" to "not provided",
+            "Catégorie" to "Category", " joueur(s)" to " player(s)", "Description non disponible" to "Description unavailable",
+            "Confirmer que " to "Confirm that ", " devient R5 ? Ton propre rang passera automatiquement à R4." to " becomes R5? Your own rank will automatically change to R4.",
+            "Code créé. Transmets-le uniquement aux membres de ton alliance." to "Code created. Share it only with your alliance members.",
+            "Création du code impossible." to "Could not create the code.", "Invitation acceptée. Ton compte a rejoint l'alliance." to "Invitation accepted. Your account has joined the alliance.",
+            "Invitation refusée." to "Invitation declined.", "Vérification…" to "Checking…", "Rejoindre avec ce code" to "Join with this code",
+            "Partage une idée, signale un bug ou propose une amélioration. Tu pourras suivre la réponse du développeur ici." to "Share an idea, report a bug or suggest an improvement. You can follow the developer's response here.",
+            "Toutes les propositions · Développeur" to "All suggestions · Developer", "Mes propositions" to "My suggestions",
+            "Aucune proposition pour le moment." to "No suggestions yet.", "Chargement des propositions impossible." to "Could not load suggestions.",
+            "Proposition envoyée. Tu recevras la réponse dans cette rubrique." to "Suggestion sent. You will receive the response in this section.",
+            "Envoi impossible." to "Could not send.", "Répondre à la proposition" to "Reply to suggestion",
+            "Ta réponse au joueur" to "Your reply to the player", "Réponse enregistrée et visible par le joueur." to "Reply saved and visible to the player.",
+            "Enregistrement impossible." to "Could not save.", "Enregistrement…" to "Saving…", "Envoyer la réponse" to "Send reply"
+        )
+        AppLanguage.JA, AppLanguage.KO -> mapOf(
             "Héros suivis :" to "Heroes tracked:", "Ressources :" to "Resources:", "Puissance :" to "Power:",
             "Compétences :" to "Skills:", "Robot :" to "Robot:", "Rang demandé :" to "Requested rank:",
             "À compléter" to "to complete", "profil(s) suffisamment renseigné(s)" to "profile(s) sufficiently completed",
@@ -659,6 +692,29 @@ private fun localizedAppText(source: String): String {
             "Actualiser le lien cloud après connexion" to "Refresh the cloud link after signing in",
             "Création…" to "Creating…", "Génération…" to "Generating…"
         )
+        AppLanguage.JA, AppLanguage.KO -> mapOf(
+            "Lands of Jail détecté au premier plan." to "Lands of Jail detected in the foreground.",
+            "héros référencés" to "heroes listed", " héros suivis sur ton compte" to " heroes tracked on your account",
+            "Champs précis à vérifier :" to "Specific fields to verify:", "Champs à vérifier :" to "Fields to verify:",
+            "Équipement" to "Equipment", "Type à confirmer" to "Type to confirm", "Incertain" to "Uncertain",
+            "Rareté :" to "Rarity:", "Saison :" to "Season:", "Classe :" to "Class:",
+            "Puissance actuelle :" to "Current power:", "Non capturée" to "Not captured",
+            "affichage tronqué" to "truncated display",
+            "Règle d'or dès Niv. 9 : gardez le Centre de communications à Niv." to "Golden rule from Lv. 9: keep the Communications Center at Lv.",
+            "Total 1★→5★ : 1 075 éclats (+10 recrutement). Seuil 4★ recommandé : 475 éclats." to "Total 1★→5★: 1,075 shards (+10 recruitment). Recommended 4★ threshold: 475 shards.",
+            "Héros du profil — compétences correspondantes" to "Profile heroes — matching skills",
+            "Robots du profil — correspondances à vérifier" to "Profile robots — matches to verify",
+            "Mot de passe (8 caractères minimum)" to "Password (at least 8 characters)",
+            "Profil :" to "Profile:", " avec compétence War identifiée · " to " with identified War skill · ",
+            " héros · " to " heroes · ", " robots · " to " robots · ",
+            " avec bonus ou compétence renseigné." to " with a bonus or skill recorded.",
+            "Toi :" to "You:", " héros analysés" to " heroes analyzed",
+            "Mise à jour…" to "Updating…",
+            "Les profils synchronisés sont chargés depuis le cloud selon les droits de visibilité du rang dans l'alliance. Les ajouts manuels effectués ici restent enregistrés localement sur cet appareil." to "Synced profiles are loaded from the cloud according to alliance-rank visibility permissions. Manual additions made here remain stored locally on this device.",
+            "Héros et compétences War (copier les infos)" to "Heroes and War skills (paste information)",
+            "Actualiser le lien cloud après connexion" to "Refresh the cloud link after signing in",
+            "Création…" to "Creating…", "Génération…" to "Generating…"
+        )
         AppLanguage.DE -> mapOf(
             "Lands of Jail détecté au premier plan." to "Lands of Jail im Vordergrund erkannt.",
             "héros référencés" to "Helden im Katalog", " héros suivis sur ton compte" to " Helden in deinem Konto verfolgt",
@@ -815,6 +871,7 @@ private fun resourceUiText(language: AppLanguage, key: String): String {
     val index = when (language) {
         AppLanguage.FR -> 0
         AppLanguage.EN -> 1
+        AppLanguage.JA, AppLanguage.KO -> 1
         AppLanguage.DE -> 2
         AppLanguage.TR -> 3
         AppLanguage.RU -> 4
@@ -836,7 +893,7 @@ private fun resourceUiText(language: AppLanguage, key: String): String {
         "custom_duration" to "Durata personalizzata (minuti)", "duration_range" to "Da 1 a 10.080 minuti (7 giorni)"
     )[key] else null
     return italian ?: translations[key]?.getOrNull(index)
-        ?: (if (language == AppLanguage.IT) translations[key]?.getOrNull(1) else null)
+        ?: translations[key]?.getOrNull(1)
         ?: key
 }
 
@@ -851,6 +908,7 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "主页"
             AppLanguage.DE -> "Start"
             AppLanguage.EN -> "Home"
+            AppLanguage.JA, AppLanguage.KO -> "Home"
             AppLanguage.IT -> "Home"
         }
         HEROS -> when (lang) {
@@ -860,6 +918,7 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "英雄"
             AppLanguage.DE -> "Helden"
             AppLanguage.EN -> "Heroes"
+            AppLanguage.JA, AppLanguage.KO -> "Heroes"
             AppLanguage.IT -> "Eroi"
         }
         ROBOTS -> when (lang) {
@@ -869,6 +928,7 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "机器人"
             AppLanguage.DE -> "Roboter"
             AppLanguage.EN -> "Robots"
+            AppLanguage.JA, AppLanguage.KO -> "Robots"
             AppLanguage.IT -> "Robot"
         }
         RESSOURCES -> when (lang) {
@@ -878,6 +938,7 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "资源"
             AppLanguage.DE -> "Ressourcen"
             AppLanguage.EN -> "Resources"
+            AppLanguage.JA, AppLanguage.KO -> "Resources"
             AppLanguage.IT -> "Risorse"
         }
         CONSEILS -> when (lang) {
@@ -887,6 +948,7 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "活动"
             AppLanguage.DE -> "Events"
             AppLanguage.EN -> "Events"
+            AppLanguage.JA, AppLanguage.KO -> "Events"
             AppLanguage.IT -> "Eventi"
         }
         ALLIANCE -> when (lang) {
@@ -896,6 +958,7 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "联盟"
             AppLanguage.DE -> "Allianz"
             AppLanguage.EN -> "Alliance"
+            AppLanguage.JA, AppLanguage.KO -> "Alliance"
             AppLanguage.IT -> "Alleanza"
         }
         HISTORIQUE -> when (lang) {
@@ -905,11 +968,13 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "记录"
             AppLanguage.DE -> "Verlauf"
             AppLanguage.EN -> "History"
+            AppLanguage.JA, AppLanguage.KO -> "History"
             AppLanguage.IT -> "Cronologia"
         }
         CODES -> when (lang) {
             AppLanguage.FR -> "Codes"
             AppLanguage.EN -> "Codes"
+            AppLanguage.JA, AppLanguage.KO -> "Codes"
             AppLanguage.DE -> "Codes"
             AppLanguage.TR -> "Kodlar"
             AppLanguage.RU -> "Коды"
@@ -923,11 +988,13 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "建议"
             AppLanguage.DE -> "Ideen"
             AppLanguage.EN -> "Ideas"
+            AppLanguage.JA, AppLanguage.KO -> "Ideas"
             AppLanguage.IT -> "Idee"
         }
         PARAMETRES -> when (lang) {
             AppLanguage.FR -> "Paramètres"
             AppLanguage.EN -> "Settings"
+            AppLanguage.JA, AppLanguage.KO -> "Settings"
             AppLanguage.DE -> "Einstellungen"
             AppLanguage.TR -> "Ayarlar"
             AppLanguage.RU -> "Настройки"
@@ -948,6 +1015,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "库存"
             AppLanguage.DE -> "Inventar"
             AppLanguage.EN -> "Inventory"
+            AppLanguage.JA, AppLanguage.KO -> "Inventory"
             AppLanguage.IT -> "Inventario"
         }
         BATIMENTS -> when (lang) {
@@ -957,6 +1025,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "建筑计算"
             AppLanguage.DE -> "Gebäude"
             AppLanguage.EN -> "Buildings Calc"
+            AppLanguage.JA, AppLanguage.KO -> "Buildings Calc"
             AppLanguage.IT -> "Calcolo edifici"
         }
         HEROS_OBJETS -> when (lang) {
@@ -966,6 +1035,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "英雄计算"
             AppLanguage.DE -> "Helden-Rechner"
             AppLanguage.EN -> "Hero Calc"
+            AppLanguage.JA, AppLanguage.KO -> "Hero Calc"
             AppLanguage.IT -> "Calcolo eroi"
         }
         DEVELOPPEMENTS -> when (lang) {
@@ -975,6 +1045,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "发展"
             AppLanguage.DE -> "Entwicklung"
             AppLanguage.EN -> "Development"
+            AppLanguage.JA, AppLanguage.KO -> "Development"
             AppLanguage.IT -> "Sviluppo"
         }
         ROUTINE -> when (lang) {
@@ -984,6 +1055,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "离线循环"
             AppLanguage.DE -> "Offline-Routine"
             AppLanguage.EN -> "Offline Routine"
+            AppLanguage.JA, AppLanguage.KO -> "Offline Routine"
             AppLanguage.IT -> "Routine offline"
         }
         PROGRESSION -> when (lang) {
@@ -993,6 +1065,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "目标"
             AppLanguage.DE -> "Ziele"
             AppLanguage.EN -> "Goals"
+            AppLanguage.JA, AppLanguage.KO -> "Goals"
             AppLanguage.IT -> "Obiettivi"
         }
         SVS -> when (lang) {
@@ -1002,6 +1075,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "SVS计划"
             AppLanguage.DE -> "SvS-Plan"
             AppLanguage.EN -> "SvS Prep"
+            AppLanguage.JA, AppLanguage.KO -> "SvS Prep"
             AppLanguage.IT -> "Piano SvS"
         }
         ROBOTS -> when (lang) {
@@ -1011,6 +1085,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "机器人"
             AppLanguage.DE -> "Roboter"
             AppLanguage.EN -> "Robots"
+            AppLanguage.JA, AppLanguage.KO -> "Robots"
             AppLanguage.IT -> "Robot"
         }
         EVENEMENTS -> when (lang) {
@@ -1020,6 +1095,7 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "活动记录"
             AppLanguage.DE -> "Eventverlauf"
             AppLanguage.EN -> "Event tracking"
+            AppLanguage.JA, AppLanguage.KO -> "Event tracking"
             AppLanguage.IT -> "Monitoraggio eventi"
         }
     }
@@ -2324,10 +2400,11 @@ fun LandsOfJailAssistantApp(
                                 Icon(Icons.Outlined.ArrowDropDown, contentDescription = localizedUiText(currentLang, "Choisir la langue", "Choose language", "Sprache wählen", "Dil seç", "Выбрать язык", "选择语言", "Scegli lingua"), tint = Color(0xFFFFC18A))
                             }
                             DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
-                                listOf(AppLanguage.FR, AppLanguage.EN, AppLanguage.DE, AppLanguage.TR, AppLanguage.RU, AppLanguage.ZH, AppLanguage.IT).forEach { lang ->
+                                listOf(AppLanguage.FR, AppLanguage.EN, AppLanguage.DE, AppLanguage.TR, AppLanguage.RU, AppLanguage.ZH, AppLanguage.IT, AppLanguage.JA, AppLanguage.KO).forEach { lang ->
                                     val label = when (lang) {
                                         AppLanguage.FR -> "Français"
                                         AppLanguage.EN -> "English"
+                                        AppLanguage.JA, AppLanguage.KO -> "English"
                                         AppLanguage.DE -> "Deutsch"
                                         AppLanguage.TR -> "Türkçe"
                                         AppLanguage.RU -> "Русский"
@@ -2837,10 +2914,11 @@ private fun LanguageSelectorRow(
             onDismissRequest = { expanded = false },
             modifier = Modifier.fillMaxWidth(0.92f)
         ) {
-            listOf(AppLanguage.DE, AppLanguage.EN, AppLanguage.FR, AppLanguage.IT, AppLanguage.RU, AppLanguage.TR, AppLanguage.ZH).forEach { lang ->
+            listOf(AppLanguage.DE, AppLanguage.EN, AppLanguage.FR, AppLanguage.IT, AppLanguage.RU, AppLanguage.TR, AppLanguage.ZH, AppLanguage.JA, AppLanguage.KO).forEach { lang ->
                 val label = when (lang) {
                     AppLanguage.FR -> "Français"
                     AppLanguage.EN -> "English"
+                    AppLanguage.JA, AppLanguage.KO -> "English"
                     AppLanguage.DE -> "Deutsch"
                     AppLanguage.TR -> "Türkçe"
                     AppLanguage.RU -> "Русский"
@@ -3392,6 +3470,7 @@ private fun localizedHeroClassName(language: AppLanguage, rawClass: String?): St
     return when (language) {
         AppLanguage.FR -> listOf("Déflecteur", "Bombardier", "Tireur")[index]
         AppLanguage.EN -> listOf("Shieldbearer", "Bomber", "Shooter")[index]
+        AppLanguage.JA, AppLanguage.KO -> listOf("Shieldbearer", "Bomber", "Shooter")[index]
         AppLanguage.DE -> listOf("Schildträger", "Bomber", "Schütze")[index]
         AppLanguage.TR -> listOf("Kalkanlı", "Bombacı", "Nişancı")[index]
         AppLanguage.RU -> listOf("Щитоносец", "Бомбардировщик", "Стрелок")[index]
@@ -4077,6 +4156,7 @@ private fun GiftCodesScreen(
     val labels = when (language) {
         AppLanguage.FR -> listOf("Tous", "Codes répertoriés", "À vérifier", "Expirés", "Actualiser", "Vérification indiquée par la source", "Date de publication", "Expiration", "Source", "Copier", "Copié", "Ouvrir Discord", "Utiliser les codes", "Aucun code dans cette catégorie.", "Certaines sources sont indisponibles. Les données enregistrées restent visibles.", "Non testé dans le jeu", "Pas de date d’expiration annoncée", "Actualisation de l’application", "Déjà utilisés", "Retirer le statut déjà utilisé")
         AppLanguage.EN -> listOf("All", "Listed codes", "Needs checking", "Expired", "Refresh", "Source-reported check date", "Published", "Expires", "Source", "Copy", "Copied", "Open Discord", "Redeem codes", "No codes in this category.", "Some sources are unavailable. Previously saved data remains visible.", "Not tested in game", "No expiry date announced", "App refresh", "Already used", "Remove used mark")
+        AppLanguage.JA, AppLanguage.KO -> listOf("All", "Listed codes", "Needs checking", "Expired", "Refresh", "Source-reported check date", "Published", "Expires", "Source", "Copy", "Copied", "Open Discord", "Redeem codes", "No codes in this category.", "Some sources are unavailable. Previously saved data remains visible.", "Not tested in game", "No expiry date announced", "App refresh", "Already used", "Remove used mark")
         AppLanguage.DE -> listOf("Alle", "Gelistete Codes", "Zu prüfen", "Abgelaufen", "Aktualisieren", "Von der Quelle angegebener Prüftermin", "Veröffentlicht", "Läuft ab", "Quelle", "Kopieren", "Kopiert", "Discord öffnen", "Codes einlösen", "Keine Codes in dieser Kategorie.", "Einige Quellen sind nicht erreichbar. Gespeicherte Daten bleiben sichtbar.", "Nicht im Spiel getestet", "Kein Ablaufdatum angegeben", "App-Aktualisierung", "Bereits verwendet", "Markierung entfernen")
         AppLanguage.TR -> listOf("Tümü", "Listelenen kodlar", "Kontrol edilmeli", "Süresi doldu", "Yenile", "Kaynağın bildirdiği kontrol tarihi", "Yayın tarihi", "Son kullanma", "Kaynak", "Kopyala", "Kopyalandı", "Discord’u aç", "Kodları kullan", "Bu kategoride kod yok.", "Bazı kaynaklara erişilemiyor. Kaydedilen veriler görünür kalır.", "Oyunda test edilmedi", "Son kullanma tarihi açıklanmadı", "Uygulama yenilemesi", "Zaten kullanıldı", "Kullanıldı işaretini kaldır")
         AppLanguage.RU -> listOf("Все", "В списке сообщества", "Проверить", "Истекли", "Обновить", "Дата проверки, указанная источником", "Опубликован", "Истекает", "Источник", "Копировать", "Скопировано", "Открыть Discord", "Активировать коды", "В этой категории нет кодов.", "Некоторые источники недоступны. Сохранённые данные остаются видимыми.", "Не проверено в игре", "Срок действия не указан", "Обновление приложения", "Уже использован", "Снять отметку")
