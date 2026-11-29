@@ -130,7 +130,7 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
     val staticMessages = mapOf(
         "Niveau du QG / prison à mesurer" to ("本部／刑務所レベルを測定" to "본부 / 감옥 레벨 측정"),
         "Coûts / prérequis estimés : à confirmer dans le jeu." to ("推定コスト／前提条件：ゲーム内で確認してください。" to "예상 비용 / 선행 조건: 게임에서 확인하세요."),
-        "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to ("• 建物目標：現在の資料に記載된 최대 레벨(30)." to "• 건물 목표: 현재 자료에 기록된 최대 레벨(30).")
+        "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to ("• 建物目標：現在の資料に記載された最大レベル（30）。" to "• 건물 목표: 현재 자료에 기록된 최대 레벨(30).")
     )
     staticMessages[fr]?.let { return if (japanese) it.first else it.second }
 
