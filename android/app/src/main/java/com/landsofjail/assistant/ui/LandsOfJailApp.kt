@@ -834,6 +834,42 @@ private fun localizedAppText(source: String): String {
     }
     extraFragments.forEach { (from, to) -> translated = translated.replace(from, to) }
     fragments.forEach { (from, to) -> translated = translated.replace(from, to) }
+    val nativeUi = when (language) {
+        AppLanguage.JA -> mapOf(
+            "Home" to "ホーム", "Heroes" to "英雄", "Robots" to "ロボット",
+            "Resources" to "資源", "Events" to "イベント", "Alliance" to "同盟",
+            "History" to "履歴", "Codes" to "コード", "Ideas" to "提案", "Settings" to "設定",
+            "Inventory" to "在庫", "Buildings Calc" to "建物計算", "Hero Calc" to "英雄計算",
+            "Development" to "開発", "Offline Routine" to "オフラインルーティン",
+            "Goals" to "目標", "SvS Prep" to "SvS準備", "Event tracking" to "イベント履歴",
+            "Cancel" to "キャンセル", "Sign up" to "新規登録", "Sign in" to "ログイン",
+            "Save and continue" to "保存して続行", "Later" to "後で",
+            "Password (at least 8 characters)" to "パスワード（8文字以上）",
+            "Player role" to "プレイヤーの役割", "Level" to "レベル", "Rarity" to "レア度",
+            "Stars" to "星", "Power" to "戦力", "Save" to "保存", "Remove" to "削除",
+            "Clear history" to "履歴を消去", "Account & cloud backup" to "アカウントとクラウドバックアップ",
+            "App language" to "アプリの言語", "Email address" to "メールアドレス",
+            "Sign out" to "ログアウト", "Refresh" to "更新"
+        )
+        AppLanguage.KO -> mapOf(
+            "Home" to "홈", "Heroes" to "영웅", "Robots" to "로봇",
+            "Resources" to "자원", "Events" to "이벤트", "Alliance" to "동맹",
+            "History" to "기록", "Codes" to "쿠폰", "Ideas" to "제안", "Settings" to "설정",
+            "Inventory" to "인벤토리", "Buildings Calc" to "건물 계산", "Hero Calc" to "영웅 계산",
+            "Development" to "개발", "Offline Routine" to "오프라인 루틴",
+            "Goals" to "목표", "SvS Prep" to "SvS 준비", "Event tracking" to "이벤트 기록",
+            "Cancel" to "취소", "Sign up" to "회원가입", "Sign in" to "로그인",
+            "Save and continue" to "저장하고 계속", "Later" to "나중에",
+            "Password (at least 8 characters)" to "비밀번호(8자 이상)",
+            "Player role" to "플레이어 역할", "Level" to "레벨", "Rarity" to "희귀도",
+            "Stars" to "별", "Power" to "전투력", "Save" to "저장", "Remove" to "삭제",
+            "Clear history" to "기록 삭제", "Account & cloud backup" to "계정 및 클라우드 백업",
+            "App language" to "앱 언어", "Email address" to "이메일 주소",
+            "Sign out" to "로그아웃", "Refresh" to "새로고침"
+        )
+        else -> emptyMap()
+    }
+    nativeUi.forEach { (from, to) -> translated = translated.replace(from, to) }
     return translated
 }
 
@@ -891,7 +927,38 @@ private fun resourceUiText(language: AppLanguage, key: String): String {
         "start" to "Avvia", "start_cycles" to "Avvia tutti i cicli attivi",
         "custom_duration" to "Durata personalizzata (minuti)", "duration_range" to "Da 1 a 10.080 minuti (7 giorni)"
     )[key] else null
-    return italian ?: translations[key]?.getOrNull(index)
+    val native = when (language) {
+        AppLanguage.JA -> mapOf(
+            "power" to "現在の戦力", "not_captured" to "未取得",
+            "no_resources" to "資源はまだ記録されていません。", "robot_inventory" to "プロフィールのロボット一覧",
+            "robot_name" to "ロボット名", "level" to "レベル", "rarity_stars" to "レア度 / 星",
+            "power_optional" to "戦力（任意）", "active_bonuses" to "有効なボーナス / ステータス",
+            "skills_effects" to "スキル / 効果（任意）", "save_robot" to "ロボットを追加 / 更新",
+            "no_robot" to "このプロフィールにはロボットが登録されていません。", "remove" to "削除",
+            "event_journal" to "プロフィールのイベント履歴", "save_result" to "結果を保存",
+            "no_event" to "このプロフィールにはイベント結果がありません。", "prerequisites" to "必要条件",
+            "food" to "食料", "wood" to "木材", "steel" to "鋼材", "gasoline" to "ガソリン",
+            "verified_source" to "出典：確認済み Wiki / lojxlab", "estimated_source" to "出典：推定（ゲーム内で確認）",
+            "start" to "開始", "start_cycles" to "有効なサイクルをすべて開始",
+            "custom_duration" to "時間を指定（分）", "duration_range" to "1～10,080分（7日間）"
+        )[key]
+        AppLanguage.KO -> mapOf(
+            "power" to "현재 전투력", "not_captured" to "미수집",
+            "no_resources" to "아직 기록된 자원이 없습니다.", "robot_inventory" to "프로필 로봇 목록",
+            "robot_name" to "로봇 이름", "level" to "레벨", "rarity_stars" to "희귀도 / 별",
+            "power_optional" to "전투력(선택 사항)", "active_bonuses" to "활성 보너스 / 능력치",
+            "skills_effects" to "스킬 / 효과(선택 사항)", "save_robot" to "로봇 추가 / 업데이트",
+            "no_robot" to "이 프로필에 등록된 로봇이 없습니다.", "remove" to "삭제",
+            "event_journal" to "프로필 이벤트 기록", "save_result" to "결과 저장",
+            "no_event" to "이 프로필에 저장된 이벤트 결과가 없습니다.", "prerequisites" to "필수 조건",
+            "food" to "식량", "wood" to "목재", "steel" to "강철", "gasoline" to "휘발유",
+            "verified_source" to "출처: 확인된 Wiki / lojxlab", "estimated_source" to "출처: 추정치(게임에서 확인)",
+            "start" to "시작", "start_cycles" to "활성 주기 모두 시작",
+            "custom_duration" to "사용자 지정 시간(분)", "duration_range" to "1~10,080분(7일)"
+        )[key]
+        else -> null
+    }
+    return native ?: italian ?: translations[key]?.getOrNull(index)
         ?: translations[key]?.getOrNull(1)
         ?: key
 }
@@ -907,7 +974,8 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "主页"
             AppLanguage.DE -> "Start"
             AppLanguage.EN -> "Home"
-            AppLanguage.JA, AppLanguage.KO -> "Home"
+            AppLanguage.JA -> "ホーム"
+            AppLanguage.KO -> "홈"
             AppLanguage.IT -> "Home"
         }
         HEROS -> when (lang) {
@@ -917,7 +985,8 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "英雄"
             AppLanguage.DE -> "Helden"
             AppLanguage.EN -> "Heroes"
-            AppLanguage.JA, AppLanguage.KO -> "Heroes"
+            AppLanguage.JA -> "英雄"
+            AppLanguage.KO -> "영웅"
             AppLanguage.IT -> "Eroi"
         }
         ROBOTS -> when (lang) {
@@ -927,7 +996,8 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "机器人"
             AppLanguage.DE -> "Roboter"
             AppLanguage.EN -> "Robots"
-            AppLanguage.JA, AppLanguage.KO -> "Robots"
+            AppLanguage.JA -> "ロボット"
+            AppLanguage.KO -> "로봇"
             AppLanguage.IT -> "Robot"
         }
         RESSOURCES -> when (lang) {
@@ -937,7 +1007,8 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "资源"
             AppLanguage.DE -> "Ressourcen"
             AppLanguage.EN -> "Resources"
-            AppLanguage.JA, AppLanguage.KO -> "Resources"
+            AppLanguage.JA -> "資源"
+            AppLanguage.KO -> "자원"
             AppLanguage.IT -> "Risorse"
         }
         CONSEILS -> when (lang) {
@@ -947,7 +1018,8 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "活动"
             AppLanguage.DE -> "Events"
             AppLanguage.EN -> "Events"
-            AppLanguage.JA, AppLanguage.KO -> "Events"
+            AppLanguage.JA -> "イベント"
+            AppLanguage.KO -> "이벤트"
             AppLanguage.IT -> "Eventi"
         }
         ALLIANCE -> when (lang) {
@@ -957,7 +1029,8 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "联盟"
             AppLanguage.DE -> "Allianz"
             AppLanguage.EN -> "Alliance"
-            AppLanguage.JA, AppLanguage.KO -> "Alliance"
+            AppLanguage.JA -> "同盟"
+            AppLanguage.KO -> "동맹"
             AppLanguage.IT -> "Alleanza"
         }
         HISTORIQUE -> when (lang) {
@@ -967,13 +1040,15 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "记录"
             AppLanguage.DE -> "Verlauf"
             AppLanguage.EN -> "History"
-            AppLanguage.JA, AppLanguage.KO -> "History"
+            AppLanguage.JA -> "履歴"
+            AppLanguage.KO -> "기록"
             AppLanguage.IT -> "Cronologia"
         }
         CODES -> when (lang) {
             AppLanguage.FR -> "Codes"
             AppLanguage.EN -> "Codes"
-            AppLanguage.JA, AppLanguage.KO -> "Codes"
+            AppLanguage.JA -> "コード"
+            AppLanguage.KO -> "쿠폰"
             AppLanguage.DE -> "Codes"
             AppLanguage.TR -> "Kodlar"
             AppLanguage.RU -> "Коды"
@@ -987,13 +1062,15 @@ private enum class AssistantTab {
             AppLanguage.ZH -> "建议"
             AppLanguage.DE -> "Ideen"
             AppLanguage.EN -> "Ideas"
-            AppLanguage.JA, AppLanguage.KO -> "Ideas"
+            AppLanguage.JA -> "提案"
+            AppLanguage.KO -> "제안"
             AppLanguage.IT -> "Idee"
         }
         PARAMETRES -> when (lang) {
             AppLanguage.FR -> "Paramètres"
             AppLanguage.EN -> "Settings"
-            AppLanguage.JA, AppLanguage.KO -> "Settings"
+            AppLanguage.JA -> "設定"
+            AppLanguage.KO -> "설정"
             AppLanguage.DE -> "Einstellungen"
             AppLanguage.TR -> "Ayarlar"
             AppLanguage.RU -> "Настройки"
@@ -1014,7 +1091,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "库存"
             AppLanguage.DE -> "Inventar"
             AppLanguage.EN -> "Inventory"
-            AppLanguage.JA, AppLanguage.KO -> "Inventory"
+            AppLanguage.JA -> "在庫"
+            AppLanguage.KO -> "인벤토리"
             AppLanguage.IT -> "Inventario"
         }
         BATIMENTS -> when (lang) {
@@ -1024,7 +1102,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "建筑计算"
             AppLanguage.DE -> "Gebäude"
             AppLanguage.EN -> "Buildings Calc"
-            AppLanguage.JA, AppLanguage.KO -> "Buildings Calc"
+            AppLanguage.JA -> "建物計算"
+            AppLanguage.KO -> "건물 계산"
             AppLanguage.IT -> "Calcolo edifici"
         }
         HEROS_OBJETS -> when (lang) {
@@ -1034,7 +1113,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "英雄计算"
             AppLanguage.DE -> "Helden-Rechner"
             AppLanguage.EN -> "Hero Calc"
-            AppLanguage.JA, AppLanguage.KO -> "Hero Calc"
+            AppLanguage.JA -> "英雄計算"
+            AppLanguage.KO -> "영웅 계산"
             AppLanguage.IT -> "Calcolo eroi"
         }
         DEVELOPPEMENTS -> when (lang) {
@@ -1044,7 +1124,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "发展"
             AppLanguage.DE -> "Entwicklung"
             AppLanguage.EN -> "Development"
-            AppLanguage.JA, AppLanguage.KO -> "Development"
+            AppLanguage.JA -> "開発"
+            AppLanguage.KO -> "개발"
             AppLanguage.IT -> "Sviluppo"
         }
         ROUTINE -> when (lang) {
@@ -1054,7 +1135,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "离线循环"
             AppLanguage.DE -> "Offline-Routine"
             AppLanguage.EN -> "Offline Routine"
-            AppLanguage.JA, AppLanguage.KO -> "Offline Routine"
+            AppLanguage.JA -> "オフラインルーティン"
+            AppLanguage.KO -> "오프라인 루틴"
             AppLanguage.IT -> "Routine offline"
         }
         PROGRESSION -> when (lang) {
@@ -1064,7 +1146,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "目标"
             AppLanguage.DE -> "Ziele"
             AppLanguage.EN -> "Goals"
-            AppLanguage.JA, AppLanguage.KO -> "Goals"
+            AppLanguage.JA -> "目標"
+            AppLanguage.KO -> "목표"
             AppLanguage.IT -> "Obiettivi"
         }
         SVS -> when (lang) {
@@ -1074,7 +1157,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "SVS计划"
             AppLanguage.DE -> "SvS-Plan"
             AppLanguage.EN -> "SvS Prep"
-            AppLanguage.JA, AppLanguage.KO -> "SvS Prep"
+            AppLanguage.JA -> "SvS準備"
+            AppLanguage.KO -> "SvS 준비"
             AppLanguage.IT -> "Piano SvS"
         }
         ROBOTS -> when (lang) {
@@ -1084,7 +1168,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "机器人"
             AppLanguage.DE -> "Roboter"
             AppLanguage.EN -> "Robots"
-            AppLanguage.JA, AppLanguage.KO -> "Robots"
+            AppLanguage.JA -> "ロボット"
+            AppLanguage.KO -> "로봇"
             AppLanguage.IT -> "Robot"
         }
         EVENEMENTS -> when (lang) {
@@ -1094,7 +1179,8 @@ private enum class ResourceSubTab {
             AppLanguage.ZH -> "活动记录"
             AppLanguage.DE -> "Eventverlauf"
             AppLanguage.EN -> "Event tracking"
-            AppLanguage.JA, AppLanguage.KO -> "Event tracking"
+            AppLanguage.JA -> "イベント履歴"
+            AppLanguage.KO -> "이벤트 기록"
             AppLanguage.IT -> "Monitoraggio eventi"
         }
     }
