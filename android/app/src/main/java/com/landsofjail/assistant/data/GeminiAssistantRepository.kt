@@ -471,7 +471,17 @@ class GeminiAssistantRepository(
                 // Aucune association héros-guide n'est prouvée par le simple titre/extrait d'une page.
                 herosCibles = emptyList(),
                 incertain = true,
-                raisonIncertitude = "Guide externe trouvé, mais compatibilité avec vos héros non vérifiée.",
+                raisonIncertitude = when (language) {
+                    AppLanguage.FR -> "Guide externe trouvé, mais compatibilité avec vos héros non vérifiée."
+                    AppLanguage.EN -> "External guide found, but compatibility with your heroes has not been verified."
+                    AppLanguage.DE -> "Externer Guide gefunden, aber die Kompatibilität mit deinen Helden wurde nicht geprüft."
+                    AppLanguage.TR -> "Harici rehber bulundu, ancak kahramanlarınla uyumluluğu doğrulanmadı."
+                    AppLanguage.RU -> "Найдено внешнее руководство, но его совместимость с вашими героями не проверена."
+                    AppLanguage.ZH -> "已找到外部攻略，但尚未验证其是否适用于你的英雄。"
+                    AppLanguage.IT -> "Guida esterna trovata, ma la compatibilità con i tuoi eroi non è stata verificata."
+                    AppLanguage.JA -> "外部ガイドが見つかりましたが、あなたの英雄との適合性は確認されていません。"
+                    AppLanguage.KO -> "외부 가이드를 찾았지만 보유 영웅과의 적합성은 확인되지 않았습니다."
+                },
                 imageUrl = post.imageUrl
             )
         }
