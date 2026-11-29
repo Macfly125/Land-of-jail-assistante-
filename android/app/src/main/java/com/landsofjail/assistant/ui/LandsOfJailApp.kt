@@ -266,10 +266,29 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
     )
     prefixes.firstOrNull { fr.startsWith(it.first) }?.let { prefix ->
         val suffix = fr.removePrefix(prefix.first)
-        val translated = (if (italian) prefix.second else prefix.third) + suffix
+        val localizedSuffix = if (italian) {
+            suffix
+                .replace("QG", "QG")
+                .replace("niveau ", "livello ")
+                .replace("attaque", "attacco")
+                .replace("dégâts", "danni")
+                .replace("fragments", "frammenti")
+                .replace("puces", "chip")
+                .replace("robot", "robot")
+        } else {
+            suffix
+                .replace("QG", "штаб")
+                .replace("niveau ", "уровень ")
+                .replace("attaque", "атака")
+                .replace("dégâts", "урон")
+                .replace("fragments", "фрагментов")
+                .replace("puces", "жетонов")
+                .replace("robot", "робота")
+        }
+        val translated = (if (italian) prefix.second else prefix.third) + localizedSuffix
         return when {
             fr.startsWith("Coût : ") -> translated
-                .replace(" puces · Manquantes : ", if (italian) " chip · Mancanti: " else " жетонов · Не хватает: ")
+                .replace(" chip · Manquants : ", if (italian) " chip · Mancanti: " else " жетонов · Не хватает: ")
             fr.startsWith("Requis : ") -> translated
                 .replace(" · Manquant : ", if (italian) " · Mancante: " else " · Не хватает: ")
             else -> translated
