@@ -102,8 +102,14 @@ private fun localizedUiText(
         "Renvoyer l'e-mail de confirmation" to "確認メールを再送信",
         "Session actualisée." to "セッションを更新しました。",
         "Actualisation impossible." to "更新できませんでした。",
-        "Compte connecté." to "ログインしました。", "Une erreur est survenue." to "エラーが発生しました。"
-    )[fr] ?: en
+        "Compte connecté." to "ログインしました。", "Une erreur est survenue." to "エラーが発生しました。",
+        "Choisis la langue utilisée dans l’application. Ton choix est enregistré automatiquement sur cet appareil." to "アプリで使用する言語を選択してください。選択はこの端末に自動保存されます。",
+        "Compte de connexion" to "ログインアカウント",
+        "La déconnexion ne supprime pas tes données de jeu enregistrées sur cet appareil. Tu pourras ensuite te connecter avec un autre compte." to "ログアウトしても、この端末に保存されたゲームデータは削除されません。その後、別のアカウントでログインできます。",
+        "Aucun compte connecté. Ouvre la rubrique Alliance pour te connecter ou créer un compte." to "ログイン中のアカウントはありません。同盟の項目からログインまたはアカウントを作成してください。",
+        "Se connecter / changer de compte" to "ログイン／アカウントを切り替える",
+        "Confirmer" to "確認", "Annuler" to "キャンセル"
+    )[fr] ?: if (fr.startsWith("Connecté avec : ")) "ログイン中：" + fr.substringAfter("Connecté avec : ") else en
     AppLanguage.KO -> mapOf(
         "Choisir la langue" to "언어 선택", "Langue de l’application" to "앱 언어",
         "Déconnexion" to "로그아웃", "Se déconnecter" to "로그아웃",
@@ -120,8 +126,14 @@ private fun localizedUiText(
         "Renvoyer l'e-mail de confirmation" to "확인 이메일 다시 보내기",
         "Session actualisée." to "세션이 새로고침되었습니다.",
         "Actualisation impossible." to "새로고침할 수 없습니다.",
-        "Compte connecté." to "로그인되었습니다.", "Une erreur est survenue." to "오류가 발생했습니다."
-    )[fr] ?: en
+        "Compte connecté." to "로그인되었습니다.", "Une erreur est survenue." to "오류가 발생했습니다.",
+        "Choisis la langue utilisée dans l’application. Ton choix est enregistré automatiquement sur cet appareil." to "앱에서 사용할 언어를 선택하세요. 선택한 언어는 이 기기에 자동 저장됩니다.",
+        "Compte de connexion" to "로그인 계정",
+        "La déconnexion ne supprime pas tes données de jeu enregistrées sur cet appareil. Tu pourras ensuite te connecter avec un autre compte." to "로그아웃해도 이 기기에 저장된 게임 데이터는 삭제되지 않습니다. 이후 다른 계정으로 로그인할 수 있습니다.",
+        "Aucun compte connecté. Ouvre la rubrique Alliance pour te connecter ou créer un compte." to "로그인된 계정이 없습니다. 동맹 메뉴에서 로그인하거나 계정을 만드세요.",
+        "Se connecter / changer de compte" to "로그인 / 계정 전환",
+        "Confirmer" to "확인", "Annuler" to "취소"
+    )[fr] ?: if (fr.startsWith("Connecté avec : ")) "로그인 계정: " + fr.substringAfter("Connecté avec : ") else en
 }
 
 
