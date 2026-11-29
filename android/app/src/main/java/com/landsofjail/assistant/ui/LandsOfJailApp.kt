@@ -277,15 +277,26 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
                 .replace("robots", "robot")
                 .replace("robot", "robot")
         } else {
-            suffix
+            val robotCountsLocalized = Regex("""(\\d+)\\s+robots?""").replace(suffix) { match ->
+                val count = match.groupValues[1].toIntOrNull() ?: 0
+                val lastTwo = count % 100
+                val form = when {
+                    lastTwo in 11..14 -> "роботов"
+                    count % 10 == 1 -> "робот"
+                    count % 10 in 2..4 -> "робота"
+                    else -> "роботов"
+                }
+                "${match.groupValues[1]} $form"
+            }
+            robotCountsLocalized
                 .replace("QG", "штаб")
                 .replace("niveau ", "уровень ")
                 .replace("attaque", "атака")
                 .replace("dégâts", "урон")
                 .replace("fragments", "фрагментов")
                 .replace("puces", "жетонов")
-                .replace("robots", "роботов")
-                .replace("robot", "робота")
+                .replace("robots", "роботы")
+                .replace("robot", "робот")
         }
         val translated = (if (italian) prefix.second else prefix.third) + localizedSuffix
         return when {
@@ -1635,6 +1646,7 @@ internal fun localizedAppText(source: String, language: AppLanguage): String {
             "héros référencés" to "eroi nel catalogo",
             " héros suivis sur ton compte" to " eroi seguiti nel tuo account",
             "Champs précis à vérifier :" to "Campi specifici da verificare:",
+            "puissance, niveau" to "potenza, livello",
             "Champs à vérifier :" to "Campi da verificare:",
             "Équipement" to "Equipaggiamento",
             "Type à confirmer" to "Tipo da confermare",
