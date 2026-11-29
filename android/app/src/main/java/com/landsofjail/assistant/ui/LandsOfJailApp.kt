@@ -3089,6 +3089,23 @@ fun LandsOfJailAssistantApp(
                 }
             }
             if (added.isNotEmpty()) {
+                // Commit the new file references before exposing them to the worker.
+                // This closes the small process-death window between enqueue and the
+                // Compose persistence effect running.
+                val durableQueue = analysisQueue.filter { it.status != "done" } + added
+                val durableSnapshot = org.json.JSONArray()
+                durableQueue.forEach { item ->
+                    val file = File(item.uri.path.orEmpty())
+                    if (file.isFile) {
+                        durableSnapshot.put(org.json.JSONObject()
+                            .put("id", item.id)
+                            .put("path", file.absolutePath)
+                            .put("label", item.label))
+                    }
+                }
+                withContext(Dispatchers.IO) {
+                    captureQueuePrefs.edit().putString("pending", durableSnapshot.toString()).commit()
+                }
                 analysisQueue = analysisQueue + added
                 if (!isQueueRunning) {
                     isQueueRunning = true
