@@ -71,4 +71,57 @@ class LocalizedPowerFormattingTest {
         assertEquals(french, localizedDynamicUiText(AppLanguage.IT, french, "Progress data to verify"))
         assertEquals(french, localizedDynamicUiText(AppLanguage.RU, french, "Progress data to verify"))
     }
+
+    @Test
+    fun italianAndRussianTranslateAllProgressAndProfilePrefixes() {
+        val cases = listOf(
+            Triple("Prérequis : QG niveau 20", "Prerequisiti: QG livello 20", "Требования: штаб уровень 20"),
+            Triple("• Données de prérequis manquantes pour le niveau 21", "• Dati dei prerequisiti mancanti per il livello 21", "• Нет данных о требованиях для уровня 21"),
+            Triple("Bonus : attaque +15%", "Bonus: attacco +15%", "Бонус: атака +15%"),
+            Triple("Manquants : 12 fragments", "Mancanti: 12 frammenti", "Не хватает: 12 фрагментов"),
+            Triple("Coût : 500 puces", "Costo: 500 chip", "Стоимость: 500 жетонов"),
+            Triple("Requis : 4 robots", "Richiesti: 4 robot", "Требуется: 4 робота"),
+            Triple("Rôle : dégâts", "Ruolo: danni", "Роль: урон"),
+            Triple("Connecté avec : YRo", "Connesso con: YRo", "Выполнен вход: YRo")
+        )
+        cases.forEach { (fr, it, ru) ->
+            assertEquals(it, localizedDynamicUiText(AppLanguage.IT, fr, "English fallback"))
+            assertEquals(ru, localizedDynamicUiText(AppLanguage.RU, fr, "English fallback"))
+            assertEquals(fr, localizedDynamicUiText(AppLanguage.FR, fr, "English fallback"))
+        }
+    }
+
+    @Test
+    fun italianAndRussianTranslateStaticBuildingGuidance() {
+        assertEquals(
+            "Livello QG / prigione da rilevare",
+            localizedDynamicUiText(AppLanguage.IT, "Niveau du QG / prison à mesurer", "Headquarters / prison level to measure")
+        )
+        assertEquals(
+            "Уровень штаба / тюрьмы для определения",
+            localizedDynamicUiText(AppLanguage.RU, "Niveau du QG / prison à mesurer", "Headquarters / prison level to measure")
+        )
+        assertEquals(
+            "• Obiettivo edificio: livello massimo attualmente documentato (30).",
+            localizedDynamicUiText(AppLanguage.IT, "• Objectif bâtiment : niveau maximum actuellement référencé (30).", "• Building goal: documented maximum level (30).")
+        )
+        assertEquals(
+            "• Цель здания: максимальный уровень, указанный в источниках (30).",
+            localizedDynamicUiText(AppLanguage.RU, "• Objectif bâtiment : niveau maximum actuellement référencé (30).", "• Building goal: documented maximum level (30).")
+        )
+    }
+
+    @Test
+    fun italianAndRussianKeepDynamicNamesAndQuantitiesUnchanged() {
+        val source = "• Héros à compléter : Ada niveau 20, Edwin niveau 18"
+        assertEquals(
+            "• Eroi da completare: Ada livello 20, Edwin livello 18",
+            localizedDynamicUiText(AppLanguage.IT, source, "• Heroes to complete: Ada level 20, Edwin level 18")
+        )
+        assertEquals(
+            "• Герои, которых нужно улучшить: Ada уровень 20, Edwin уровень 18",
+            localizedDynamicUiText(AppLanguage.RU, source, "• Heroes to complete: Ada level 20, Edwin level 18")
+        )
+    }
+
 }
