@@ -4536,7 +4536,9 @@ private fun DashboardScreen(
         val heroesToComplete = heroes.filter { hero -> hero.niveauTexte.isBlank() || hero.etoiles.isNullOrBlank() || hero.puissanceHero.isNullOrBlank() || hero.competences.isEmpty() }
         // Keep the most recent OCR observation for each building. This is a
         // detected-level inventory, not a guessed max-level target catalogue.
-        val detectedBuildings = analyses.flatMap { it.buildingLevels }
+        val detectedBuildings = analyses
+            .sortedByDescending { it.analyzedAtIso }
+            .flatMap { it.buildingLevels }
             .distinctBy { normalizedKey(it.nom) }
             .sortedBy { it.nom.lowercase() }
         val currentWardenLevel = currentPower?.confirmedWardenLevel()
