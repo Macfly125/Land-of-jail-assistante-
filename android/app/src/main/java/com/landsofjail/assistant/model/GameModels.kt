@@ -827,7 +827,7 @@ object ResourceNameMatcher {
         if (normalizedName.isBlank()) return false
         return candidates.any { alias ->
             val normalizedAlias = normalizeLabel(alias)
-            val isCjk = normalizedAlias.any { it.code in 0x3400..0x9FFF || it.code in 0xF900..0xFAFF }
+            val isCjk = normalizedAlias.any { it.code in 0x3400..0x9FFF || it.code in 0xF900..0xFAFF || it.code in 0xAC00..0xD7AF }
             if (isCjk) {
                 normalizedName.replace(" ", "").contains(normalizedAlias)
             } else {
