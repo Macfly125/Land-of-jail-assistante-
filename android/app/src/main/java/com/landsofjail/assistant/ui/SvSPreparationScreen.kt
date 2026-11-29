@@ -59,7 +59,28 @@ private val svsNativeTranslations = mapOf(
  "Coffres de modules et modules de puissance" to ("モジュール宝箱とパワーモジュール" to "모듈 상자 및 전투력 모듈"),
  "Pièces exclusives, engrenages, bobines et aimants" to ("専用パーツ、ギア、コイル、磁石" to "전용 부품, 기어, 코일 및 자석"),
  "Journée mixte : utiliser le reliquat éligible" to ("混合日：対象となる残りのアイテムを使用" to "혼합일: 사용 가능한 잔여 아이템 사용"),
- "Note de collection gagnée" to ("獲得したコレクション評価" to "획득한 수집 점수")
+ "Note de collection gagnée" to ("獲得したコレクション評価" to "획득한 수집 점수"),
+ "Noyau Forticlad avancé" to ("上級Forticladコア" to "고급 Forticlad 코어"),
+ "Noyau Forticlad avancé" to ("上級Forticladコア" to "고급 Forticlad 코어"),
+ "Minute d'accélérateur" to ("加速アイテム1分" to "가속 아이템 1분"),
+ "Fragment rare" to ("レア英雄の欠片" to "희귀 영웅 조각"),
+ "Fragment épique" to ("エピック英雄の欠片" to "에픽 영웅 조각"),
+ "Fragment légendaire" to ("伝説英雄の欠片" to "전설 영웅 조각"),
+ "Spin de renforcement" to ("強化スピン" to "강화 회전"),
+ "Pièce équipement exclusif" to ("専用装備パーツ" to "전용 장비 부품"),
+ "Engrenage de précision" to ("精密ギア" to "정밀 기어"),
+ "Bobine de potentiel" to ("潜在力コイル" to "잠재력 코일"),
+ "Aimant" to ("磁石" to "자석"),
+ "Note de collection" to ("コレクション評価" to "수집 점수"),
+ "Coffre de module Solo" to ("ソロモジュール宝箱" to "솔로 모듈 상자"),
+ "Coffre de module Formation" to ("陣形モジュール宝箱" to "진형 모듈 상자"),
+ "Coffre de module Barrière" to ("バリアモジュール宝箱" to "방벽 모듈 상자"),
+ "Module de puissance" to ("パワーモジュール" to "전투력 모듈"),
+ "Module de puissance avancé" to ("上級パワーモジュール" to "고급 전투력 모듈"),
+ "Puce satellite" to ("衛星チップ" to "위성 칩"),
+ "Noyau Orbit" to ("Orbitコア" to "Orbit 코어"),
+ "Noyau Cosmic" to ("Cosmicコア" to "Cosmic 코어"),
+ "Rallye de bête lancé" to ("開始した獣への集結" to "시작한 야수 집결")
 )
 private val svsTranslations:Map<String,List<String>> = mapOf(
  "Forticlad, bâtiments et recherches" to listOf("Forticlad, Gebäude und Forschung","Forticlad, binalar ve araştırma","Фортиклад, здания и исследования","Forticlad、建筑与研究","Forticlad, edifici e ricerca"),
@@ -119,7 +140,7 @@ private val svsDays=listOf(
 private data class SvSScoreItem(val fr:String,val en:String,val points:Long,val days:Set<Int>) {
  fun label(language:AppLanguage):String {
   val t=svsScoreTranslations[fr]
-  return when(language){AppLanguage.FR->fr;AppLanguage.EN->en;AppLanguage.DE->t?.get(0)?:en;AppLanguage.TR->t?.get(1)?:en;AppLanguage.RU->t?.get(2)?:en;AppLanguage.ZH->t?.get(3)?:en;AppLanguage.IT->t?.get(4)?:en; AppLanguage.JA -> en; AppLanguage.KO -> en }
+  return when(language){AppLanguage.FR->fr;AppLanguage.EN->en;AppLanguage.DE->t?.get(0)?:en;AppLanguage.TR->t?.get(1)?:en;AppLanguage.RU->t?.get(2)?:en;AppLanguage.ZH->t?.get(3)?:en;AppLanguage.IT->t?.get(4)?:en; AppLanguage.JA -> svsNativeTranslations[fr]?.first ?: en; AppLanguage.KO -> svsNativeTranslations[fr]?.second ?: en }
  }
 }
 private val svsScoreTranslations=mapOf(
