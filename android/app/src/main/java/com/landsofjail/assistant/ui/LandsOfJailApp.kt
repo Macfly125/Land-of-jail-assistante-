@@ -125,7 +125,7 @@ private fun localizedUiText(
         "Diamants" to "ダイヤモンド", "Argent liquide" to "現金", "Carte en or" to "ゴールドカード",
         "Endurance" to "体力", "EXP d'équipement" to "装備EXP",
         "Arme" to "武器", "Armure" to "防具", "Casque" to "ヘルメット",
-        "Gants" to "手袋", "Bottes" to "ブーツ", "Accessoire" to "アクセサリー"
+        "Gants" to "手袋", "Bottes" to "ブーツ", "Accessoire" to "アクセサリー",
         "Aucune valeur lue avec certitude ; vérification de la capture nécessaire." to "確実に読み取れた値はありません。画面を確認してください。",
         "Erreur pendant l'analyse OCR." to "OCR解析中にエラーが発生しました。",
         "Profils de jeu" to "ゲームプロフィール",
@@ -237,7 +237,7 @@ private fun localizedUiText(
         "Diamants" to "다이아몬드", "Argent liquide" to "현금", "Carte en or" to "골드 카드",
         "Endurance" to "스태미나", "EXP d'équipement" to "장비 경험치",
         "Arme" to "무기", "Armure" to "방어구", "Casque" to "헬멧",
-        "Gants" to "장갑", "Bottes" to "부츠", "Accessoire" to "액세서리"
+        "Gants" to "장갑", "Bottes" to "부츠", "Accessoire" to "액세서리",
         "Aucune valeur lue avec certitude ; vérification de la capture nécessaire." to "확실하게 읽은 값이 없습니다. 화면을 확인해 주세요.",
         "Erreur pendant l'analyse OCR." to "OCR 분석 중 오류가 발생했습니다.",
         "Profils de jeu" to "게임 프로필",
