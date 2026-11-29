@@ -120,6 +120,13 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
         else "직책 이전이 완료되었습니다. " + player + "님이 새로운 R5입니다."
     }
 
+    val allianceRequestPrefix = "Compte connecté. Demande envoyée aux R4/R5 de "
+    if (fr.startsWith(allianceRequestPrefix) && fr.endsWith(".")) {
+        val allianceName = fr.removePrefix(allianceRequestPrefix).removeSuffix(".")
+        return if (japanese) "ログインしました。同盟「" + allianceName + "」のR4/R5に申請を送信しました。"
+        else "로그인되었습니다. 동맹 '" + allianceName + "'의 R4/R5에게 신청을 보냈습니다."
+    }
+
     Regex("""^Niveau (\d+)$""").matchEntire(fr)?.let { return (if (japanese) "レベル " else "레벨 ") + it.groupValues[1] }
     Regex("""^Niv\. (\d+)$""").matchEntire(fr)?.let { return (if (japanese) "Lv. " else "레벨 ") + it.groupValues[1] }
     Regex("""^Puissance ([0-9., ]+)$""").matchEntire(fr)?.let { return (if (japanese) "戦力 " else "전투력 ") + it.groupValues[1] }

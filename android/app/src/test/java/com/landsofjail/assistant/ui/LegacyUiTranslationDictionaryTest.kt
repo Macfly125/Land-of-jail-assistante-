@@ -155,6 +155,8 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("캡처 분석 완료(영웅 5명, 로봇 2개, 자원 4종)", localizedDynamicUiText(ko, "Capture analysée 100 % (5 héros, 2 robot(s), 4 ressource(s))", "Capture analysed 100% (5 heroes, 2 robots, 4 resources)"))
         assertEquals("確認を保存しました：3/5。", localizedDynamicUiText(ja, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
         assertEquals("확인이 저장되었습니다: 3/5.", localizedDynamicUiText(ko, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
+        assertEquals("ログインしました。同盟「YRo」のR4/R5に申請を送信しました。", localizedDynamicUiText(ja, "Compte connecté. Demande envoyée aux R4/R5 de YRo.", "Signed in. Request sent to YRo R4/R5."))
+        assertEquals("로그인되었습니다. 동맹 'YRo'의 R4/R5에게 신청을 보냈습니다.", localizedDynamicUiText(ko, "Compte connecté. Demande envoyée aux R4/R5 de YRo.", "Signed in. Request sent to YRo R4/R5."))
     }
 
     @Test
