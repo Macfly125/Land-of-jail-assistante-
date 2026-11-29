@@ -117,7 +117,7 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
 
     val dynamicPrefixes = listOf(
         Triple("Impossible d'ouvrir ce profil : ", "プロフィールを開けません：", "프로필을 열 수 없습니다: "),
-        Triple("Synchronisation interrompue : ", "同期が中断されました：", "동기화가 중断되었습니다: "),
+        Triple("Synchronisation interrompue : ", "同期が中断されました：", "동기화가 중단되었습니다: "),
         Triple("Suppression impossible : ", "削除できません：", "삭제할 수 없습니다: "),
         Triple("• Prochain objectif bâtiment : niveau ", "• 次の建物目標：レベル ", "• 다음 건물 목표: 레벨 "),
         Triple("Prérequis : ", "前提条件：", "선행 조건: "),
