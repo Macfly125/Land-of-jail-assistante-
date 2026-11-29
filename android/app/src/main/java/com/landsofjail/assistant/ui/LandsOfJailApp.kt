@@ -141,7 +141,7 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
 
     Regex("""^Niveau (\d+)$""").matchEntire(fr)?.let { return (if (japanese) "レベル " else "레벨 ") + it.groupValues[1] }
     Regex("""^Niv\. (\d+)$""").matchEntire(fr)?.let { return (if (japanese) "Lv. " else "레벨 ") + it.groupValues[1] }
-    Regex("""^Puissance ([0-9., ]+)$""").matchEntire(fr)?.let { return (if (japanese) "戦力 " else "전투력 ") + it.groupValues[1] }
+    Regex("""^Puissance ([0-9., '\u00A0\u202F]+)$""").matchEntire(fr)?.let { return (if (japanese) "戦力 " else "전투력 ") + it.groupValues[1] }
 
     val dynamicPrefixes = listOf(
         Triple("Impossible d'ouvrir ce profil : ", "プロフィールを開けません：", "프로필을 열 수 없습니다: "),
@@ -241,7 +241,7 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
     Regex("""^Niv\. (\d+)$""").matchEntire(fr)?.let {
         return (if (italian) "Liv. " else "Уровень ") + it.groupValues[1]
     }
-    Regex("""^Puissance ([0-9., ]+)$""").matchEntire(fr)?.let {
+    Regex("""^Puissance ([0-9., '\u00A0\u202F]+)$""").matchEntire(fr)?.let {
         return (if (italian) "Potenza " else "Мощность ") + it.groupValues[1]
     }
 
