@@ -277,7 +277,7 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
                 .replace("robots", "robot")
                 .replace("robot", "robot")
         } else {
-            val robotCountsLocalized = Regex("""(\\d+)\\s+robots?""").replace(suffix) { match ->
+            val robotCountsLocalized = Regex("""(\d+)\s+robots?""").replace(suffix) { match ->
                 val count = match.groupValues[1].toIntOrNull() ?: 0
                 val lastTwo = count % 100
                 val form = when {
