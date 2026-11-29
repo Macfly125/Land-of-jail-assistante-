@@ -153,6 +153,8 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("JoueurAをR5に任命しますか？あなたのランクは自動的にR4になります。", localizedDynamicUiText(ja, "Confirmer que JoueurA devient R5 ? Ton propre rang passera automatiquement à R4.", "Confirm JoueurA becomes R5? Your own rank will automatically change to R4."))
         assertEquals("キュー完了（100%）：3件のキャプチャを解析しました", localizedDynamicUiText(ja, "File terminée (100 %) : 3 capture(s) analysée(s)", "Queue complete: 3 captures analysed"))
         assertEquals("캡처 분석 완료(영웅 5명, 로봇 2개, 자원 4종)", localizedDynamicUiText(ko, "Capture analysée 100 % (5 héros, 2 robot(s), 4 ressource(s))", "Capture analysed 100% (5 heroes, 2 robots, 4 resources)"))
+        assertEquals("確認を保存しました：3/5。", localizedDynamicUiText(ja, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
+        assertEquals("확인이 저장되었습니다: 3/5.", localizedDynamicUiText(ko, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
     }
 
     @Test
