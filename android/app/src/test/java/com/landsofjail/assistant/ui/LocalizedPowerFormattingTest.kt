@@ -149,4 +149,41 @@ class LocalizedPowerFormattingTest {
         )
     }
 
+
+    @Test
+    fun italianDynamicAppFragmentsAreTranslated() {
+        assertEquals("Potenza attuale: 8M", localizedAppText("Puissance actuelle : 8M", AppLanguage.IT))
+        assertEquals(
+            "Campi specifici da verificare: potenza, livello",
+            localizedAppText("Champs précis à vérifier : puissance, niveau", AppLanguage.IT)
+        )
+        assertEquals(
+            "Regola d'oro dal liv. 9: mantieni il Centro comunicazioni al liv. 24",
+            localizedAppText("Règle d'or dès Niv. 9 : gardez le Centre de communications à Niv. 24", AppLanguage.IT)
+        )
+        assertEquals(
+            "Profilo: 5 eroi · 2 con abilità War identificata · 3 robot · 1 con bonus o abilità inseriti.",
+            localizedAppText("Profil : 5 héros · 2 avec compétence War identifiée · 3 robots · 1 avec bonus ou compétence renseigné.", AppLanguage.IT)
+        )
+    }
+
+    @Test
+    fun russianDynamicAppFragmentsRemainLocalized() {
+        assertEquals("Текущая мощь: 8M", localizedAppText("Puissance actuelle : 8M", AppLanguage.RU))
+        assertEquals(
+            "Поля для проверки: мощь, уровень",
+            localizedAppText("Champs précis à vérifier : мощь, уровень", AppLanguage.RU)
+        )
+        assertEquals(
+            "Профиль: 5 героев · 2 с определённым навыком War · 3 роботов · 1 с указанным бонусом или навыком.",
+            localizedAppText("Profil : 5 héros · 2 avec compétence War identifiée · 3 robots · 1 avec bonus ou compétence renseigné.", AppLanguage.RU)
+        )
+    }
+
+    @Test
+    fun frenchAppTextRemainsUnchanged() {
+        val source = "Puissance actuelle : 8M"
+        assertEquals(source, localizedAppText(source, AppLanguage.FR))
+    }
+
 }
