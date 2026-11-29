@@ -115,6 +115,29 @@ class LegacyUiTranslationDictionaryTest {
     }
 
     @Test
+    fun FrenchItalianAndRussianBuildingNamesAreLocalizedForProgressionCatalog() {
+        val fr = com.landsofjail.assistant.model.AppLanguage.FR
+        val it = com.landsofjail.assistant.model.AppLanguage.IT
+        val ru = com.landsofjail.assistant.model.AppLanguage.RU
+
+        assertEquals("Local technique", localizedBuildingName(fr, "utility_room"))
+        assertEquals("Locale tecnico", localizedBuildingName(it, "utility_room"))
+        assertEquals("Техническое помещение", localizedBuildingName(ru, "utility_room"))
+        assertEquals("Salle de garde", localizedBuildingName(fr, "guard_room"))
+        assertEquals("Sala di guardia", localizedBuildingName(it, "guard_room"))
+        assertEquals("Караульное помещение", localizedBuildingName(ru, "guard_room"))
+        assertEquals("Poste médical", localizedBuildingName(fr, "medical_station"))
+        assertEquals("Postazione medica", localizedBuildingName(it, "medical_station"))
+        assertEquals("Медицинский пункт", localizedBuildingName(ru, "medical_station"))
+        assertEquals("Terrain de jeu", localizedBuildingName(fr, "playground"))
+        assertEquals("Parco giochi", localizedBuildingName(it, "playground"))
+        assertEquals("Игровая площадка", localizedBuildingName(ru, "playground"))
+        assertEquals("Bureau du directeur", localizedBuildingName(fr, "wardens_office"))
+        assertEquals("Ufficio del direttore", localizedBuildingName(it, "wardens_office"))
+        assertEquals("Кабинет начальника", localizedBuildingName(ru, "wardens_office"))
+    }
+
+    @Test
     fun japaneseAndKoreanCaptureResourceAndEquipmentLabelsAreNative() {
         assertEquals("英雄", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.JA, "heroes"))
         assertEquals("영웅", localizedCaptureCategory(com.landsofjail.assistant.model.AppLanguage.KO, "heroes"))
