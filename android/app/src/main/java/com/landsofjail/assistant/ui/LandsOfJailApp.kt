@@ -2391,7 +2391,8 @@ fun LandsOfJailAssistantApp(
                                         AppLanguage.RU -> "RU"
                                         AppLanguage.ZH -> "中文"
                                         AppLanguage.IT -> "IT"
-                                        AppLanguage.JA, AppLanguage.KO -> "EN"
+                                        AppLanguage.JA -> "日本語"
+                                        AppLanguage.KO -> "한국어"
                                     },
                                     color = Color(0xFFFFC18A),
                                     fontWeight = FontWeight.Bold,
@@ -2901,7 +2902,8 @@ private fun LanguageSelectorRow(
         AppLanguage.RU -> "Русский"
         AppLanguage.ZH -> "中文"
         AppLanguage.IT -> "Italiano"
-        AppLanguage.JA, AppLanguage.KO -> "English"
+        AppLanguage.JA -> "日本語"
+        AppLanguage.KO -> "한국어"
     }
 
     Box(modifier = Modifier.fillMaxWidth()) {
