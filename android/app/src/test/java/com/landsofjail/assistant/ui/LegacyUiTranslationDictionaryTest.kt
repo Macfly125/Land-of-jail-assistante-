@@ -192,7 +192,7 @@ class LegacyUiTranslationDictionaryTest {
         val functionStart = source.indexOf("private fun localizedUiText(")
         val japaneseStart = source.indexOf("AppLanguage.JA -> mapOf(", functionStart)
         val koreanStart = source.indexOf("AppLanguage.KO -> mapOf(", japaneseStart)
-        val dictionaryEnd = source.indexOf("\\n    )", koreanStart)
+        val dictionaryEnd = source.indexOf("\n    )", koreanStart)
         assertTrue(functionStart >= 0 && japaneseStart > functionStart && koreanStart > japaneseStart && dictionaryEnd > koreanStart)
         val japanese = source.substring(japaneseStart, koreanStart)
         val korean = source.substring(koreanStart, dictionaryEnd)
@@ -244,8 +244,8 @@ class LegacyUiTranslationDictionaryTest {
             "Compare les profils disponibles et propose une répartition des rôles. Les données manquantes ne sont pas inventées."
         )
         keys.forEach { key ->
-            assertTrue("Japanese alliance translation missing for: $key", japanese.contains("\\\"$key\\\" to"))
-            assertTrue("Korean alliance translation missing for: $key", korean.contains("\\\"$key\\\" to"))
+            assertTrue("Japanese alliance translation missing for: $key", japanese.contains("\"$key\" to"))
+            assertTrue("Korean alliance translation missing for: $key", korean.contains("\"$key\" to"))
         }
     }
 
