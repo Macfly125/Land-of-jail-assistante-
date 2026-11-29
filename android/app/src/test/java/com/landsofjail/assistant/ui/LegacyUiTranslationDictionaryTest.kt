@@ -147,4 +147,25 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("캡처 분석 완료(영웅 5명, 로봇 2개, 자원 4종)", localizedDynamicUiText(ko, "Capture analysée 100 % (5 héros, 2 robot(s), 4 ressource(s))", "Capture analysed 100% (5 heroes, 2 robots, 4 resources)"))
     }
 
+    @Test
+    fun japaneseAndKoreanUiDictionaryDuplicatesNeverConflict() {
+        val source = sourceText()
+        val functionStart = source.indexOf("private fun localizedUiText(")
+        val japaneseStart = source.indexOf("AppLanguage.JA -> mapOf(", functionStart)
+        val koreanStart = source.indexOf("AppLanguage.KO -> mapOf(", japaneseStart)
+        val dictionaryEnd = source.indexOf("\n    )", koreanStart)
+        assertTrue(functionStart >= 0 && japaneseStart > functionStart && koreanStart > japaneseStart && dictionaryEnd > koreanStart)
+        val dictionaries = listOf(
+            "Japanese" to source.substring(japaneseStart, koreanStart),
+            "Korean" to source.substring(koreanStart, dictionaryEnd)
+        )
+        val pairPattern = Regex("\\\"((?:\\\\.|[^\\\"\\\\])*)\\\"\\s+to\\s+\\\"((?:\\\\.|[^\\\"\\\\])*)\\\"")
+        dictionaries.forEach { (language, block) ->
+            val grouped = pairPattern.findAll(block).groupBy({ it.groupValues[1] }, { it.groupValues[2] })
+            grouped.forEach { (key, values) ->
+                assertEquals("$language has conflicting translations for $key", 1, values.distinct().size)
+            }
+        }
+    }
+
 }
