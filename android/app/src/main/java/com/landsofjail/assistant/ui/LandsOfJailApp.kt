@@ -4534,6 +4534,11 @@ private fun DashboardScreen(
 
         // Objectifs calculés à partir des données réellement enregistrées pour ce profil.
         val heroesToComplete = heroes.filter { hero -> hero.niveauTexte.isBlank() || hero.etoiles.isNullOrBlank() || hero.puissanceHero.isNullOrBlank() || hero.competences.isEmpty() }
+        // Keep the most recent OCR observation for each building. This is a
+        // detected-level inventory, not a guessed max-level target catalogue.
+        val detectedBuildings = analyses.flatMap { it.buildingLevels }
+            .distinctBy { normalizedKey(it.nom) }
+            .sortedBy { it.nom.lowercase() }
         val currentWardenLevel = currentPower?.confirmedWardenLevel()
         val nextWardenRequirement = currentWardenLevel?.let { current -> WARDEN_LEVELS_TABLE.firstOrNull { requirement -> requirement.level == current + 1 } }
 
@@ -4620,6 +4625,28 @@ private fun DashboardScreen(
                         Text(localizedUiText(currentLang, "• Objectif bâtiment : niveau maximum actuellement référencé (30).", "• Building goal: currently documented maximum level (30).", "• Gebäudeziel: derzeit dokumentierte Höchststufe (30).", "• Bina hedefi: şu anda belgelenen en yüksek seviye (30).", "• Цель здания: максимальный уровень в текущих данных (30).", "• 建筑目标：当前资料记录的最高等级（30）。", "• Obiettivo edificio: livello massimo attualmente documentato (30)."), style = MaterialTheme.typography.bodySmall)
                     } else {
                         Text(localizedUiText(currentLang, "• Données de prérequis manquantes pour le niveau ${(currentWardenLevel ?: 0) + 1}.", "• Requirements are not documented for level ${(currentWardenLevel ?: 0) + 1}.", "• Voraussetzungen für Stufe ${(currentWardenLevel ?: 0) + 1} fehlen.", "• ${(currentWardenLevel ?: 0) + 1}. seviye için ön koşul verisi yok.", "• Нет данных о требованиях для уровня ${(currentWardenLevel ?: 0) + 1}.", "• 缺少等级 ${(currentWardenLevel ?: 0) + 1} 的前置条件数据。", "• I requisiti per il livello ${(currentWardenLevel ?: 0) + 1} non sono documentati."), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (detectedBuildings.isNotEmpty()) {
+                        Text(
+                            localizedUiText(currentLang, "• Bâtiments détectés : ${detectedBuildings.size}", "• Buildings detected: ${detectedBuildings.size}", "• Erkannte Gebäude: ${detectedBuildings.size}", "• Algılanan binalar: ${detectedBuildings.size}", "• Обнаружено зданий: ${detectedBuildings.size}", "• 已识别建筑：${detectedBuildings.size}", "• Edifici rilevati: ${detectedBuildings.size}"),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        detectedBuildings.take(8).forEach { building ->
+                            Text(
+                                "${building.nom} · ${localizedUiText(currentLang, "niveau", "level", "Stufe", "seviye", "уровень", "等级", "livello")} ${building.niveau}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        Text(
+                            localizedUiText(currentLang, "Les niveaux détectés sont issus des captures. Les objectifs maximum des autres bâtiments ne sont pas encore documentés : aucun niveau cible n’est inventé.", "Detected levels come from screenshots. Maximum targets for other buildings are not documented yet, so no target level is guessed.", "Erkannte Stufen stammen aus Screenshots. Maximalziele anderer Gebäude sind noch nicht dokumentiert; es wird kein Ziel erfunden.", "Algılanan seviyeler ekran görüntülerinden gelir. Diğer binaların maksimum hedefleri henüz belgelenmedi; hedef uydurulmaz.", "Обнаруженные уровни получены со снимков. Максимальные цели для остальных зданий пока не задокументированы; уровни не выдумываются.", "识别等级来自截图。其他建筑的最高目标尚无资料，因此不会虚构目标等级。", "I livelli rilevati provengono dagli screenshot. I livelli massimi degli altri edifici non sono ancora documentati: non vengono inventati obiettivi."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            localizedUiText(currentLang, "• Autres bâtiments : données à détecter", "• Other buildings: data not detected yet", "• Weitere Gebäude: Daten noch nicht erkannt", "• Diğer binalar: veriler henüz algılanmadı", "• Остальные здания: данные ещё не обнаружены", "• 其他建筑：尚未识别数据", "• Altri edifici: dati non ancora rilevati"),
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                     if (heroesToComplete.isNotEmpty()) {
                         Text(
