@@ -271,7 +271,7 @@ private fun localizedUiText(
         "Laboratoire" to "研究所",
         "Donjon" to "ダンジョン",
         "Ressources" to "資源",
-        "Bâtiments" to "施設",
+        "Bâtiments" to "建物",
         "Profil" to "プロフィール",
         "Entrepôt" to "倉庫",
         "Caserne" to "兵舎",
