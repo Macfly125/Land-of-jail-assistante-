@@ -2460,4 +2460,20 @@ Potential Coil x 8"""
         assertTrue(result.resources.isEmpty() || result.resources.single().quantiteNumerique == null)
     }
 
+    @Test
+    fun parsesHyperalloyAsASpecializedResourceInFrenchItalianAndRussian() {
+        val samples = listOf(
+            "Hyperalliage: 1 250" to 1250.0,
+            "Iperlega: 2.5K" to 2500.0,
+            "Гиперсплав: 3.2K" to 3200.0
+        )
+        samples.forEach { (sample, expected) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            val resource = result.resources.singleOrNull()
+            assertNotNull("Hyperalliage doit être reconnu : $sample", resource)
+            assertEquals("Hyperalliage (Hyperalloy)", resource!!.nom)
+            assertEquals(expected, resource.quantiteNumerique ?: Double.NaN, 0.1)
+        }
+    }
+
 }
