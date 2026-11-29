@@ -22,13 +22,45 @@ import androidx.compose.ui.unit.dp
 import com.landsofjail.assistant.model.AppLanguage
 import com.landsofjail.assistant.model.SvSScoreCalculator
 
-private data class SvSAction(val fr:String,val en:String,val de:String,val tr:String,val ru:String,val zh:String,val it:String,val points:String="")
+private data class SvSAction(val fr:String,val en:String,val de:String,val tr:String,val ru:String,val zh:String,val it:String,val points:String="",val ja:String=en,val ko:String=en)
 private data class SvSDay(val number:Int,val title:SvSAction,val actions:List<SvSAction>)
-private fun SvSAction.text(l:AppLanguage)=when(l){AppLanguage.FR->fr;AppLanguage.EN->en;AppLanguage.DE->de;AppLanguage.TR->tr;AppLanguage.RU->ru;AppLanguage.ZH->zh;AppLanguage.IT->it;AppLanguage.JA,AppLanguage.KO->en}
+private fun SvSAction.text(l:AppLanguage)=when(l){AppLanguage.FR->fr;AppLanguage.EN->en;AppLanguage.DE->de;AppLanguage.TR->tr;AppLanguage.RU->ru;AppLanguage.ZH->zh;AppLanguage.IT->it;AppLanguage.JA->ja;AppLanguage.KO->ko}
 private fun a(fr:String,en:String,points:String=""):SvSAction {
  val t=svsTranslations[fr]
- return SvSAction(fr,en,t?.get(0)?:en,t?.get(1)?:en,t?.get(2)?:en,t?.get(3)?:en,t?.get(4)?:en,points)
+ val native=svsNativeTranslations[fr]
+ return SvSAction(fr,en,t?.get(0)?:en,t?.get(1)?:en,t?.get(2)?:en,t?.get(3)?:en,t?.get(4)?:en,points,native?.first?:en,native?.second?:en)
 }
+private val svsNativeTranslations = mapOf(
+ "Forticlad, bâtiments et recherches" to ("フォーティクラッド、建物、研究" to "포티클래드, 건물 및 연구"),
+ "Noyaux Forticlad" to ("Forticladコア" to "Forticlad 코어"),
+ "Hyperalliage" to ("ハイパー合金" to "하이퍼 합금"),
+ "Noyaux Forticlad avancés" to ("上級Forticladコア" to "고급 Forticlad 코어"),
+ "Tomes et satellites (puces, noyaux Orbit/Cosmic)" to ("書物と衛星（チップ、Orbit/Cosmicコア）" to "서적 및 위성(칩, Orbit/Cosmic 코어)"),
+ "Accélérateurs construction, recherche et entraînement" to ("建設・研究・訓練の加速アイテム" to "건설, 연구 및 훈련 가속 아이템"),
+ "Collecte, fragments et spins" to ("採集、欠片、強化スピン" to "채집, 조각 및 강화 회전"),
+ "Collecter sur la carte : nourriture, bois, acier, essence" to ("マップで食料、木材、鋼材、ガソリンを採集" to "지도에서 식량, 목재, 강철, 휘발유 채집"),
+ "Fragments de héros rares / épiques / légendaires" to ("レア／エピック／レジェンド英雄の欠片" to "희귀 / 에픽 / 전설 영웅 조각"),
+ "Spins de renforcement" to ("強化スピン" to "강화 회전"),
+ "Noyaux Forticlad et Hyperalliage" to ("Forticladコアとハイパー合金" to "Forticlad 코어 및 하이퍼 합금"),
+ "Fugitifs, rallies et modules" to ("逃亡者、集結、モジュール" to "도망자, 집결 및 모듈"),
+ "Vaincre des fugitifs (selon leur niveau)" to ("逃亡者を倒す（レベルに応じて）" to "도망자 처치(레벨에 따라)"),
+ "Lancer un rallye contre une bête" to ("獣への集結を開始" to "야수 집결 시작"),
+ "Ouvrir les coffres de modules Solo / Formation / Barrière" to ("ソロ／陣形／バリアのモジュール宝箱を開ける" to "솔로 / 진형 / 방벽 모듈 상자 열기"),
+ "Modules de puissance / avancés" to ("パワーモジュール／上級パワーモジュール" to "전투력 모듈 / 고급 전투력 모듈"),
+ "Entraînement, promotion et équipements" to ("訓練、昇格、装備" to "훈련, 승급 및 장비"),
+ "Entraîner ou promouvoir les troupes" to ("部隊を訓練または昇格" to "병력 훈련 또는 승급"),
+ "Pièces d'équipement exclusif de héros" to ("英雄専用装備パーツ" to "영웅 전용 장비 부품"),
+ "Engrenages de précision, bobines de potentiel, aimants" to ("精密ギア、潜在力コイル、磁石" to "정밀 기어, 잠재력 코일, 자석"),
+ "Puces satellite et noyaux Orbit/Cosmic" to ("衛星チップとOrbit/Cosmicコア" to "위성 칩 및 Orbit/Cosmic 코어"),
+ "Accélérateurs d'entraînement" to ("訓練加速アイテム" to "훈련 가속 아이템"),
+ "Noyaux Forticlad, Hyperalliage et noyaux avancés" to ("Forticladコア、ハイパー合金、上級コア" to "Forticlad 코어, 하이퍼 합금 및 고급 코어"),
+ "Fragments de héros, spins et rating de tome" to ("英雄の欠片、スピン、書物評価" to "영웅 조각, 회전 및 서적 점수"),
+ "Rating de tome" to ("書物評価" to "서적 점수"),
+ "Coffres de modules et modules de puissance" to ("モジュール宝箱とパワーモジュール" to "모듈 상자 및 전투력 모듈"),
+ "Pièces exclusives, engrenages, bobines et aimants" to ("専用パーツ、ギア、コイル、磁石" to "전용 부품, 기어, 코일 및 자석"),
+ "Journée mixte : utiliser le reliquat éligible" to ("混合日：対象となる残りのアイテムを使用" to "혼합일: 사용 가능한 잔여 아이템 사용"),
+ "Note de collection gagnée" to ("獲得したコレクション評価" to "획득한 수집 점수")
+)
 private val svsTranslations:Map<String,List<String>> = mapOf(
  "Forticlad, bâtiments et recherches" to listOf("Forticlad, Gebäude und Forschung","Forticlad, binalar ve araştırma","Фортиклад, здания и исследования","Forticlad、建筑与研究","Forticlad, edifici e ricerca"),
  "Noyaux Forticlad" to listOf("Forticlad-Kerne","Forticlad Çekirdekleri","Ядра Forticlad","Forticlad核心","Nuclei Forticlad"),
@@ -196,7 +228,7 @@ fun SvSPreparationScreen(language:AppLanguage){
  val day=svsDays.first{it.number==selectedDay}
  LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp), verticalArrangement=Arrangement.spacedBy(10.dp)){
   item { Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-   Text("SVS · "+when(language){AppLanguage.FR->"Préparation en 5 jours";AppLanguage.EN->"5-day preparation";AppLanguage.DE->"5-Tage-Vorbereitung";AppLanguage.TR->"5 günlük hazırlık";AppLanguage.RU->"Подготовка за 5 дней";AppLanguage.ZH->"五天备战";AppLanguage.IT->"Preparazione in 5 giorni"; AppLanguage.JA -> "5-day preparation"; AppLanguage.KO -> "5-day preparation" },style=MaterialTheme.typography.titleMedium)
+   Text("SVS · "+when(language){AppLanguage.FR->"Préparation en 5 jours";AppLanguage.EN->"5-day preparation";AppLanguage.DE->"5-Tage-Vorbereitung";AppLanguage.TR->"5 günlük hazırlık";AppLanguage.RU->"Подготовка за 5 дней";AppLanguage.ZH->"五天备战";AppLanguage.IT->"Preparazione in 5 giorni"; AppLanguage.JA -> "5日間の準備"; AppLanguage.KO -> "5일 준비" },style=MaterialTheme.typography.titleMedium)
     Text(when(language){
      AppLanguage.FR->"Commence à économiser avant le premier reset. Garde les matériaux jusqu'au jour où ils rapportent des points. Les valeurs sont des points, pas des quotas quotidiens."
      AppLanguage.EN->"Start saving before the first reset. Hold materials until their scoring day. Values are points, not daily quotas."
@@ -205,12 +237,12 @@ fun SvSPreparationScreen(language:AppLanguage){
      AppLanguage.RU->"Начните копить до первого сброса. Сохраняйте материалы до дня начисления очков. Значения указаны в очках, а не в дневных целях."
      AppLanguage.ZH->"在首次重置前开始储备。将材料留到对应得分日使用。数值代表积分，不是每日目标。"
      AppLanguage.IT->"Inizia ad accumulare prima del primo reset. Conserva i materiali fino al giorno in cui assegnano punti. I valori sono punti, non obiettivi giornalieri."
-     AppLanguage.JA -> "Start saving before the first reset. Hold materials until their scoring day. Values are points, not daily quotas."
-     AppLanguage.KO -> "Start saving before the first reset. Hold materials until their scoring day. Values are points, not daily quotas."
+     AppLanguage.JA -> "最初のリセット前から備蓄を始めましょう。得点日まで素材を温存してください。数値はポイントであり、1日の目標数ではありません。"
+     AppLanguage.KO -> "첫 초기화 전부터 자원을 모으세요. 점수를 얻는 날까지 재료를 보관하세요. 수치는 일일 할당량이 아닌 점수입니다."
     },style=MaterialTheme.typography.bodySmall)
   }}}
   item { Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
-   Text(when(language){AppLanguage.FR->"À économiser avant le SVS";AppLanguage.EN->"Save before SvS";AppLanguage.DE->"Vor dem SvS sparen";AppLanguage.TR->"SvS öncesinde biriktir";AppLanguage.RU->"Что накопить до SvS";AppLanguage.ZH->"SvS前需要储备";AppLanguage.IT->"Da conservare prima del SvS"; AppLanguage.JA -> "Save before SvS"; AppLanguage.KO -> "Save before SvS" },style=MaterialTheme.typography.titleSmall)
+   Text(when(language){AppLanguage.FR->"À économiser avant le SVS";AppLanguage.EN->"Save before SvS";AppLanguage.DE->"Vor dem SvS sparen";AppLanguage.TR->"SvS öncesinde biriktir";AppLanguage.RU->"Что накопить до SvS";AppLanguage.ZH->"SvS前需要储备";AppLanguage.IT->"Da conservare prima del SvS"; AppLanguage.JA -> "SvS前に備蓄"; AppLanguage.KO -> "SvS 전에 비축" },style=MaterialTheme.typography.titleSmall)
    val savingsNotes=when(language){
     AppLanguage.FR->listOf("• Nourriture, bois, acier, essence : garde tes réserves pour les améliorations ; collecte surtout au jour 2.","• Accélérateurs de construction/recherche/entraînement : jours 1, 2 et 5.","• Noyaux Forticlad, Hyperalliage, tomes et satellites : conserve-les pour leur journée de score.","• Fragments de héros et spins : jours 2 et 3.","• Endurance : réserve-la pour les fugitifs et les départs de rallye au jour 3.","• Coffres de modules : jours 3 ou 5 ; équipements et objets de puissance : jours 4 ou 5.","• Prépare tes files de troupes avant le jour 4, puis entraîne ou promeus ce jour-là.")
     AppLanguage.EN->listOf("• Food, Wood, Steel and Gasoline: keep reserves for upgrades; gather mainly on Day 2.","• Construction, research and training speedups: Days 1, 2 and 5.","• Forticlad Cores, Hyperalloy, tomes and satellites: save them for their scoring day.","• Hero shards and spins: Days 2 and 3.","• Stamina: save it for fugitives and Beast rallies on Day 3.","• Module chests: Days 3 or 5; equipment and power items: Days 4 or 5.","• Prepare troop queues before Day 4, then train or promote troops.")
@@ -225,24 +257,24 @@ fun SvSPreparationScreen(language:AppLanguage){
    savingsNotes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
   }}}
   item { Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-   Text(when(language){AppLanguage.FR->"Calculateur de points SVS";AppLanguage.EN->"SvS points calculator";AppLanguage.DE->"SvS-Punkterechner";AppLanguage.TR->"SvS puan hesaplayıcı";AppLanguage.RU->"Калькулятор очков SvS";AppLanguage.ZH->"SvS积分计算器";AppLanguage.IT->"Calcolatore punti SvS"; AppLanguage.JA -> "SvS points calculator"; AppLanguage.KO -> "SvS points calculator" },style=MaterialTheme.typography.titleSmall)
+   Text(when(language){AppLanguage.FR->"Calculateur de points SVS";AppLanguage.EN->"SvS points calculator";AppLanguage.DE->"SvS-Punkterechner";AppLanguage.TR->"SvS puan hesaplayıcı";AppLanguage.RU->"Калькулятор очков SvS";AppLanguage.ZH->"SvS积分计算器";AppLanguage.IT->"Calcolatore punti SvS"; AppLanguage.JA -> "SvSポイント計算機"; AppLanguage.KO -> "SvS 점수 계산기" },style=MaterialTheme.typography.titleSmall)
    Text(scoreItem.label(language)+" · "+scoreItem.points+" pts/unité",style=MaterialTheme.typography.bodySmall)
-   Button(onClick={scoreMenu=true}){Text(when(language){AppLanguage.FR->"Choisir l'objet";AppLanguage.EN->"Choose item";AppLanguage.DE->"Gegenstand wählen";AppLanguage.TR->"Öğe seç";AppLanguage.RU->"Выбрать предмет";AppLanguage.ZH->"选择物品";AppLanguage.IT->"Scegli oggetto"; AppLanguage.JA -> "Choose item"; AppLanguage.KO -> "Choose item" })}
+   Button(onClick={scoreMenu=true}){Text(when(language){AppLanguage.FR->"Choisir l'objet";AppLanguage.EN->"Choose item";AppLanguage.DE->"Gegenstand wählen";AppLanguage.TR->"Öğe seç";AppLanguage.RU->"Выбрать предмет";AppLanguage.ZH->"选择物品";AppLanguage.IT->"Scegli oggetto"; AppLanguage.JA -> "アイテムを選択"; AppLanguage.KO -> "아이템 선택" })}
    DropdownMenu(expanded=scoreMenu,onDismissRequest={scoreMenu=false}){
     availableScoreItems.forEachIndexed{index,item->DropdownMenuItem(text={Text(item.label(language))},onClick={scoreIndex=index;quantity="0";scoreMenu=false})}
    }
-   OutlinedTextField(value=quantity,onValueChange={quantity=it.filter{ch->ch.isDigit()}.take(12)},label={Text(when(language){AppLanguage.FR->"Quantité possédée / utilisée";AppLanguage.EN->"Owned / used quantity";AppLanguage.DE->"Besitzte / verwendete Menge";AppLanguage.TR->"Sahip olunan / kullanılan miktar";AppLanguage.RU->"Количество";AppLanguage.ZH->"拥有/使用数量";AppLanguage.IT->"Quantità posseduta / usata"; AppLanguage.JA -> "Owned / used quantity"; AppLanguage.KO -> "Owned / used quantity" })},singleLine=true)
-   Text(when(language){AppLanguage.FR->"Total estimé :";AppLanguage.EN->"Estimated total:";AppLanguage.DE->"Geschätzte Gesamtpunktzahl:";AppLanguage.TR->"Tahmini toplam:";AppLanguage.RU->"Примерное количество очков:";AppLanguage.ZH->"预计总积分：";AppLanguage.IT->"Totale stimato:"; AppLanguage.JA -> "Estimated total:"; AppLanguage.KO -> "Estimated total:" }+" "+ "%,d".format(java.util.Locale.US,calculatedPoints)+" pts",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
-   OutlinedTextField(value=targetPoints,onValueChange={targetPoints=it.filter{ch->ch.isDigit()}.take(15)},label={Text(when(language){AppLanguage.FR->"Objectif de points";AppLanguage.EN->"Target points";AppLanguage.DE->"Punkteziel";AppLanguage.TR->"Hedef puan";AppLanguage.RU->"Целевое количество очков";AppLanguage.ZH->"目标积分";AppLanguage.IT->"Obiettivo punti"; AppLanguage.JA -> "Target points"; AppLanguage.KO -> "Target points" })},singleLine=true)
-   Text(when(language){AppLanguage.FR->"Quantité totale nécessaire :";AppLanguage.EN->"Total quantity required:";AppLanguage.DE->"Benötigte Gesamtmenge:";AppLanguage.TR->"Gerekli toplam miktar:";AppLanguage.RU->"Всего требуется единиц:";AppLanguage.ZH->"所需总数量：";AppLanguage.IT->"Quantità totale necessaria:"; AppLanguage.JA -> "Total quantity required:"; AppLanguage.KO -> "Total quantity required:" }+" "+ "%,d".format(java.util.Locale.US,targetUnits),style=MaterialTheme.typography.bodyMedium)
-   Text(when(language){AppLanguage.FR->"Quantité supplémentaire :";AppLanguage.EN->"Additional quantity:";AppLanguage.DE->"Zusätzliche Menge:";AppLanguage.TR->"Ek miktar:";AppLanguage.RU->"Дополнительно требуется:";AppLanguage.ZH->"还需数量：";AppLanguage.IT->"Quantità aggiuntiva:"; AppLanguage.JA -> "Additional quantity:"; AppLanguage.KO -> "Additional quantity:" }+" "+ "%,d".format(java.util.Locale.US,additionalUnits),style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.primary)
+   OutlinedTextField(value=quantity,onValueChange={quantity=it.filter{ch->ch.isDigit()}.take(12)},label={Text(when(language){AppLanguage.FR->"Quantité possédée / utilisée";AppLanguage.EN->"Owned / used quantity";AppLanguage.DE->"Besitzte / verwendete Menge";AppLanguage.TR->"Sahip olunan / kullanılan miktar";AppLanguage.RU->"Количество";AppLanguage.ZH->"拥有/使用数量";AppLanguage.IT->"Quantità posseduta / usata"; AppLanguage.JA -> "所持／使用数量"; AppLanguage.KO -> "보유 / 사용 수량" })},singleLine=true)
+   Text(when(language){AppLanguage.FR->"Total estimé :";AppLanguage.EN->"Estimated total:";AppLanguage.DE->"Geschätzte Gesamtpunktzahl:";AppLanguage.TR->"Tahmini toplam:";AppLanguage.RU->"Примерное количество очков:";AppLanguage.ZH->"预计总积分：";AppLanguage.IT->"Totale stimato:"; AppLanguage.JA -> "推定合計："; AppLanguage.KO -> "예상 합계:" }+" "+ "%,d".format(java.util.Locale.US,calculatedPoints)+" pts",style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
+   OutlinedTextField(value=targetPoints,onValueChange={targetPoints=it.filter{ch->ch.isDigit()}.take(15)},label={Text(when(language){AppLanguage.FR->"Objectif de points";AppLanguage.EN->"Target points";AppLanguage.DE->"Punkteziel";AppLanguage.TR->"Hedef puan";AppLanguage.RU->"Целевое количество очков";AppLanguage.ZH->"目标积分";AppLanguage.IT->"Obiettivo punti"; AppLanguage.JA -> "目標ポイント"; AppLanguage.KO -> "목표 점수" })},singleLine=true)
+   Text(when(language){AppLanguage.FR->"Quantité totale nécessaire :";AppLanguage.EN->"Total quantity required:";AppLanguage.DE->"Benötigte Gesamtmenge:";AppLanguage.TR->"Gerekli toplam miktar:";AppLanguage.RU->"Всего требуется единиц:";AppLanguage.ZH->"所需总数量：";AppLanguage.IT->"Quantità totale necessaria:"; AppLanguage.JA -> "必要な合計数量："; AppLanguage.KO -> "필요한 총수량:" }+" "+ "%,d".format(java.util.Locale.US,targetUnits),style=MaterialTheme.typography.bodyMedium)
+   Text(when(language){AppLanguage.FR->"Quantité supplémentaire :";AppLanguage.EN->"Additional quantity:";AppLanguage.DE->"Zusätzliche Menge:";AppLanguage.TR->"Ek miktar:";AppLanguage.RU->"Дополнительно требуется:";AppLanguage.ZH->"还需数量：";AppLanguage.IT->"Quantità aggiuntiva:"; AppLanguage.JA -> "追加数量："; AppLanguage.KO -> "추가 수량:" }+" "+ "%,d".format(java.util.Locale.US,additionalUnits),style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.primary)
    Text(when(language){AppLanguage.FR->"Estimation indicative : vérifie les valeurs et les règles du SVS en cours avant de dépenser.";AppLanguage.EN->"Reference estimate: verify the current SvS values and rules before spending.";AppLanguage.DE->"Richtwert: Prüfe vor dem Ausgeben die aktuellen SvS-Werte.";AppLanguage.TR->"Tahmini değerdir; harcamadan önce etkinlik kurallarını kontrol et.";AppLanguage.RU->"Оценка; перед расходованием проверьте правила текущего события.";AppLanguage.ZH->"仅供估算，使用前请核对当前活动规则。";AppLanguage.IT->"Stima indicativa: verifica le regole dell'evento prima di spendere."; AppLanguage.JA -> "Reference estimate: verify the current SvS values and rules before spending."; AppLanguage.KO -> "Reference estimate: verify the current SvS values and rules before spending." },style=MaterialTheme.typography.bodySmall)
   }}}
   item { Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){(1..5).forEach{n->FilterChip(selected=selectedDay==n,onClick={selectedDay=n;scoreIndex=0;quantity="0"},label={Text("J$n")})}}}
-  item { Text(when(language){AppLanguage.FR->"Jour $selectedDay";AppLanguage.EN->"Day $selectedDay";AppLanguage.DE->"Tag $selectedDay";AppLanguage.TR->"$selectedDay. gün";AppLanguage.RU->"День $selectedDay";AppLanguage.ZH->"第 $selectedDay 天";AppLanguage.IT->"Giorno $selectedDay"; AppLanguage.JA -> "Day $selectedDay"; AppLanguage.KO -> "Day $selectedDay" } + " · " + day.title.text(language),style=MaterialTheme.typography.titleMedium) }
+  item { Text(when(language){AppLanguage.FR->"Jour $selectedDay";AppLanguage.EN->"Day $selectedDay";AppLanguage.DE->"Tag $selectedDay";AppLanguage.TR->"$selectedDay. gün";AppLanguage.RU->"День $selectedDay";AppLanguage.ZH->"第 $selectedDay 天";AppLanguage.IT->"Giorno $selectedDay"; AppLanguage.JA -> "$selectedDay日目"; AppLanguage.KO -> "$selectedDay일차" } + " · " + day.title.text(language),style=MaterialTheme.typography.titleMedium) }
   items(day.actions){action->Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){Text(action.text(language));if(action.points.isNotBlank())Text(action.points,color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelMedium)}}}
   item { Card(Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-   Text(when(language){AppLanguage.FR->"Règles importantes";AppLanguage.EN->"Important rules";AppLanguage.DE->"Wichtige Regeln";AppLanguage.TR->"Önemli kurallar";AppLanguage.RU->"Важные правила";AppLanguage.ZH->"重要规则";AppLanguage.IT->"Regole importanti"; AppLanguage.JA -> "Important rules"; AppLanguage.KO -> "Important rules" },style=MaterialTheme.typography.titleSmall)
+   Text(when(language){AppLanguage.FR->"Règles importantes";AppLanguage.EN->"Important rules";AppLanguage.DE->"Wichtige Regeln";AppLanguage.TR->"Önemli kurallar";AppLanguage.RU->"Важные правила";AppLanguage.ZH->"重要规则";AppLanguage.IT->"Regole importanti"; AppLanguage.JA -> "重要なルール"; AppLanguage.KO -> "중요 규칙" },style=MaterialTheme.typography.titleSmall)
    Text(when(language){
     AppLanguage.FR->"Les packs de ressources n'apportent pas les points de collecte : nourriture, bois, acier et essence comptent lorsqu'ils sont récoltés sur la carte. Au jour 4, les minutes d'accélération d'entraînement ne rapportent pas de points. La promotion rapporte la différence entre les points du niveau cible et du niveau de départ. Vérifie toujours les tâches de l'événement avant de dépenser."
     AppLanguage.EN->"Resource packs do not score gathering points: Food, Wood, Steel and Gasoline count when gathered on the map. On Day 4, training speedup minutes do not score. Promotion scores the difference between target- and current-tier troop points. Always check the live event tasks before spending."
