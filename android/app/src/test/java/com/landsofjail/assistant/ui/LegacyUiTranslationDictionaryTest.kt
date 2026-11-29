@@ -143,6 +143,8 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("로그인 계정: player@example.com", localizedDynamicUiText(ko, "Connecté avec : player@example.com", "Signed in: player@example.com"))
         assertEquals("Level 17", localizedDynamicUiText(com.landsofjail.assistant.model.AppLanguage.EN, "Niveau 17", "Level 17"))
         assertEquals("Unknown message", localizedDynamicUiText(ja, "Texte non répertorié", "Unknown message"))
+        assertEquals("キュー完了（100%）：3件のキャプチャを解析しました", localizedDynamicUiText(ja, "File terminée (100 %) : 3 capture(s) analysée(s)", "Queue complete: 3 captures analysed"))
+        assertEquals("캡처 분석 완료(영웅 5명, 로봇 2개, 자원 4종)", localizedDynamicUiText(ko, "Capture analysée 100 % (5 héros, 2 robot(s), 4 ressource(s))", "Capture analysed 100% (5 heroes, 2 robots, 4 resources)"))
     }
 
 }
