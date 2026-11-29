@@ -5262,7 +5262,6 @@ private fun ResourcesScreen(
                         resources = resources
                     )
                 }
-                                AppLanguage.JA, AppLanguage.KO -> "Start All Active Cycles"
             }
         }
     }
