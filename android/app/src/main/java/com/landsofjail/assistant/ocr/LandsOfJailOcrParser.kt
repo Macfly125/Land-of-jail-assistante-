@@ -514,7 +514,8 @@ object LandsOfJailOcrParser {
             "Carte en or (Gold Card)" to Regex("""(?<![\p{L}\p{N}])(?:carte\s+en\s+or|gold\s+card|golden\s+card)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "Endurance (Stamina)" to Regex("""(?<![\p{L}\p{N}])(?:endurance|stamina|ausdauer|resistenza|выносливость|体力)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
             "EXP d'équipement (Equipment EXP)" to Regex("""(?<![\p{L}\p{N}])(?:exp\s+d['’]équipement|equipment\s+exp|equipment\s+experience|ausrüstungs-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
-            "XP de héros (Hero XP)" to Regex("""(?<![\p{L}\p{N}])(?:xp\s+de\s+h[ée]ros|hero\s+xp|hero\s+experience|helden-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE)
+            "XP de héros (Hero XP)" to Regex("""(?<![\p{L}\p{N}])(?:xp\s+de\s+h[ée]ros|hero\s+xp|hero\s+experience|helden-?\s*ep)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE),
+            "Hyperalliage (Hyperalloy)" to Regex("""(?<![\p{L}\p{N}])(?:hyperalliage|hyperalloy|hyperlegierung|iperlega|гиперсплав|超合金)(?=$|\s|[:：\-]|[0-9])\s*[:：\-]?\s*([0-9](?:[0-9.,]|\s+(?=[0-9]))*(?:\s*(?:mio|mrd|тыс\.?|млн\.?|млрд\.?|万|亿|만|억|[kmbKMB]))?)?""", RegexOption.IGNORE_CASE)
         )
 
         for ((index, line) in lines.withIndex()) {
