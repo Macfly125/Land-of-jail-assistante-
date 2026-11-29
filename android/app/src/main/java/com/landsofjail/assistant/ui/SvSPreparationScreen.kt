@@ -61,7 +61,6 @@ private val svsNativeTranslations = mapOf(
  "Journée mixte : utiliser le reliquat éligible" to ("混合日：対象となる残りのアイテムを使用" to "혼합일: 사용 가능한 잔여 아이템 사용"),
  "Note de collection gagnée" to ("獲得したコレクション評価" to "획득한 수집 점수"),
  "Noyau Forticlad avancé" to ("上級Forticladコア" to "고급 Forticlad 코어"),
- "Noyau Forticlad avancé" to ("上級Forticladコア" to "고급 Forticlad 코어"),
  "Minute d'accélérateur" to ("加速アイテム1分" to "가속 아이템 1분"),
  "Fragment rare" to ("レア英雄の欠片" to "희귀 영웅 조각"),
  "Fragment épique" to ("エピック英雄の欠片" to "에픽 영웅 조각"),
