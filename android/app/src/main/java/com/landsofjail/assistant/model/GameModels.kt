@@ -480,6 +480,21 @@ object RobotCatalog {
 }
 
 
+/**
+ * Identité stable d'un robot pour la fusion des captures et des fiches personnelles.
+ * Les alias connus du catalogue partagent une clé canonique ; les noms inconnus
+ * restent distincts après normalisation Unicode et de casse.
+ */
+fun canonicalRobotIdentity(name: String): String {
+    val trimmed = name.trim()
+    if (trimmed.isBlank()) return ""
+    val canonicalName = RobotCatalog.find(trimmed)?.name ?: trimmed
+    return java.text.Normalizer.normalize(canonicalName, java.text.Normalizer.Form.NFD)
+        .replace(Regex("[\\u0300-\\u036f]"), "")
+        .lowercase()
+        .replace(Regex("\\s+"), " ")
+}
+
 @Serializable
 data class EquipmentRecord(
     val id: String = "",
