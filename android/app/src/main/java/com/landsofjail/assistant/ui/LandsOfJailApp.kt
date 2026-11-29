@@ -2630,13 +2630,64 @@ fun LandsOfJailAssistantApp(
 
     var isAnalyzing by remember { mutableStateOf(false) }
     var singleAnalysisPercent by remember { mutableIntStateOf(0) }
-    var analysisQueue by remember { mutableStateOf<List<AndroidQueuedUri>>(emptyList()) }
+    // Images are copied into app-private storage before queueing: gallery/share URI
+    // grants may otherwise expire when Android recreates or kills the activity.
+    val captureQueuePrefs = remember(context) {
+        context.getSharedPreferences("capture_queue_v1", Context.MODE_PRIVATE)
+    }
+    var analysisQueue by remember(captureQueuePrefs) {
+        mutableStateOf(runCatching {
+            val saved = org.json.JSONArray(captureQueuePrefs.getString("pending", "[]") ?: "[]")
+            buildList {
+                for (index in 0 until saved.length()) {
+                    val item = saved.optJSONObject(index) ?: continue
+                    val file = File(item.optString("path"))
+                    if (file.isFile && file.length() > 0L) {
+                        add(AndroidQueuedUri(
+                            id = item.optString("id").ifBlank { UUID.randomUUID().toString() },
+                            uri = Uri.fromFile(file),
+                            label = item.optString("label").ifBlank { "Capture restaurée" },
+                            progress = 0,
+                            status = "waiting",
+                            summary = null
+                        ))
+                    }
+                }
+            }
+        }.getOrDefault(emptyList()))
+    }
     var isQueueRunning by remember { mutableStateOf(false) }
     // A generation token guarantees a worker restart even if true -> false -> true
     // is coalesced into one Compose frame while new captures arrive at shutdown.
     var queueWorkerGeneration by remember { mutableIntStateOf(0) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isFetchingAdvice by remember { mutableStateOf(false) }
+
+    fun deleteQueuedImage(uri: Uri) {
+        runCatching {
+            val queueDir = File(context.filesDir, "queued_captures").canonicalFile
+            val candidate = File(uri.path.orEmpty()).canonicalFile
+            if (candidate.parentFile == queueDir) candidate.delete()
+        }
+    }
+
+    // Persist only unfinished work. A task interrupted during analysis is restored
+    // as waiting and safely retried; completed analyses already live in history.
+    LaunchedEffect(analysisQueue) {
+        val pending = org.json.JSONArray()
+        analysisQueue.filter { it.status != "done" }.forEach { item ->
+            val file = File(item.uri.path.orEmpty())
+            if (file.isFile) {
+                pending.put(org.json.JSONObject()
+                    .put("id", item.id)
+                    .put("path", file.absolutePath)
+                    .put("label", item.label))
+            }
+        }
+        withContext(Dispatchers.IO) {
+            captureQueuePrefs.edit().putString("pending", pending.toString()).commit()
+        }
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -3012,22 +3063,41 @@ fun LandsOfJailAssistantApp(
 
     fun enqueueUrisSequentially(uris: List<Uri>) {
         if (uris.isEmpty()) return
-        val baseIndex = analysisQueue.size
-        val added = uris.mapIndexed { idx, uri ->
-            AndroidQueuedUri(
-                // A timestamp plus queue size can collide when batches are added
-                // quickly or the visible queue is cleared while work is still active.
-                id = UUID.randomUUID().toString(),
-                uri = uri,
-                label = uri.lastPathSegment ?: "Capture #${baseIndex + idx + 1}",
-                progress = 0,
-                status = "waiting"
-            )
+        // Copy immediately while the temporary picker/share grant is still valid.
+        // The worker will only ever read durable files owned by this application.
+        scope.launch {
+            val added = uris.mapIndexedNotNull { index, sourceUri ->
+                val copied = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val queueDir = File(context.filesDir, "queued_captures").apply { mkdirs() }
+                        val target = File(queueDir, "capture-${UUID.randomUUID()}.jpg")
+                        context.contentResolver.openInputStream(sourceUri)?.use { input ->
+                            FileOutputStream(target).use { output -> input.copyTo(output) }
+                        } ?: throw IllegalStateException("Impossible de lire la capture sélectionnée")
+                        if (target.length() <= 0L) throw IllegalStateException("La capture est vide")
+                        target
+                    }.getOrNull()
+                }
+                copied?.let { file ->
+                    AndroidQueuedUri(
+                        id = UUID.randomUUID().toString(),
+                        uri = Uri.fromFile(file),
+                        label = sourceUri.lastPathSegment ?: "Capture #${index + 1}",
+                        progress = 0,
+                        status = "waiting"
+                    )
+                }
+            }
+            if (added.isNotEmpty()) {
+                analysisQueue = analysisQueue + added
+                if (!isQueueRunning) {
+                    isQueueRunning = true
+                    queueWorkerGeneration++
+                }
+            } else {
+                errorMessage = "Impossible de copier les captures sélectionnées. Vérifie leur accès puis réessaie."
+            }
         }
-        analysisQueue = analysisQueue + added
-        if (isQueueRunning) return
-        isQueueRunning = true
-        queueWorkerGeneration++
     }
 
     LaunchedEffect(queueWorkerGeneration) {
@@ -3049,6 +3119,7 @@ fun LandsOfJailAssistantApp(
                 }
                 result.onSuccess { analysis ->
                     mergeNewAnalysis(analysis)
+                    deleteQueuedImage(nextItem.uri)
                     analysisQueue = analysisQueue.map {
                         if (it.id == nextItem.id) {
                             it.copy(status = "done", progress = 100, summary = analysis.resumeCapture)
@@ -3708,7 +3779,10 @@ fun LandsOfJailAssistantApp(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             if (!isQueueRunning) {
-                                TextButton(onClick = { analysisQueue = emptyList() }) {
+                                TextButton(onClick = {
+                                    analysisQueue.forEach { deleteQueuedImage(it.uri) }
+                                    analysisQueue = emptyList()
+                                }) {
                                     Text(localizedAppText(localizedAppText("Fermer la file (100 %)")))
                                 }
                             }
