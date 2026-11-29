@@ -81,14 +81,20 @@ private fun troopTrainingTypeLabel(
     com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER -> when (language) {
         AppLanguage.FR -> "Boucliers"; AppLanguage.EN -> "Shieldbearers"; AppLanguage.DE -> "Schildträger"
         AppLanguage.TR -> "Kalkanlılar"; AppLanguage.RU -> "Щитоносцы"; AppLanguage.ZH -> "盾卫"; AppLanguage.IT -> "Scudieri"
+        AppLanguage.JA -> "Shieldbearers"
+        AppLanguage.KO -> "Shieldbearers"
     }
     com.landsofjail.assistant.model.TroopTrainingType.BOMBER -> when (language) {
         AppLanguage.FR -> "Bombardiers"; AppLanguage.EN -> "Bombers"; AppLanguage.DE -> "Bomber"
         AppLanguage.TR -> "Bombacılar"; AppLanguage.RU -> "Бомбардировщики"; AppLanguage.ZH -> "轰炸兵"; AppLanguage.IT -> "Bombardieri"
+        AppLanguage.JA -> "Bombers"
+        AppLanguage.KO -> "Bombers"
     }
     com.landsofjail.assistant.model.TroopTrainingType.SHOOTER -> when (language) {
         AppLanguage.FR -> "Tireurs"; AppLanguage.EN -> "Shooters"; AppLanguage.DE -> "Schützen"
         AppLanguage.TR -> "Nişancılar"; AppLanguage.RU -> "Стрелки"; AppLanguage.ZH -> "射手"; AppLanguage.IT -> "Tiratori"
+        AppLanguage.JA -> "Shooters"
+        AppLanguage.KO -> "Shooters"
     }
 }
 
@@ -110,6 +116,8 @@ private fun TroopTrainingCalculatorCard(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
+            AppLanguage.JA -> en
+            AppLanguage.KO -> en
         }
     val resourceLabels = mapOf(
         "food" to label("Nourriture", "Food", "Nahrung", "Yiyecek", "Еда", "食物", "Cibo"),
@@ -230,30 +238,44 @@ private fun progressionLabel(domain: ProgressionDomain, lang: AppLanguage): Stri
     ProgressionDomain.BUILDING -> when (lang) {
         AppLanguage.FR -> "Bâtiment"; AppLanguage.EN -> "Building"; AppLanguage.DE -> "Gebäude"
         AppLanguage.TR -> "Bina"; AppLanguage.RU -> "Здание"; AppLanguage.ZH -> "建筑"; AppLanguage.IT -> "Edificio"
+        AppLanguage.JA -> "Building"
+        AppLanguage.KO -> "Building"
     }
     ProgressionDomain.HERO -> when (lang) {
         AppLanguage.FR -> "Héros"; AppLanguage.EN -> "Hero"; AppLanguage.DE -> "Held"
         AppLanguage.TR -> "Kahraman"; AppLanguage.RU -> "Герой"; AppLanguage.ZH -> "英雄"; AppLanguage.IT -> "Eroe"
+        AppLanguage.JA -> "Hero"
+        AppLanguage.KO -> "Hero"
     }
     ProgressionDomain.RESEARCH -> when (lang) {
         AppLanguage.FR -> "Recherche"; AppLanguage.EN -> "Research"; AppLanguage.DE -> "Forschung"
         AppLanguage.TR -> "Araştırma"; AppLanguage.RU -> "Исследование"; AppLanguage.ZH -> "研究"; AppLanguage.IT -> "Ricerca"
+        AppLanguage.JA -> "Research"
+        AppLanguage.KO -> "Research"
     }
     ProgressionDomain.ROBOT -> when (lang) {
         AppLanguage.FR -> "Robot"; AppLanguage.EN -> "Robot"; AppLanguage.DE -> "Roboter"
         AppLanguage.TR -> "Robot"; AppLanguage.RU -> "Робот"; AppLanguage.ZH -> "机器人"; AppLanguage.IT -> "Robot"
+        AppLanguage.JA -> "Robot"
+        AppLanguage.KO -> "Robot"
     }
     ProgressionDomain.EQUIPMENT -> when (lang) {
         AppLanguage.FR -> "Équipement"; AppLanguage.EN -> "Equipment"; AppLanguage.DE -> "Ausrüstung"
         AppLanguage.TR -> "Ekipman"; AppLanguage.RU -> "Снаряжение"; AppLanguage.ZH -> "装备"; AppLanguage.IT -> "Equipaggiamento"
+        AppLanguage.JA -> "Equipment"
+        AppLanguage.KO -> "Equipment"
     }
     ProgressionDomain.TROOPS -> when (lang) {
         AppLanguage.FR -> "Troupes"; AppLanguage.EN -> "Troops"; AppLanguage.DE -> "Truppen"
         AppLanguage.TR -> "Birlikler"; AppLanguage.RU -> "Войска"; AppLanguage.ZH -> "部队"; AppLanguage.IT -> "Truppe"
+        AppLanguage.JA -> "Troops"
+        AppLanguage.KO -> "Troops"
     }
     ProgressionDomain.ROBOT_CORE -> when (lang) {
         AppLanguage.FR -> "Noyaux robots"; AppLanguage.EN -> "Robot cores"; AppLanguage.DE -> "Roboterkerne"
         AppLanguage.TR -> "Robot çekirdekleri"; AppLanguage.RU -> "Ядра роботов"; AppLanguage.ZH -> "机器人核心"; AppLanguage.IT -> "Nuclei robot"
+        AppLanguage.JA -> "Robot cores"
+        AppLanguage.KO -> "Robot cores"
     }
 }
 
@@ -268,6 +290,8 @@ private fun ResearchTreeSummaryCard(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
+            AppLanguage.JA -> en
+            AppLanguage.KO -> en
         }
     val treeName = when (tree) {
         ResearchTree.LOGISTICS -> text("Logistique", "Logistics", "Logistik", "Lojistik", "Логистика", "后勤", "Logistica")
@@ -348,6 +372,8 @@ private fun ProgressionCatalogGoalCard(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
+            AppLanguage.JA -> en
+            AppLanguage.KO -> en
         }
 
     val current = profile.confirmedLevel(goal.targetId)
@@ -529,6 +555,8 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
+            AppLanguage.JA -> en
+            AppLanguage.KO -> en
         }
     fun buildingName(id: String) = when (id) {
         "wardens_office" -> label("Bureau du directeur", "Warden's Office", "Direktorenbüro", "Müdür Ofisi", "Офис директора", "典狱长办公室", "Ufficio del Direttore")
@@ -733,6 +761,8 @@ fun ProgressionCoachScreen(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
+            AppLanguage.JA -> en
+            AppLanguage.KO -> en
         }
 
     val buildingDisplayName = when (buildingTargetKey) {
