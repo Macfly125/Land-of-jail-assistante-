@@ -81,20 +81,20 @@ private fun troopTrainingTypeLabel(
     com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER -> when (language) {
         AppLanguage.FR -> "Boucliers"; AppLanguage.EN -> "Shieldbearers"; AppLanguage.DE -> "Schildträger"
         AppLanguage.TR -> "Kalkanlılar"; AppLanguage.RU -> "Щитоносцы"; AppLanguage.ZH -> "盾卫"; AppLanguage.IT -> "Scudieri"
-        AppLanguage.JA -> "Shieldbearers"
-        AppLanguage.KO -> "Shieldbearers"
+        AppLanguage.JA -> "盾兵"
+        AppLanguage.KO -> "방패병"
     }
     com.landsofjail.assistant.model.TroopTrainingType.BOMBER -> when (language) {
         AppLanguage.FR -> "Bombardiers"; AppLanguage.EN -> "Bombers"; AppLanguage.DE -> "Bomber"
         AppLanguage.TR -> "Bombacılar"; AppLanguage.RU -> "Бомбардировщики"; AppLanguage.ZH -> "轰炸兵"; AppLanguage.IT -> "Bombardieri"
-        AppLanguage.JA -> "Bombers"
-        AppLanguage.KO -> "Bombers"
+        AppLanguage.JA -> "폭격병"
+        AppLanguage.KO -> "폭격병"
     }
     com.landsofjail.assistant.model.TroopTrainingType.SHOOTER -> when (language) {
         AppLanguage.FR -> "Tireurs"; AppLanguage.EN -> "Shooters"; AppLanguage.DE -> "Schützen"
         AppLanguage.TR -> "Nişancılar"; AppLanguage.RU -> "Стрелки"; AppLanguage.ZH -> "射手"; AppLanguage.IT -> "Tiratori"
-        AppLanguage.JA -> "Shooters"
-        AppLanguage.KO -> "Shooters"
+        AppLanguage.JA -> "射撃兵"
+        AppLanguage.KO -> "사수"
     }
 }
 
@@ -238,44 +238,44 @@ private fun progressionLabel(domain: ProgressionDomain, lang: AppLanguage): Stri
     ProgressionDomain.BUILDING -> when (lang) {
         AppLanguage.FR -> "Bâtiment"; AppLanguage.EN -> "Building"; AppLanguage.DE -> "Gebäude"
         AppLanguage.TR -> "Bina"; AppLanguage.RU -> "Здание"; AppLanguage.ZH -> "建筑"; AppLanguage.IT -> "Edificio"
-        AppLanguage.JA -> "Building"
-        AppLanguage.KO -> "Building"
+        AppLanguage.JA -> "建物"
+        AppLanguage.KO -> "건물"
     }
     ProgressionDomain.HERO -> when (lang) {
         AppLanguage.FR -> "Héros"; AppLanguage.EN -> "Hero"; AppLanguage.DE -> "Held"
         AppLanguage.TR -> "Kahraman"; AppLanguage.RU -> "Герой"; AppLanguage.ZH -> "英雄"; AppLanguage.IT -> "Eroe"
-        AppLanguage.JA -> "Hero"
-        AppLanguage.KO -> "Hero"
+        AppLanguage.JA -> "英雄"
+        AppLanguage.KO -> "영웅"
     }
     ProgressionDomain.RESEARCH -> when (lang) {
         AppLanguage.FR -> "Recherche"; AppLanguage.EN -> "Research"; AppLanguage.DE -> "Forschung"
         AppLanguage.TR -> "Araştırma"; AppLanguage.RU -> "Исследование"; AppLanguage.ZH -> "研究"; AppLanguage.IT -> "Ricerca"
-        AppLanguage.JA -> "Research"
-        AppLanguage.KO -> "Research"
+        AppLanguage.JA -> "研究"
+        AppLanguage.KO -> "연구"
     }
     ProgressionDomain.ROBOT -> when (lang) {
         AppLanguage.FR -> "Robot"; AppLanguage.EN -> "Robot"; AppLanguage.DE -> "Roboter"
         AppLanguage.TR -> "Robot"; AppLanguage.RU -> "Робот"; AppLanguage.ZH -> "机器人"; AppLanguage.IT -> "Robot"
-        AppLanguage.JA -> "Robot"
-        AppLanguage.KO -> "Robot"
+        AppLanguage.JA -> "ロボット"
+        AppLanguage.KO -> "로봇"
     }
     ProgressionDomain.EQUIPMENT -> when (lang) {
         AppLanguage.FR -> "Équipement"; AppLanguage.EN -> "Equipment"; AppLanguage.DE -> "Ausrüstung"
         AppLanguage.TR -> "Ekipman"; AppLanguage.RU -> "Снаряжение"; AppLanguage.ZH -> "装备"; AppLanguage.IT -> "Equipaggiamento"
-        AppLanguage.JA -> "Equipment"
-        AppLanguage.KO -> "Equipment"
+        AppLanguage.JA -> "装備"
+        AppLanguage.KO -> "장비"
     }
     ProgressionDomain.TROOPS -> when (lang) {
         AppLanguage.FR -> "Troupes"; AppLanguage.EN -> "Troops"; AppLanguage.DE -> "Truppen"
         AppLanguage.TR -> "Birlikler"; AppLanguage.RU -> "Войска"; AppLanguage.ZH -> "部队"; AppLanguage.IT -> "Truppe"
-        AppLanguage.JA -> "Troops"
-        AppLanguage.KO -> "Troops"
+        AppLanguage.JA -> "部隊"
+        AppLanguage.KO -> "병력"
     }
     ProgressionDomain.ROBOT_CORE -> when (lang) {
         AppLanguage.FR -> "Noyaux robots"; AppLanguage.EN -> "Robot cores"; AppLanguage.DE -> "Roboterkerne"
         AppLanguage.TR -> "Robot çekirdekleri"; AppLanguage.RU -> "Ядра роботов"; AppLanguage.ZH -> "机器人核心"; AppLanguage.IT -> "Nuclei robot"
-        AppLanguage.JA -> "Robot cores"
-        AppLanguage.KO -> "Robot cores"
+        AppLanguage.JA -> "ロボットコア"
+        AppLanguage.KO -> "로봇 코어"
     }
 }
 
