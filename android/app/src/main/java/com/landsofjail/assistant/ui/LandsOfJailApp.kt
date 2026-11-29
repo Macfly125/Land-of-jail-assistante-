@@ -3874,7 +3874,7 @@ private fun RobotsProfileSection(
         )
         Text(
             localizedUiText(language,
-                "Les niveaux indiqués sont des recommandations communautaires, pas ton niveau réel. Sélectionne un robot pour préremplir son nom et les bonus documentés.",
+                "Les niveaux et compétences indiqués sont des recommandations communautaires, pas tes données personnelles. Sélectionne un robot pour renseigner son nom ; consulte ses conseils séparément.",
                 "Listed levels are community recommendations, not your actual level. Select a robot to prefill its name and documented bonuses.",
                 "Die angegebenen Stufen sind Community-Empfehlungen, nicht dein tatsächlicher Stand. Wähle einen Roboter, um Namen und dokumentierte Boni zu übernehmen.",
                 "Listelenen seviyeler topluluk önerisidir, gerçek seviyen değildir. Adı ve belgelenmiş bonusları doldurmak için robot seç.",
@@ -3904,9 +3904,9 @@ private fun RobotsProfileSection(
                         if (entry.maxPilotSkill.isNotBlank()) Text("Pilot: ${entry.maxPilotSkill}", style = MaterialTheme.typography.bodySmall)
                     }
                     TextButton(onClick = {
+                        // Le catalogue décrit des recommandations, pas les statistiques possédées.
+                        // Ne jamais copier ses valeurs dans la fiche personnelle du joueur.
                         robotName = entry.name
-                        robotBonus = entry.maxWarSkill
-                        robotSkills = entry.maxPilotSkill
                     }) {
                         Text(localizedUiText(language, "Choisir", "Select", "Wählen", "Seç", "Выбрать", "选择", "Scegli"))
                     }
