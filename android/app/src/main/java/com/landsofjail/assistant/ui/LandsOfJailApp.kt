@@ -70,6 +70,11 @@ import java.time.Instant
 import java.util.UUID
 
 internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: String): String {
+    when (language) {
+        AppLanguage.FR -> return fr
+        AppLanguage.IT, AppLanguage.RU -> return localizedPriorityDynamicUiText(language, fr, en)
+        else -> Unit
+    }
     val japanese = language == AppLanguage.JA
     if (!japanese && language != AppLanguage.KO) return en
 
@@ -165,6 +170,108 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
                 .replace(" puces · Manquantes : ", if (japanese) " チップ · 不足：" else " 칩 · 부족: ")
             fr.startsWith("Requis : ") -> translated
                 .replace(" · Manquant : ", if (japanese) " · 不足：" else " · 부족: ")
+            else -> translated
+        }
+    }
+    return en
+}
+
+
+private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en: String): String {
+    val italian = language == AppLanguage.IT
+    val staticMessages = mapOf(
+        "Niveau du QG / prison à mesurer" to ("Livello QG / prigione da rilevare" to "Livello QG / prigione da misurare"),
+        "Coûts / prérequis estimés : à confirmer dans le jeu." to ("Costi / prerequisiti stimati: da confermare nel gioco." to "Расчётные затраты / требования: подтвердить в игре."),
+        "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to ("• Obiettivo edificio: livello massimo attualmente documentato (30)." to "• Цель здания: максимальный уровень, указанный в источниках (30).")
+    )
+    staticMessages[fr]?.let { return if (italian) it.first else it.second }
+
+    Regex("""^File terminée \(100 %\) : (\d+) capture\(s\) analysée\(s\)$""").matchEntire(fr)?.let {
+        val count = it.groupValues[1]
+        return if (italian) "Coda completata (100%): analizzate $count acquisizioni"
+        else "Очередь завершена (100%): проанализировано снимков: $count"
+    }
+    Regex("""^Capture analysée 100 % \((\d+) héros, (\d+) robot\(s\), (\d+) ressource\(s\)\)$""").matchEntire(fr)?.let {
+        val heroes = it.groupValues[1]
+        val robots = it.groupValues[2]
+        val resources = it.groupValues[3]
+        return if (italian) "Acquisizione analizzata al 100% ($heroes eroi, $robots robot, $resources risorse)"
+        else "Снимок проанализирован на 100% (героев: $heroes, роботов: $robots, ресурсов: $resources)"
+    }
+    Regex("""^Confirmation enregistrée : (\d+)/5\.$""").matchEntire(fr)?.let {
+        val count = it.groupValues[1]
+        return if (italian) "Conferma registrata: $count/5." else "Подтверждение сохранено: $count/5."
+    }
+    Regex("""^Réforme complète 0→20 : (.+?) aimants \+ (.+?) engrenages de précision\. Ton stock : (.+?) aimants et (.+?) engrenages\.$""").matchEntire(fr)?.let {
+        val requiredMagnets = it.groupValues[1]
+        val requiredGears = it.groupValues[2]
+        val ownedMagnets = it.groupValues[3]
+        val ownedGears = it.groupValues[4]
+        return if (italian) "Riforma completa 0→20: $requiredMagnets magneti + $requiredGears ingranaggi di precisione. Scorta: $ownedMagnets magneti e $ownedGears ingranaggi."
+        else "Полная модернизация 0→20: магнитов — $requiredMagnets, точных шестерён — $requiredGears. В запасе: магнитов — $ownedMagnets, шестерён — $ownedGears."
+    }
+
+    if (fr.startsWith("Les données locales de « ") &&
+        fr.endsWith(" » seront supprimées de cet appareil. Cette action ne supprime aucune sauvegarde distante.")) {
+        val profile = fr.removePrefix("Les données locales de « ")
+            .removeSuffix(" » seront supprimées de cet appareil. Cette action ne supprime aucune sauvegarde distante.")
+        return if (italian) "I dati locali di «$profile» verranno eliminati da questo dispositivo. Il backup remoto non verrà eliminato."
+        else "Локальные данные профиля «$profile» будут удалены с этого устройства. Удалённая резервная копия не затрагивается."
+    }
+    if (fr.startsWith("Confirmer que ") && fr.endsWith(" devient R5 ? Ton propre rang passera automatiquement à R4.")) {
+        val player = fr.removePrefix("Confirmer que ").removeSuffix(" devient R5 ? Ton propre rang passera automatiquement à R4.")
+        return if (italian) "Confermi la nomina di $player a R5? Il tuo grado passerà automaticamente a R4."
+        else "Назначить игрока $player на R5? Ваш собственный ранг автоматически изменится на R4."
+    }
+    if (fr.startsWith("Transfert effectué. ") && fr.endsWith(" est le nouveau R5.")) {
+        val player = fr.removePrefix("Transfert effectué. ").removeSuffix(" est le nouveau R5.")
+        return if (italian) "Trasferimento completato. $player è il nuovo R5."
+        else "Передача полномочий завершена. Новый R5 — $player."
+    }
+    val allianceRequestPrefix = "Compte connecté. Demande envoyée aux R4/R5 de "
+    if (fr.startsWith(allianceRequestPrefix) && fr.endsWith(".")) {
+        val allianceName = fr.removePrefix(allianceRequestPrefix).removeSuffix(".")
+        return if (italian) "Account connesso. Richiesta inviata agli R4/R5 di $allianceName."
+        else "Вход выполнен. Запрос отправлен игрокам R4/R5 альянса $allianceName."
+    }
+
+    Regex("""^Niveau (\d+)$""").matchEntire(fr)?.let {
+        return (if (italian) "Livello " else "Уровень ") + it.groupValues[1]
+    }
+    Regex("""^Niv\. (\d+)$""").matchEntire(fr)?.let {
+        return (if (italian) "Liv. " else "Уровень ") + it.groupValues[1]
+    }
+    Regex("""^Puissance ([0-9., ]+)$""").matchEntire(fr)?.let {
+        return (if (italian) "Potenza " else "Мощность ") + it.groupValues[1]
+    }
+
+    val prefixes = listOf(
+        Triple("Impossible d'ouvrir ce profil : ", "Impossibile aprire questo profilo: ", "Не удалось открыть этот профиль: "),
+        Triple("Synchronisation interrompue : ", "Sincronizzazione interrotta: ", "Синхронизация прервана: "),
+        Triple("Suppression impossible : ", "Impossibile eliminare: ", "Не удалось удалить: "),
+        Triple("• Prochain objectif bâtiment : niveau ", "• Prossimo obiettivo edificio: livello ", "• Следующая цель здания: уровень "),
+        Triple("Prérequis : ", "Prerequisiti: ", "Требования: "),
+        Triple("• Données de prérequis manquantes pour le niveau ", "• Dati dei prerequisiti mancanti per il livello ", "• Нет данных о требованиях для уровня "),
+        Triple("• Héros à compléter : ", "• Eroi da completare: ", "• Герои, которых нужно улучшить: "),
+        Triple("Incertain : ", "Incerto: ", "Не подтверждено: "),
+        Triple("Bonus : ", "Bonus: ", "Бонус: "),
+        Triple("Compétences : ", "Abilità: ", "Навыки: "),
+        Triple("Manquants : ", "Mancanti: ", "Не хватает: "),
+        Triple("Coût : ", "Costo: ", "Стоимость: "),
+        Triple("Requis : ", "Richiesti: ", "Требуется: "),
+        Triple("Rôle : ", "Ruolo: ", "Роль: "),
+        Triple("Connecté avec : ", "Connesso con: ", "Выполнен вход: "),
+        Triple("Compte connecté. Demande envoyée aux R4/R5 de ", "Account connesso. Richiesta inviata agli R4/R5 di ", "Вход выполнен. Запрос отправлен игрокам R4/R5 альянса "),
+        Triple("Compte connecté. Profil conservé ; inscription d'alliance impossible : ", "Account connesso. Profilo conservato; impossibile registrare l'alleanza: ", "Вход выполнен. Профиль сохранён; не удалось зарегистрировать альянс: ")
+    )
+    prefixes.firstOrNull { fr.startsWith(it.first) }?.let { prefix ->
+        val suffix = fr.removePrefix(prefix.first)
+        val translated = (if (italian) prefix.second else prefix.third) + suffix
+        return when {
+            fr.startsWith("Coût : ") -> translated
+                .replace(" puces · Manquantes : ", if (italian) " chip · Mancanti: " else " жетонов · Не хватает: ")
+            fr.startsWith("Requis : ") -> translated
+                .replace(" · Manquant : ", if (italian) " · Mancante: " else " · Не хватает: ")
             else -> translated
         }
     }
