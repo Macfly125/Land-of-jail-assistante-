@@ -29,6 +29,70 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.landsofjail.assistant.model.AppLanguage
+
+private fun progressionNativeLabel(language: AppLanguage, english: String): String {
+    val japanese = mapOf(
+        "Food" to "食料", "Wood" to "木材", "Gasoline" to "ガソリン", "Steel" to "鋼材",
+        "Troop quantity" to "兵士数", "unconfirmed" to "未確認", "unknown" to "不明",
+        "owned" to "所持", "missing" to "不足", "Source" to "出典",
+        "Logistics" to "兵站", "Economy" to "経済", "Military" to "軍事",
+        "Forticlad Lab" to "Forticlad研究所", "Prisoner Armor Data" to "囚人アーマーデータ",
+        "Power Modules" to "パワーモジュール", "Advanced Power Modules" to "上級パワーモジュール",
+        "Core Chips" to "コアチップ", "Equipment EXP" to "装備EXP", "Magnets" to "磁石",
+        "Potential Coils" to "潜在力コイル", "Precision Gears" to "精密ギア",
+        "Hero Shards" to "英雄の欠片", "Forticlad Cores" to "Forticladコア",
+        "Advanced Forticlad Cores" to "上級Forticladコア", " (confirm in-game)" to "（ゲーム内で確認）",
+        "stock unknown" to "在庫不明", "Warden's Office" to "管理官事務所",
+        "Shieldbearer Barracks" to "盾兵兵舎", "Bomber Barracks" to "爆撃兵兵舎",
+        "Shooter Barracks" to "射撃兵兵舎", "Communication Center" to "通信センター",
+        "Medical Station" to "医療所", "Command Center" to "司令センター",
+        "Forticlad calculator" to "Forticlad計算機", "Choose a building." to "建物を選択してください。",
+        "Current Forticlad level" to "現在のForticladレベル",
+        "Level 30 is the starting point before Forticlad 1." to "レベル30がForticlad 1への開始地点です。",
+        "Target level" to "目標レベル", "Stages already completed toward the next level (0–4)" to "次のレベルまでに完了した段階（0～4）",
+        "Available inventory" to "所持在庫", "Advanced Cores" to "上級コア",
+        "No published cost for this range; no estimate is invented." to "この範囲の公表コストはありません。推測値は表示しません。",
+        "Included stages" to "対象段階", "Still needed" to "残り必要数",
+        "Community-reference estimate, not verified in-game." to "コミュニティ資料に基づく推定値です。ゲーム内では未確認です。",
+        "Laboratory" to "研究所", "Gate" to "門", "Kitchen" to "厨房", "Cell" to "独房",
+        "Factory" to "工場", "Utility Room" to "ユーティリティ室", "Guard Room" to "警備室",
+        "Inventory" to "倉庫", "Laundry" to "洗濯室", "Playground" to "遊び場",
+        "Shower Room" to "シャワー室", "Cafeteria" to "食堂", "Cash" to "現金", "Diamonds" to "ダイヤモンド"
+    )
+    val korean = mapOf(
+        "Food" to "식량", "Wood" to "목재", "Gasoline" to "휘발유", "Steel" to "강철",
+        "Troop quantity" to "병력 수", "unconfirmed" to "미확인", "unknown" to "알 수 없음",
+        "owned" to "보유", "missing" to "부족", "Source" to "출처",
+        "Logistics" to "군수", "Economy" to "경제", "Military" to "군사",
+        "Forticlad Lab" to "Forticlad 연구소", "Prisoner Armor Data" to "죄수 아머 데이터",
+        "Power Modules" to "전투력 모듈", "Advanced Power Modules" to "고급 전투력 모듈",
+        "Core Chips" to "코어 칩", "Equipment EXP" to "장비 경험치", "Magnets" to "자석",
+        "Potential Coils" to "잠재력 코일", "Precision Gears" to "정밀 기어",
+        "Hero Shards" to "영웅 조각", "Forticlad Cores" to "Forticlad 코어",
+        "Advanced Forticlad Cores" to "고급 Forticlad 코어", " (confirm in-game)" to " (게임 내 확인)",
+        "stock unknown" to "보유량 알 수 없음", "Warden's Office" to "관리관 사무실",
+        "Shieldbearer Barracks" to "방패병 막사", "Bomber Barracks" to "폭격병 막사",
+        "Shooter Barracks" to "사수 막사", "Communication Center" to "통신 센터",
+        "Medical Station" to "의무실", "Command Center" to "지휘 센터",
+        "Forticlad calculator" to "Forticlad 계산기", "Choose a building." to "건물을 선택하세요.",
+        "Current Forticlad level" to "현재 Forticlad 레벨",
+        "Level 30 is the starting point before Forticlad 1." to "레벨 30은 Forticlad 1 이전의 시작 단계입니다.",
+        "Target level" to "목표 레벨", "Stages already completed toward the next level (0–4)" to "다음 레벨까지 완료한 단계(0~4)",
+        "Available inventory" to "보유 재고", "Advanced Cores" to "고급 코어",
+        "No published cost for this range; no estimate is invented." to "이 구간의 공식 비용이 공개되지 않아 임의로 추정하지 않습니다.",
+        "Included stages" to "포함된 단계", "Still needed" to "추가 필요량",
+        "Community-reference estimate, not verified in-game." to "커뮤니티 자료를 바탕으로 한 추정치이며 게임 내에서 확인되지 않았습니다.",
+        "Laboratory" to "연구소", "Gate" to "문", "Kitchen" to "주방", "Cell" to "감방",
+        "Factory" to "공장", "Utility Room" to "시설실", "Guard Room" to "경비실",
+        "Inventory" to "창고", "Laundry" to "세탁실", "Playground" to "놀이터",
+        "Shower Room" to "샤워실", "Cafeteria" to "구내식당", "Cash" to "현금", "Diamonds" to "다이아"
+    )
+    return when (language) {
+        AppLanguage.JA -> japanese[english] ?: english
+        AppLanguage.KO -> korean[english] ?: english
+        else -> english
+    }
+}
 import com.landsofjail.assistant.model.PlayerResourceStock
 import com.landsofjail.assistant.model.ProgressionCatalog
 import com.landsofjail.assistant.model.ProgressionCatalogRecord
@@ -116,8 +180,8 @@ private fun TroopTrainingCalculatorCard(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
-            AppLanguage.JA -> en
-            AppLanguage.KO -> en
+            AppLanguage.JA -> progressionNativeLabel(language, en)
+            AppLanguage.KO -> progressionNativeLabel(language, en)
         }
     val resourceLabels = mapOf(
         "food" to label("Nourriture", "Food", "Nahrung", "Yiyecek", "Еда", "食物", "Cibo"),
@@ -290,8 +354,8 @@ private fun ResearchTreeSummaryCard(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
-            AppLanguage.JA -> en
-            AppLanguage.KO -> en
+            AppLanguage.JA -> progressionNativeLabel(language, en)
+            AppLanguage.KO -> progressionNativeLabel(language, en)
         }
     val treeName = when (tree) {
         ResearchTree.LOGISTICS -> text("Logistique", "Logistics", "Logistik", "Lojistik", "Логистика", "后勤", "Logistica")
@@ -372,8 +436,8 @@ private fun ProgressionCatalogGoalCard(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
-            AppLanguage.JA -> en
-            AppLanguage.KO -> en
+            AppLanguage.JA -> progressionNativeLabel(language, en)
+            AppLanguage.KO -> progressionNativeLabel(language, en)
         }
 
     val current = profile.confirmedLevel(goal.targetId)
@@ -555,8 +619,8 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
-            AppLanguage.JA -> en
-            AppLanguage.KO -> en
+            AppLanguage.JA -> progressionNativeLabel(language, en)
+            AppLanguage.KO -> progressionNativeLabel(language, en)
         }
     fun buildingName(id: String) = when (id) {
         "wardens_office" -> label("Bureau du directeur", "Warden's Office", "Direktorenbüro", "Müdür Ofisi", "Офис директора", "典狱长办公室", "Ufficio del Direttore")
@@ -761,8 +825,8 @@ fun ProgressionCoachScreen(
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
             AppLanguage.TR -> tr; AppLanguage.RU -> ru; AppLanguage.ZH -> zh; AppLanguage.IT -> it
-            AppLanguage.JA -> en
-            AppLanguage.KO -> en
+            AppLanguage.JA -> progressionNativeLabel(language, en)
+            AppLanguage.KO -> progressionNativeLabel(language, en)
         }
 
     val buildingDisplayName = when (buildingTargetKey) {
