@@ -277,7 +277,7 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
     }
     return fr
 }
-private fun localizedUiText(
+internal fun localizedUiText(
     language: AppLanguage,
     fr: String,
     en: String,
