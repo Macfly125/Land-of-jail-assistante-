@@ -197,7 +197,6 @@ private fun localizedUiText(
         "Bobines potentielles" to "コイル見込み数",
         "Engrenages de précision (réforme)" to "精密ギア (改造)",
         "Nécessaire pour cette plage" to "この範囲に必要",
-    )[fr] ?: if (fr.startsWith("Connecté avec : ")) "ログイン中：" + fr.substringAfter("Connecté avec : ") else en
         "Renommer le profil" to "プロフィール名を変更",
         "• Niveau du QG / prison à mesurer" to "• 本部／刑務所レベルを測定",
         "À faire : importer une capture du bâtiment principal pour identifier le niveau et calculer la prochaine amélioration." to "次の強化を計算するため、主要施設のスクリーンショットを読み込んでレベルを確認してください。",
@@ -267,6 +266,7 @@ private fun localizedUiText(
         "Envoi impossible." to "送信できませんでした。",
         "Réponse enregistrée et visible par le joueur." to "回答を保存しました。プレイヤーに表示されます。",
         "Enregistrement impossible." to "保存できませんでした。",
+    )[fr] ?: if (fr.startsWith("Connecté avec : ")) "ログイン中：" + fr.substringAfter("Connecté avec : ") else en
     AppLanguage.KO -> mapOf(
         "Choisir la langue" to "언어 선택", "Langue de l’application" to "앱 언어",
         "Déconnexion" to "로그아웃", "Se déconnecter" to "로그아웃",
