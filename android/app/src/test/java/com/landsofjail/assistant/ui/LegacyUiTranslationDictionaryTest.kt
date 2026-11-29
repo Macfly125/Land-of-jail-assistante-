@@ -216,7 +216,7 @@ class LegacyUiTranslationDictionaryTest {
     @Test
     fun japaneseAndKoreanUiDictionaryDuplicatesNeverConflict() {
         val source = sourceText()
-        val functionStart = source.indexOf("private fun localizedUiText(")
+        val functionStart = source.indexOf("internal fun localizedUiText(")
         val japaneseStart = source.indexOf("AppLanguage.JA -> mapOf(", functionStart)
         val koreanStart = source.indexOf("AppLanguage.KO -> mapOf(", japaneseStart)
         val dictionaryEnd = source.indexOf("\n    )", koreanStart)
@@ -238,7 +238,7 @@ class LegacyUiTranslationDictionaryTest {
     @Test
     fun japaneseAndKoreanAllianceMessagesAndRosterLabelsAreTranslated() {
         val source = sourceText()
-        val functionStart = source.indexOf("private fun localizedUiText(")
+        val functionStart = source.indexOf("internal fun localizedUiText(")
         val japaneseStart = source.indexOf("AppLanguage.JA -> mapOf(", functionStart)
         val koreanStart = source.indexOf("AppLanguage.KO -> mapOf(", japaneseStart)
         val dictionaryEnd = source.indexOf("\n    )", koreanStart)
@@ -322,7 +322,7 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("• Prossimo obiettivo edificio: livello 18", localizedDynamicUiText(it, "• Prochain objectif bâtiment : niveau 18", "• Next building objective: level 18"))
         assertEquals("• Следующая цель здания: уровень 18", localizedDynamicUiText(ru, "• Prochain objectif bâtiment : niveau 18", "• Next building objective: level 18"))
         assertEquals("Prerequisiti: QG 17", localizedDynamicUiText(it, "Prérequis : QG 17", "Prerequisites: HQ 17"))
-        assertEquals("Требования: QG 17", localizedDynamicUiText(ru, "Prérequis : QG 17", "Prerequisites: HQ 17"))
+        assertEquals("Требования: штаб 17", localizedDynamicUiText(ru, "Prérequis : QG 17", "Prerequisites: HQ 17"))
         assertEquals("Mancanti: 1 200", localizedDynamicUiText(it, "Manquants : 1 200", "Missing: 1,200"))
         assertEquals("Не хватает: 1 200", localizedDynamicUiText(ru, "Manquants : 1 200", "Missing: 1,200"))
         assertEquals("Sincronizzazione interrotta: rete non disponibile", localizedDynamicUiText(it, "Synchronisation interrompue : rete non disponibile", "Sync interrupted: network unavailable"))
