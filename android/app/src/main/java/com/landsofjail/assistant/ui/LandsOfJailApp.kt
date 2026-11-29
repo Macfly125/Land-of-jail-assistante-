@@ -953,6 +953,8 @@ internal fun localizedResourceName(language: AppLanguage, raw: String): String {
         key.contains("diamant") || key.contains("gem") -> "Diamanti"
         key.contains("argent liquide") || key.contains("cash") -> "Contanti"
         key.contains("gold card") || key.contains("carte en or") -> "Carta d'oro"
+        key.contains("stamina") || key.contains("endurance") -> "Resistenza"
+        key.contains("equipment exp") || key.contains("exp d'équipement") -> "EXP equipaggiamento"
         else -> raw
     }
     return when {
