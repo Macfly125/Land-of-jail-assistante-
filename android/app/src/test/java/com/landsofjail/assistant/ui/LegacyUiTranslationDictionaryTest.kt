@@ -108,7 +108,7 @@ class LegacyUiTranslationDictionaryTest {
         val japanese = source.substring(japaneseStart, koreanStart)
         val korean = source.substring(koreanStart, nativeEnd)
         englishValues.forEach { value ->
-            val entryPrefix = "\\"$value\\" to \\""
+            val entryPrefix = "\"$value\" to \""
             assertTrue("Japanese translation missing for: $value", japanese.contains(entryPrefix))
             assertTrue("Korean translation missing for: $value", korean.contains(entryPrefix))
         }
