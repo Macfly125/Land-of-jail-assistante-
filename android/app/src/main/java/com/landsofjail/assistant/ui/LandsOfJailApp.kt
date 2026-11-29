@@ -87,6 +87,11 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
             return if (japanese) "キャプチャ解析完了（ヒーロー" + heroes + "人、ロボット" + robots + "体、資源" + resources + "種）"
             else "캡처 분석 완료(영웅 " + heroes + "명, 로봇 " + robots + "개, 자원 " + resources + "종)"
         }
+    Regex("""^Confirmation enregistrée : (\\d+)/5\\.$""").matchEntire(fr)?.let { match ->
+        val count = match.groupValues[1]
+        return if (japanese) "確認を保存しました：" + count + "/5。" else "확인이 저장되었습니다: " + count + "/5."
+    }
+
     Regex("""^Réforme complète 0→20 : (.+?) aimants \+ (.+?) engrenages de précision\. Ton stock : (.+?) aimants et (.+?) engrenages\.$""")
         .matchEntire(fr)?.let { match ->
             val requiredMagnets = match.groupValues[1]
