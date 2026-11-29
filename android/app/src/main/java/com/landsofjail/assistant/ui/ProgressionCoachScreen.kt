@@ -30,6 +30,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.landsofjail.assistant.model.AppLanguage
 
+import com.landsofjail.assistant.model.PlayerResourceStock
+import com.landsofjail.assistant.model.ProgressionCatalog
+import com.landsofjail.assistant.model.ProgressionCatalogRecord
+import com.landsofjail.assistant.model.CostConfidence
+import com.landsofjail.assistant.model.ForticladCatalog
+import com.landsofjail.assistant.model.ForticladInventory
+import com.landsofjail.assistant.data.ProgressionProfileStore
+import com.landsofjail.assistant.model.ForticladSelection
+import com.landsofjail.assistant.model.ProgressionCoach
+import com.landsofjail.assistant.model.canonicalProgressionResourceId
+import com.landsofjail.assistant.model.ProgressionDomain
+import com.landsofjail.assistant.model.ProgressionStep
+import com.landsofjail.assistant.model.ProgressionLevelRecord
+import com.landsofjail.assistant.model.ProgressionObjective
+import com.landsofjail.assistant.model.ProgressionPlayerProfile
+import com.landsofjail.assistant.model.ResearchCatalog
+import com.landsofjail.assistant.model.ResearchTree
+import com.landsofjail.assistant.model.ResourceRecord
+import com.landsofjail.assistant.model.mergeProgressionStocks
+import com.landsofjail.assistant.model.upsertForticladInventoryStocks
+import com.landsofjail.assistant.model.removeProgressionObjective
+import com.landsofjail.assistant.model.upsertProgressionObjective
+import com.landsofjail.assistant.model.sourcedPrerequisitesForRange
+
 internal fun progressionNativeLabel(language: AppLanguage, english: String): String {
     val japanese = mapOf(
         "Food" to "食料", "Wood" to "木材", "Gasoline" to "ガソリン", "Steel" to "鋼材",
@@ -93,29 +117,7 @@ internal fun progressionNativeLabel(language: AppLanguage, english: String): Str
         else -> english
     }
 }
-import com.landsofjail.assistant.model.PlayerResourceStock
-import com.landsofjail.assistant.model.ProgressionCatalog
-import com.landsofjail.assistant.model.ProgressionCatalogRecord
-import com.landsofjail.assistant.model.CostConfidence
-import com.landsofjail.assistant.model.ForticladCatalog
-import com.landsofjail.assistant.model.ForticladInventory
-import com.landsofjail.assistant.data.ProgressionProfileStore
-import com.landsofjail.assistant.model.ForticladSelection
-import com.landsofjail.assistant.model.ProgressionCoach
-import com.landsofjail.assistant.model.canonicalProgressionResourceId
-import com.landsofjail.assistant.model.ProgressionDomain
-import com.landsofjail.assistant.model.ProgressionStep
-import com.landsofjail.assistant.model.ProgressionLevelRecord
-import com.landsofjail.assistant.model.ProgressionObjective
-import com.landsofjail.assistant.model.ProgressionPlayerProfile
-import com.landsofjail.assistant.model.ResearchCatalog
-import com.landsofjail.assistant.model.ResearchTree
-import com.landsofjail.assistant.model.ResourceRecord
-import com.landsofjail.assistant.model.mergeProgressionStocks
-import com.landsofjail.assistant.model.upsertForticladInventoryStocks
-import com.landsofjail.assistant.model.removeProgressionObjective
-import com.landsofjail.assistant.model.upsertProgressionObjective
-import com.landsofjail.assistant.model.sourcedPrerequisitesForRange
+
 
 private val progressionDomains = listOf(
     ProgressionDomain.BUILDING,
