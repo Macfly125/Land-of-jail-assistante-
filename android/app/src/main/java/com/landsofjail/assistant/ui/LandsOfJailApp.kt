@@ -2870,16 +2870,23 @@ fun LandsOfJailAssistantApp(
 
         // Deux lectures complémentaires : OCR local ML Kit et vision Gemini en ligne.
         // L'analyse distante est tentée même si le décodage local échoue.
-        val localImage = runCatching {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream)
-            }
-        }.getOrNull()
+        // Le décodage d'une image volumineuse ne doit jamais bloquer le fil UI.
+        val localImage = withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream)
+                }
+            }.getOrNull()
+        }
 
+        // ML Kit travaille de façon asynchrone ; isoler son orchestration du fil UI
+        // évite aussi que les traitements de préparation ne perturbent Compose.
         val ocrResult = if (localImage != null) {
             try {
                 onProgress(20)
-                LandsOfJailOcrParser.recognizeBitmapDetailed(localImage)
+                withContext(Dispatchers.Default) {
+                    LandsOfJailOcrParser.recognizeBitmapDetailed(localImage)
+                }
             } catch (_: Throwable) {
                 null
             } finally {
