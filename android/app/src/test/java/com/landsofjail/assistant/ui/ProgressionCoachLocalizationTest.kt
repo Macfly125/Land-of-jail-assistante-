@@ -1,5 +1,7 @@
 package com.landsofjail.assistant.ui
 
+import com.landsofjail.assistant.model.AppLanguage
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,6 +13,14 @@ class ProgressionCoachLocalizationTest {
         val candidates = listOf(File(relativePath), File("android/app/$relativePath"))
         return candidates.firstOrNull { it.isFile }?.readText()
             ?: error("Cannot locate ProgressionCoachScreen.kt for localization audit")
+    }
+
+    @Test
+    fun japaneseAndKoreanProgressionLabelsAreNative() {
+        assertEquals("食料", progressionNativeLabel(AppLanguage.JA, "Food"))
+        assertEquals("식량", progressionNativeLabel(AppLanguage.KO, "Food"))
+        assertEquals("Forticlad研究所", progressionNativeLabel(AppLanguage.JA, "Forticlad Lab"))
+        assertEquals("Forticlad 연구소", progressionNativeLabel(AppLanguage.KO, "Forticlad Lab"))
     }
 
     @Test
