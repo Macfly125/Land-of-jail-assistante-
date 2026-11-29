@@ -86,7 +86,42 @@ private fun localizedUiText(
     AppLanguage.RU -> ru
     AppLanguage.ZH -> zh
     AppLanguage.IT -> it
-    AppLanguage.JA, AppLanguage.KO -> en
+    AppLanguage.JA -> mapOf(
+        "Choisir la langue" to "言語を選択", "Langue de l’application" to "アプリの言語",
+        "Déconnexion" to "ログアウト", "Se déconnecter" to "ログアウト",
+        "Confirmer la déconnexion" to "ログアウトの確認",
+        "Veux-tu vraiment te déconnecter de ce compte ?" to "このアカウントからログアウトしますか？",
+        "Déconnexion effectuée. Tu peux maintenant choisir un autre compte." to "ログアウトしました。別のアカウントを選択できます。",
+        "Déconnexion impossible." to "ログアウトできませんでした。",
+        "Actualiser" to "更新", "Adresse e-mail" to "メールアドレス",
+        "Mot de passe (8 caractères minimum)" to "パスワード（8文字以上）",
+        "Pseudo dans Land of Jail" to "Land of Jailのプレイヤー名",
+        "Serveur (ex. 311)" to "サーバー（例：311）",
+        "Tag de l'alliance" to "同盟タグ", "Ton rang actuel" to "現在のランク",
+        "Créer un compte" to "アカウントを作成", "J'ai déjà un compte" to "すでにアカウントを持っています",
+        "Renvoyer l'e-mail de confirmation" to "確認メールを再送信",
+        "Session actualisée." to "セッションを更新しました。",
+        "Actualisation impossible." to "更新できませんでした。",
+        "Compte connecté." to "ログインしました。", "Une erreur est survenue." to "エラーが発生しました。"
+    )[fr] ?: en
+    AppLanguage.KO -> mapOf(
+        "Choisir la langue" to "언어 선택", "Langue de l’application" to "앱 언어",
+        "Déconnexion" to "로그아웃", "Se déconnecter" to "로그아웃",
+        "Confirmer la déconnexion" to "로그아웃 확인",
+        "Veux-tu vraiment te déconnecter de ce compte ?" to "이 계정에서 로그아웃하시겠습니까?",
+        "Déconnexion effectuée. Tu peux maintenant choisir un autre compte." to "로그아웃했습니다. 이제 다른 계정을 선택할 수 있습니다.",
+        "Déconnexion impossible." to "로그아웃할 수 없습니다.",
+        "Actualiser" to "새로고침", "Adresse e-mail" to "이메일 주소",
+        "Mot de passe (8 caractères minimum)" to "비밀번호(8자 이상)",
+        "Pseudo dans Land of Jail" to "Land of Jail 게임 닉네임",
+        "Serveur (ex. 311)" to "서버(예: 311)",
+        "Tag de l'alliance" to "동맹 태그", "Ton rang actuel" to "현재 직급",
+        "Créer un compte" to "계정 만들기", "J'ai déjà un compte" to "이미 계정이 있습니다",
+        "Renvoyer l'e-mail de confirmation" to "확인 이메일 다시 보내기",
+        "Session actualisée." to "세션이 새로고침되었습니다.",
+        "Actualisation impossible." to "새로고침할 수 없습니다.",
+        "Compte connecté." to "로그인되었습니다.", "Une erreur est survenue." to "오류가 발생했습니다."
+    )[fr] ?: en
 }
 
 
