@@ -2403,7 +2403,8 @@ fun LandsOfJailAssistantApp(
                                     val label = when (lang) {
                                         AppLanguage.FR -> "Français"
                                         AppLanguage.EN -> "English"
-                                        AppLanguage.JA, AppLanguage.KO -> "English"
+                                        AppLanguage.JA -> "日本語"
+                                        AppLanguage.KO -> "한국어"
                                         AppLanguage.DE -> "Deutsch"
                                         AppLanguage.TR -> "Türkçe"
                                         AppLanguage.RU -> "Русский"
@@ -2917,7 +2918,8 @@ private fun LanguageSelectorRow(
                 val label = when (lang) {
                     AppLanguage.FR -> "Français"
                     AppLanguage.EN -> "English"
-                    AppLanguage.JA, AppLanguage.KO -> "English"
+                    AppLanguage.JA -> "日本語"
+                    AppLanguage.KO -> "한국어"
                     AppLanguage.DE -> "Deutsch"
                     AppLanguage.TR -> "Türkçe"
                     AppLanguage.RU -> "Русский"
