@@ -30,7 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.landsofjail.assistant.model.AppLanguage
 
-private fun progressionNativeLabel(language: AppLanguage, english: String): String {
+internal fun progressionNativeLabel(language: AppLanguage, english: String): String {
     val japanese = mapOf(
         "Food" to "食料", "Wood" to "木材", "Gasoline" to "ガソリン", "Steel" to "鋼材",
         "Troop quantity" to "兵士数", "unconfirmed" to "未確認", "unknown" to "不明",
