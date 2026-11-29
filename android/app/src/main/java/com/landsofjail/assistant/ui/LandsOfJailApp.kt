@@ -3080,7 +3080,9 @@ fun LandsOfJailAssistantApp(
             errorMessage = null
             try {
                 val ocrResult = runCatching {
-                    LandsOfJailOcrParser.recognizeBitmapDetailed(payload.bitmap)
+                    withContext(Dispatchers.Default) {
+                        LandsOfJailOcrParser.recognizeBitmapDetailed(payload.bitmap)
+                    }
                 }.getOrNull()
                 val ocrRaw = ocrResult?.text.orEmpty()
                 singleAnalysisPercent = 50
