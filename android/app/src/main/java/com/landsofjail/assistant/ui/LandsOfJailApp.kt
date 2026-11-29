@@ -3012,7 +3012,9 @@ fun LandsOfJailAssistantApp(
         val baseIndex = analysisQueue.size
         val added = uris.mapIndexed { idx, uri ->
             AndroidQueuedUri(
-                id = "${System.currentTimeMillis()}-${baseIndex + idx}",
+                // A timestamp plus queue size can collide when batches are added
+                // quickly or the visible queue is cleared while work is still active.
+                id = UUID.randomUUID().toString(),
                 uri = uri,
                 label = uri.lastPathSegment ?: "Capture #${baseIndex + idx + 1}",
                 progress = 0,
