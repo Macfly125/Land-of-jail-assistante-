@@ -274,6 +274,7 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
                 .replace("dégâts", "danni")
                 .replace("fragments", "frammenti")
                 .replace("puces", "chip")
+                .replace("robots", "robot")
                 .replace("robot", "robot")
         } else {
             suffix
@@ -283,6 +284,7 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
                 .replace("dégâts", "урон")
                 .replace("fragments", "фрагментов")
                 .replace("puces", "жетонов")
+                .replace("robots", "роботов")
                 .replace("robot", "робота")
         }
         val translated = (if (italian) prefix.second else prefix.third) + localizedSuffix
