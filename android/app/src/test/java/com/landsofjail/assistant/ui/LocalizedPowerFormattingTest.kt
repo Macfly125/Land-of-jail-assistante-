@@ -92,6 +92,15 @@ class LocalizedPowerFormattingTest {
     }
 
     @Test
+    fun russianRobotCountsUseCorrectPluralForms() {
+        assertEquals("Требуется: 1 робот", localizedDynamicUiText(AppLanguage.RU, "Requis : 1 robot", "Required: 1 robot"))
+        assertEquals("Требуется: 2 робота", localizedDynamicUiText(AppLanguage.RU, "Requis : 2 robots", "Required: 2 robots"))
+        assertEquals("Требуется: 4 робота", localizedDynamicUiText(AppLanguage.RU, "Requis : 4 robots", "Required: 4 robots"))
+        assertEquals("Требуется: 5 роботов", localizedDynamicUiText(AppLanguage.RU, "Requis : 5 robots", "Required: 5 robots"))
+        assertEquals("Требуется: 21 робот", localizedDynamicUiText(AppLanguage.RU, "Requis : 21 robots", "Required: 21 robots"))
+    }
+
+    @Test
     fun italianAndRussianTranslateStaticBuildingGuidance() {
         assertEquals(
             "Livello QG / prigione da rilevare",
