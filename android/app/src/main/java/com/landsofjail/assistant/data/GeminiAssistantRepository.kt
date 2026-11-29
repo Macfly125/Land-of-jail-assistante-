@@ -488,14 +488,14 @@ class GeminiAssistantRepository(
         val heroNames = heroes.map { it.nom.trim() }.filter { it.isNotBlank() }.distinct()
         val tacticalBase = mode.briefFor(language)
         val synthText = when (language) {
-            AppLanguage.FR -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
-            AppLanguage.TR -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
-            AppLanguage.RU -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
-            AppLanguage.ZH -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
-            AppLanguage.DE -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
-            AppLanguage.EN -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
-            AppLanguage.IT -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
-            AppLanguage.JA, AppLanguage.KO -> "$modeLabel (${playerRole.labelFr}) — $tacticalBase"
+            AppLanguage.FR -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
+            AppLanguage.TR -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
+            AppLanguage.RU -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
+            AppLanguage.ZH -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
+            AppLanguage.DE -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
+            AppLanguage.EN -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
+            AppLanguage.IT -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
+            AppLanguage.JA, AppLanguage.KO -> "$modeLabel (${playerRole.labelFor(language)}) — $tacticalBase"
         }
 
         val compText = if (heroNames.isNotEmpty()) {
@@ -507,7 +507,8 @@ class GeminiAssistantRepository(
                 AppLanguage.DE -> "Erkannte Helden: ${heroNames.joinToString(", ")}."
                 AppLanguage.EN -> "Detected heroes: ${heroNames.joinToString(", ")}."
                 AppLanguage.IT -> "Detected heroes: ${heroNames.joinToString(", ")}."
-                AppLanguage.JA, AppLanguage.KO -> "Detected heroes: ${heroNames.joinToString(", ")}."
+                AppLanguage.JA -> "検出された英雄：${heroNames.joinToString(", ")}。"
+                AppLanguage.KO -> "감지된 영웅: ${heroNames.joinToString(", ")}."
             }
         } else {
             noHeroesWarning(language)
@@ -531,7 +532,8 @@ class GeminiAssistantRepository(
                         AppLanguage.DE -> "ERSATZMODUS: Allgemeine Hinweise aus externen Guides. Die Eignung für Ihr Event, Ihren Server und Ihre Helden wurde nicht geprüft. Nicht als garantiert optimale Aufstellung verstehen."
                         AppLanguage.EN -> "FALLBACK MODE: Generic advice from external guides. Compatibility with your event, server and heroes has not been verified. Do not treat this as a guaranteed optimal lineup."
                         AppLanguage.IT -> "FALLBACK MODE: Generic advice from external guides. Compatibility with your event, server and heroes has not been verified. Do not treat this as a guaranteed optimal lineup."
-                        AppLanguage.JA, AppLanguage.KO -> "FALLBACK MODE: Generic advice from external guides. Compatibility with your event, server and heroes has not been verified. Do not treat this as a guaranteed optimal lineup."
+                        AppLanguage.JA -> "代替モード：外部ガイドに基づく一般的な助言です。現在のイベント、サーバー、英雄との適合性は確認されていません。最適編成を保証するものではありません。"
+                        AppLanguage.KO -> "대체 모드: 외부 가이드에서 가져온 일반 조언입니다. 현재 이벤트, 서버 및 영웅과의 적합성은 확인되지 않았습니다. 최적 편성으로 보장되지 않습니다."
                     }
                 )
                 if (heroNames.isEmpty()) add(noHeroesWarning(language))
@@ -544,7 +546,8 @@ class GeminiAssistantRepository(
                         AppLanguage.DE -> "Ersatzmodus: Profil-Roboter sind gespeichert, können ohne Analyse der Eventregeln aber nicht zuverlässig bewertet werden."
                         AppLanguage.EN -> "Fallback mode: profile robots are saved, but cannot be reliably ranked without analyzing the event rules."
                         AppLanguage.IT -> "Fallback mode: profile robots are saved, but cannot be reliably ranked without analyzing the event rules."
-                        AppLanguage.JA, AppLanguage.KO -> "Fallback mode: profile robots are saved, but cannot be reliably ranked without analyzing the event rules."
+                        AppLanguage.JA -> "代替モード：プロフィールのロボットは保存されていますが、イベントルールを分析しない限り、信頼できる順位付けはできません。"
+                        AppLanguage.KO -> "대체 모드: 프로필 로봇은 저장되어 있지만 이벤트 규칙을 분석하지 않으면 신뢰할 수 있게 순위를 정할 수 없습니다."
                     }
                 )
             },
@@ -617,7 +620,8 @@ class GeminiAssistantRepository(
         AppLanguage.DE -> "Noch keine Helden gescannt: Tippe auf der Heldenseite auf « Scannen »."
         AppLanguage.EN -> "No heroes scanned yet: tap « Scan screen » on your Heroes screen."
         AppLanguage.IT -> "No heroes scanned yet: tap « Scan screen » on your Heroes screen."
-        AppLanguage.JA, AppLanguage.KO -> "No heroes scanned yet: tap « Scan screen » on your Heroes screen."
+        AppLanguage.JA -> "英雄はまだスキャンされていません。英雄画面で「画面を分析」をタップしてください。"
+        AppLanguage.KO -> "아직 영웅을 스캔하지 않았습니다. 영웅 화면에서 ‘화면 분석’을 누르세요."
     }
 
     private fun cleanHtml(input: String): String =
