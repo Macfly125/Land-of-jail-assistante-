@@ -1,6 +1,7 @@
 package com.landsofjail.assistant.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppLanguageTest {
@@ -24,6 +25,14 @@ class AppLanguageTest {
         assertEquals("집결 지휘관", PlayerRole.LEADER_RALLIEMENT.labelFor(AppLanguage.KO))
         assertEquals("試練の檻", AdviceMode.TRIAL_CAGE.titleFor(AppLanguage.JA))
         assertEquals("시련의 우리", AdviceMode.TRIAL_CAGE.titleFor(AppLanguage.KO))
+    }
+
+    @Test
+    fun eventAdviceAndAllianceRanksAreTranslatedForJapaneseAndKorean() {
+        assertTrue(AdviceMode.TRIAL_CAGE.briefFor(AppLanguage.JA).contains("ダメージ競争"))
+        assertTrue(AdviceMode.TRIAL_CAGE.briefFor(AppLanguage.KO).contains("피해량 경쟁"))
+        assertEquals("R4 · 幹部", AllianceRank.R4.labelFor(AppLanguage.JA))
+        assertEquals("R4 · 장교", AllianceRank.R4.labelFor(AppLanguage.KO))
     }
 
     @Test
