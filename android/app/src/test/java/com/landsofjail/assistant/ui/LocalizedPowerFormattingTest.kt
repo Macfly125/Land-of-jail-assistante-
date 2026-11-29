@@ -124,4 +124,29 @@ class LocalizedPowerFormattingTest {
         )
     }
 
+
+    @Test
+    fun productionUiTextResolverSelectsItalianRussianAndFrenchValues() {
+        val fr = "Prochain objectif bâtiment : niveau 24"
+        val en = "Next building goal: level 24"
+        val de = "Nächstes Gebäudeziel: Stufe 24"
+        val tr = "Sonraki bina hedefi: seviye 24"
+        val ru = "Следующая цель здания: уровень 24"
+        val zh = "下一个建筑目标：等级 24"
+        val it = "Prossimo obiettivo edificio: livello 24"
+
+        assertEquals(
+            it,
+            localizedUiText(AppLanguage.IT, fr, en, de, tr, ru, zh, it)
+        )
+        assertEquals(
+            ru,
+            localizedUiText(AppLanguage.RU, fr, en, de, tr, ru, zh, it)
+        )
+        assertEquals(
+            fr,
+            localizedUiText(AppLanguage.FR, fr, en, de, tr, ru, zh, it)
+        )
+    }
+
 }
