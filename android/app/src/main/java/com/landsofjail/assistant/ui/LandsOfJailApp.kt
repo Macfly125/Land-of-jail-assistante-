@@ -1589,7 +1589,10 @@ fun LandsOfJailAssistantApp(
         incoming.forEach { raw ->
             val robotName = raw.nom.trim()
             if (robotName.isBlank()) return@forEach
-            val existingIndex = merged.indexOfFirst { it.nom.equals(robotName, ignoreCase = true) }
+            val robotIdentity = canonicalRobotIdentity(robotName)
+            val existingIndex = merged.indexOfFirst {
+                canonicalRobotIdentity(it.nom) == robotIdentity
+            }
             val candidateFields = if (raw.incertain && raw.champsIncertains.isEmpty()) {
                 robotFields
             } else raw.champsIncertains.map { it.trim().lowercase() }.toSet()
