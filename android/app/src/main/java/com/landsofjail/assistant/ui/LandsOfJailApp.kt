@@ -9153,7 +9153,32 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                             Text(localizedAppText(localizedAppText("Pré-analyse IA : ${item.aiSummary}")), style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    if (item.developerReply.isNotBlank()) {
+                    if (item.replyHistory.isNotEmpty()) {
+                        Text(localizedAppText(localizedAppText("Historique des réponses")), fontWeight = FontWeight.SemiBold, color = Color(0xFFFFC18A))
+                        item.replyHistory.forEachIndexed { replyIndex, historicalReply ->
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    localizedAppText(localizedAppText("Réponse du développeur #${replyIndex + 1}")),
+                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                                TranslatedIdeaText(
+                                    originalText = historicalReply.text,
+                                    sourceLanguage = historicalReply.language,
+                                    targetLanguage = currentLang,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    historicalReply.createdAt,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    } else if (item.developerReply.isNotBlank()) {
                         Text(localizedAppText(localizedAppText("Réponse du développeur")), fontWeight = FontWeight.SemiBold, color = Color(0xFFFFC18A))
                         TranslatedIdeaText(
                             originalText = item.developerReply,
