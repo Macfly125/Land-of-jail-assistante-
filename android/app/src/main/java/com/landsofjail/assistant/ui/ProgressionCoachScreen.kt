@@ -1109,6 +1109,43 @@ fun ProgressionCoachScreen(
                             zh = "当前等级：${savedCurrentLevel?.toString() ?: "未知"} · 目标：${goal.targetLevel}",
                             it = "Livello attuale: ${savedCurrentLevel?.toString() ?: "sconosciuto"} · Obiettivo: ${goal.targetLevel}"
                         ))
+                        if (goal.domain == ProgressionDomain.BUILDING) {
+                            val observation = profile.latestBuildingObservation(goal.targetId)
+                            if (observation != null) {
+                                Text(text(
+                                    fr = "Capture détectée : niveau ${observation.level} (non confirmé).",
+                                    en = "Capture detected: level ${observation.level} (unconfirmed).",
+                                    de = "Erkannt: Level ${observation.level} (unbestätigt).",
+                                    tr = "Ekran görüntüsü: ${observation.level}. seviye (doğrulanmadı).",
+                                    ru = "На снимке обнаружен уровень ${observation.level} (не подтверждён).",
+                                    zh = "截图识别等级：${observation.level}（未确认）。",
+                                    it = "Livello rilevato: ${observation.level} (non confermato)."
+                                ), style = MaterialTheme.typography.bodySmall)
+                                Button(onClick = {
+                                    val now = System.currentTimeMillis()
+                                    val confirmed = ProgressionLevelRecord(
+                                        canonicalProgressionBuildingId(goal.targetId),
+                                        observation.level,
+                                        true,
+                                        now
+                                    )
+                                    profile = profile.copy(
+                                        levels = profile.levels + confirmed,
+                                        updatedAtEpochMillis = now
+                                    )
+                                }) {
+                                    Text(text(
+                                        fr = "Confirmer le niveau détecté",
+                                        en = "Confirm detected level",
+                                        de = "Erkanntes Level bestätigen",
+                                        tr = "Algılanan seviyeyi doğrula",
+                                        ru = "Подтвердить обнаруженный уровень",
+                                        zh = "确认识别等级",
+                                        it = "Conferma il livello rilevato"
+                                    ))
+                                }
+                            }
+                        }
                         if (goal.isPrimary) Text(text(fr = "Objectif principal", en = "Primary goal", de = "Hauptziel",
                             tr = "Ana hedef", ru = "Основная цель", zh = "主要目标", it = "Obiettivo principale"),
                             color = MaterialTheme.colorScheme.primary)
