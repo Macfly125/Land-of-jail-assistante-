@@ -371,4 +371,81 @@ class ProgressionPlayerProfileTest {
         }
     }
 
+
+    @Test
+    fun buildingAliasesConnectOcrIdsToProgressionGoalIds() {
+        assertEquals("warehouse", canonicalProgressionBuildingId("inventory"))
+        assertEquals("warehouse", canonicalProgressionBuildingId("Entrepôt"))
+        assertEquals("infirmary", canonicalProgressionBuildingId("medical_station"))
+        assertEquals("communication_center", canonicalProgressionBuildingId("comms"))
+        assertEquals("command_center", canonicalProgressionBuildingId("command_center"))
+        assertEquals("gate", canonicalProgressionBuildingId("Porte"))
+        assertEquals("kitchen", canonicalProgressionBuildingId("cuisine"))
+        assertEquals("cell", canonicalProgressionBuildingId("cellule"))
+        assertEquals("factory", canonicalProgressionBuildingId("usine"))
+        // A generic barracks label must not be assigned to one troop type.
+        assertEquals("barracks", canonicalProgressionBuildingId("barracks"))
+    }
+
+    @Test
+    fun mergingBuildingObservationsNeverPromotesThemOrRewritesOtherIds() {
+        val existing = listOf(
+            ProgressionLevelRecord("ADA", 12, true, 100L),
+            ProgressionLevelRecord("warden_office", 15, true, 200L)
+        )
+        val observed = listOf(
+            ProgressionLevelRecord("warehouse", 9, true, 300L)
+        )
+
+        val merged = mergeProgressionLevelObservations(existing, observed)
+
+        assertEquals("ADA", merged.first { it.itemId == "ADA" }.itemId)
+        assertEquals(12, ProgressionPlayerProfile(profileId = "p", levels = merged).confirmedLevel("ADA"))
+        assertEquals(15, ProgressionPlayerProfile(profileId = "p", levels = merged).confirmedBuildingLevel("warden_office"))
+        assertEquals(false, merged.single { it.itemId == "warehouse" }.confirmed)
+        assertNull(ProgressionPlayerProfile(profileId = "p", levels = merged).confirmedBuildingLevel("warehouse"))
+    }
+
+    @Test
+    fun latestBuildingObservationIsSuggestedButRequiresExplicitConfirmation() {
+        val merged = mergeProgressionLevelObservations(
+            listOf(ProgressionLevelRecord("gate", 8, false, 100L)),
+            listOf(ProgressionLevelRecord("porte", 9, false, 200L))
+        )
+        val profile = ProgressionPlayerProfile(profileId = "p", levels = merged)
+
+        assertEquals(9, profile.latestBuildingObservation("gate")?.level)
+        assertNull(profile.confirmedBuildingLevel("gate"))
+
+        val confirmed = profile.copy(levels = profile.levels + ProgressionLevelRecord("gate", 9, true, 300L))
+        assertEquals(9, confirmed.confirmedBuildingLevel("porte"))
+    }
+
+    @Test
+    fun conflictingLatestBuildingObservationsRemainAmbiguous() {
+        val profile = ProgressionPlayerProfile(
+            profileId = "p",
+            levels = listOf(
+                ProgressionLevelRecord("warehouse", 8, false, 500L),
+                ProgressionLevelRecord("inventory", 9, false, 500L)
+            )
+        )
+
+        assertNull(profile.latestBuildingObservation("inventory"))
+        assertNull(profile.confirmedBuildingLevel("warehouse"))
+    }
+
+    @Test
+    fun newerUnconfirmedBuildingObservationDoesNotReplaceConfirmedLevel() {
+        val profile = ProgressionPlayerProfile(
+            profileId = "p",
+            levels = listOf(
+                ProgressionLevelRecord("gate", 8, true, 100L),
+                ProgressionLevelRecord("porte", 11, false, 300L)
+            )
+        )
+
+        assertEquals(8, profile.confirmedBuildingLevel("gate"))
+        assertEquals(11, profile.latestBuildingObservation("gate")?.level)
+    }
 }
