@@ -8895,8 +8895,9 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     fun refresh() {
         scope.launch {
             loading = true
-            auth.isAppDeveloper().onSuccess { isDeveloper = it }
-            auth.fetchAppImprovementRequests(includeAuthorNames = isDeveloper).onSuccess { updated ->
+            val developerAccess = auth.isAppDeveloper().getOrDefault(false)
+            isDeveloper = developerAccess
+            auth.fetchAppImprovementRequests(includeAuthorNames = developerAccess).onSuccess { updated ->
                 if (!isDeveloper) {
                     updated.forEach { request ->
                         val key = "improvement_status_${request.id}"
