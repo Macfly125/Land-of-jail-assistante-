@@ -36,7 +36,7 @@ object OnDeviceIdeaTranslator {
         }
     }
 
-    private fun mlKitLanguage(code: String): String? = when (code.lowercase()) {
+    internal fun mlKitLanguage(code: String): String? = when (code.lowercase()) {
         "zh-cn", "zh" -> TranslateLanguage.CHINESE
         "fr" -> TranslateLanguage.FRENCH
         "it" -> TranslateLanguage.ITALIAN
