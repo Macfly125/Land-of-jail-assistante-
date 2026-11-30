@@ -42,4 +42,15 @@ class AppLanguageTest {
         assertEquals(true, ResourceNameMatcher.matchesWardenCost("강철", "steel"))
         assertEquals(true, ResourceNameMatcher.matchesWardenCost("휘발유", "gasoline"))
     }
+    @Test
+    fun italianEventTitlesAreNotFallingBackToEnglish() {
+        assertEquals("Gabbia di prova", AdviceMode.TRIAL_CAGE.titleFor(AppLanguage.IT))
+        assertEquals("Scontro cristallino", AdviceMode.CRYSTAL_CLASH.titleFor(AppLanguage.IT))
+        assertEquals("Conquista del Mare di Sabbia", AdviceMode.SANDSEA_CONQUEST.titleFor(AppLanguage.IT))
+        assertEquals("SvS / Onore supremo", AdviceMode.SVS.titleFor(AppLanguage.IT))
+        assertEquals("Ondata di caos", AdviceMode.TURMOIL_SURGE.titleFor(AppLanguage.IT))
+        assertEquals("Cacciatore d’oro", AdviceMode.GOLD_HUNTER.titleFor(AppLanguage.IT))
+        assertEquals("Legione dei gorilla", AdviceMode.GORILLA_LEGION.titleFor(AppLanguage.IT))
+    }
+
 }
