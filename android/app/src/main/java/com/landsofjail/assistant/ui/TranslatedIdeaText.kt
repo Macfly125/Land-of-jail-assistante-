@@ -41,6 +41,9 @@ internal fun TranslatedIdeaText(
         sourceLanguage,
         targetCode
     ) {
+        // Never keep a previous proposal's translated text while a new
+        // source/target pair is being translated.
+        value = IdeaTranslationState(originalText, false)
         value = if (sourceLanguage == targetCode) {
             IdeaTranslationState(originalText, false)
         } else {
