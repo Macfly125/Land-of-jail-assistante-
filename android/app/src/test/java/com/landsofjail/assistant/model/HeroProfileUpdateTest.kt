@@ -127,4 +127,34 @@ class HeroProfileUpdateTest {
         )
         assertEquals(listOf("puissancehero"), unresolvedHeroFields(previous, fresh))
     }
+    @Test
+    fun sameSkillLabelInDifferentCategoriesRemainsSeparate() {
+        val merged = mergeHeroSkills(
+            listOf(
+                HeroSkill("Power", "5", "Bonus de guerre", "war"),
+                HeroSkill("Power", "3", "Bonus d'arrestation", "arrest")
+            ),
+            emptyList()
+        )
+
+        assertEquals(2, merged.size)
+        assertEquals(listOf("war", "arrest"), merged.map { it.type })
+        assertEquals(listOf("5", "3"), merged.map { it.niveau })
+    }
+
+    @Test
+    fun uncertainUntypedSkillDoesNotAttachToAnArbitraryCategory() {
+        val merged = mergeHeroSkills(
+            listOf(
+                HeroSkill("Power", "5", "Bonus de guerre", "war"),
+                HeroSkill("Power", "3", "Bonus d'arrestation", "arrest")
+            ),
+            listOf(HeroSkill("Power", "9", type = "inconnu", incertain = true))
+        )
+
+        assertEquals(3, merged.size)
+        assertEquals(listOf("war", "arrest", "inconnu"), merged.map { it.type })
+        assertEquals(true, merged.last().incertain)
+    }
+
 }
