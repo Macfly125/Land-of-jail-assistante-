@@ -128,3 +128,29 @@ Un second essai local a été exécuté avec Tesseract 5.5.0 sur des recadrages 
 - Le prochain essai doit comparer des prétraitements locaux (contraste, séparation du fond, seuil adaptatif et recadrage serré) sur les trois zones qui échouent, sans modifier les valeurs attendues.
 
 Ces résultats proviennent du binaire Tesseract 5.5.0 de l'environnement d'analyse, pas de Tesseract4Android. Ils ne constituent ni un test Android ni une validation de la fonction russe dans l'application.
+
+## Correction et essai de prétraitement contrôlé (30 novembre 2026)
+
+Une nouvelle exécution a été faite sur le fichier original présent dans l'environnement de travail, avec les mêmes zones source et une grille de prétraitements plus large. Cette mesure corrige certaines conclusions trop catégoriques de la baseline précédente : le bois `185.5M` est bien reconnu exactement dans au moins un réglage, et les résultats dépendent fortement du PSM et du prétraitement.
+
+Paramètres communs : Tesseract 5.5.0, LSTM (`--oem 1`), agrandissement ×4 par interpolation bicubique, whitelist `0123456789.,BMK`. Variantes : niveaux de gris, CLAHE, accentuation, seuillage Otsu et seuillage adaptatif gaussien (blocs 21/31/41), chacune testée avec PSM 7, 8 et 13.
+
+| Zone | Attendu | Résultats exacts observés |
+|---|---:|---|
+| Billets | `2.2B` | Aucun des 21 essais |
+| Récipient bleu | `166.2M` | Gris/PSM 8 et 13 ; CLAHE/PSM 7 ; accentuation/PSM 8 et 13 |
+| Bois | `185.5M` | Gris/PSM 7 ; accentuation/PSM 8 et 13 |
+| Lingot gris | `5.7M` | Aucun des 21 essais |
+| Baril rouge | `819.7K` | Aucun des 21 essais avec cette grille ×4 ; la baseline antérieure avait rapporté une réussite isolée en ×3/PSM 7, à reproduire |
+| Diamants | `128,792` | Gris/CLAHE PSM 7, 8 et 13 ; accentuation PSM 8 et 13 |
+| Puissance | `274,403,642` | 12 essais exacts : gris, CLAHE, accentuation et Otsu, chacun avec PSM 7, 8 et 13 |
+
+### Décision après l'essai
+
+- Ne pas imposer un seuillage global : Otsu a préservé le badge de puissance, mais n'a pas récupéré les petits compteurs.
+- Conserver le prétraitement par zone : la même variante n'est pas optimale pour chaque compteur.
+- Le bois `185.5M` est lisible avec un réglage adapté ; il ne doit plus être classé comme échec absolu.
+- Billets `2.2B` et lingot `5.7M` restent non reconnus exactement dans cette grille ; le baril `819.7K` doit être reproduit avec le réglage ×3 signalé précédemment.
+- La prochaine piste est de séparer proprement le texte du fond et de tester des recadrages avec marges contrôlées, sans réduire la taille des caractères ni couper les glyphes.
+
+Les résultats restent ceux de Tesseract 5.5.0 dans l'environnement d'analyse. Ils ne valident pas Tesseract4Android, ne prouvent pas les performances sur OnePlus 8 Pro et ne justifient pas encore une modification du moteur Android.
