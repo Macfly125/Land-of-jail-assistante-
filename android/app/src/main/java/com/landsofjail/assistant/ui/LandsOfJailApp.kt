@@ -8889,7 +8889,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
         scope.launch {
             loading = true
             auth.isAppDeveloper().onSuccess { isDeveloper = it }
-            auth.fetchAppImprovementRequests().onSuccess { updated ->
+            auth.fetchAppImprovementRequests(includeAuthorNames = isDeveloper).onSuccess { updated ->
                 if (!isDeveloper) {
                     updated.forEach { request ->
                         val key = "improvement_status_${request.id}"
@@ -9044,7 +9044,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                     Text(categoryLabels[item.category] ?: item.category, style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFC18A))
                     Text(item.description, style = MaterialTheme.typography.bodySmall)
                     if (isDeveloper) {
-                        Text(localizedAppText(localizedAppText("Compte joueur : ${item.userId.take(8)}")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(localizedAppText(localizedAppText("Joueur : ${item.authorName}")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (item.aiSummary.isNotBlank()) {
                             Text(localizedAppText(localizedAppText("Pré-analyse IA : ${item.aiSummary}")), style = MaterialTheme.typography.bodySmall)
                         }
