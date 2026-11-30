@@ -65,14 +65,27 @@ internal fun TranslatedIdeaText(
         if (sourceLanguage != targetCode) {
             TextButton(onClick = { showOriginal = !showOriginal }) {
                 Text(
-                    if (showOriginal) "Afficher la traduction" else "Voir le texte original",
+                    if (showOriginal) {
+                        localizedUiText(targetLanguage, "Afficher la traduction", "Show translation", "Übersetzung anzeigen", "Çeviriyi göster", "Показать перевод", "显示译文", "Mostra traduzione")
+                    } else {
+                        localizedUiText(targetLanguage, "Voir le texte original", "Show original text", "Originaltext anzeigen", "Orijinal metni göster", "Показать оригинал", "显示原文", "Mostra testo originale")
+                    },
                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall
                 )
             }
         }
         if (translation.failed) {
             Text(
-                text = "Traduction indisponible — texte original affiché",
+                text = localizedUiText(
+                    targetLanguage,
+                    "Traduction indisponible — texte original affiché",
+                    "Translation unavailable — showing original text",
+                    "Übersetzung nicht verfügbar — Originaltext wird angezeigt",
+                    "Çeviri kullanılamıyor — orijinal metin gösteriliyor",
+                    "Перевод недоступен — показан исходный текст",
+                    "翻译不可用 — 当前显示原文",
+                    "Traduzione non disponibile — viene mostrato il testo originale"
+                ),
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
                 color = Color(0xFFFBBF24)
             )
