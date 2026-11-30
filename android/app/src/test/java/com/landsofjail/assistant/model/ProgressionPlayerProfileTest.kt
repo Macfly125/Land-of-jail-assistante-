@@ -448,4 +448,18 @@ class ProgressionPlayerProfileTest {
         assertEquals(8, profile.confirmedBuildingLevel("gate"))
         assertEquals(11, profile.latestBuildingObservation("gate")?.level)
     }
+
+    @Test
+    fun confirmedBuildingLevelDismissesOlderOcrSuggestion() {
+        val profile = ProgressionPlayerProfile(
+            profileId = "p",
+            levels = listOf(
+                ProgressionLevelRecord("gate", 8, false, 100L),
+                ProgressionLevelRecord("gate", 8, true, 200L)
+            )
+        )
+
+        assertEquals(8, profile.confirmedBuildingLevel("gate"))
+        assertNull(profile.latestBuildingObservation("gate"))
+    }
 }
