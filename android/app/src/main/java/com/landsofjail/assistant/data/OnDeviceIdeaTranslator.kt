@@ -25,7 +25,7 @@ object OnDeviceIdeaTranslator {
         // Compare ML Kit's canonical language IDs, not raw app language tags.
         // This also avoids asking ML Kit to translate a language into itself
         // when equivalent tags use different casing or aliases.
-        if (source == target) return text
+        if (areSameLanguage(sourceLanguage, targetLanguage)) return text
 
         val translator = Translation.getClient(
             TranslatorOptions.Builder()
@@ -40,6 +40,9 @@ object OnDeviceIdeaTranslator {
             translator.close()
         }
     }
+
+    internal fun areSameLanguage(sourceCode: String, targetCode: String): Boolean =
+        mlKitLanguage(sourceCode) != null && mlKitLanguage(sourceCode) == mlKitLanguage(targetCode)
 
     internal fun mlKitLanguage(code: String): String? = when (code.lowercase()) {
         "zh-cn", "zh" -> TranslateLanguage.CHINESE
