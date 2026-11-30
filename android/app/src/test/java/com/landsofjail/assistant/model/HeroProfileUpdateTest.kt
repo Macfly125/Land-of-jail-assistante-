@@ -60,6 +60,39 @@ class HeroProfileUpdateTest {
     }
 
     @Test
+    fun uncertainSkillObservationCannotOverwriteReliableSkillData() {
+        val previous = listOf(
+            HeroSkill("War", "5", "Description confirmée", "war", "https://example.test/war.png")
+        )
+        val fresh = listOf(
+            HeroSkill(" war ", "9", "Description OCR douteuse", "inconnu", "https://example.test/uncertain.png", incertain = true, raisonIncertitude = "OCR partiel")
+        )
+
+        val merged = mergeHeroSkills(previous, fresh)
+
+        assertEquals(1, merged.size)
+        assertEquals("5", merged.single().niveau)
+        assertEquals("Description confirmée", merged.single().description)
+        assertEquals("war", merged.single().type)
+        assertEquals("https://example.test/war.png", merged.single().iconUrl)
+        assertEquals(false, merged.single().incertain)
+        assertEquals(null, merged.single().raisonIncertitude)
+    }
+
+    @Test
+    fun newUncertainSkillKeepsItsDataMarkedAsUncertain() {
+        val merged = mergeHeroSkills(
+            emptyList(),
+            listOf(HeroSkill("Arrest", "3", "À vérifier", "arrest", incertain = true))
+        )
+
+        assertEquals("3", merged.single().niveau)
+        assertEquals("À vérifier", merged.single().description)
+        assertEquals("arrest", merged.single().type)
+        assertEquals(true, merged.single().incertain)
+    }
+
+    @Test
     fun genericUncertainFreshHeroDoesNotClearPreviousFieldUncertainty() {
         val previous = HeroRecord(
             nom = "Ada",
