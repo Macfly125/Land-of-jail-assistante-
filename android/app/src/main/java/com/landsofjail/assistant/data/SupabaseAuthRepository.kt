@@ -749,8 +749,8 @@ class SupabaseAuthRepository(context: Context) {
             val requests = try {
                 loadRequests(includeIdeaMetadata = true)
             } catch (_: MissingIdeaColumnsException) {
-                // Keep the ideas screen usable until the attachment and source-language
-                // migrations are deliberately applied to the production database.
+                // Compatibility fallback for older deployments that have not yet
+                // received the idea metadata columns; the original text still loads safely.
                 loadRequests(includeIdeaMetadata = false)
             }
             if (!includeAuthorNames || requests.isEmpty()) return@runCatching requests
