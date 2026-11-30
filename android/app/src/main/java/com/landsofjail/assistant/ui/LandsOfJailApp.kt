@@ -48,6 +48,7 @@ import coil.compose.SubcomposeAsyncImageContent
 import com.landsofjail.assistant.capture.CapturedScreenPayload
 import com.landsofjail.assistant.capture.ScreenCaptureConsentActivity
 import com.landsofjail.assistant.data.GeminiAssistantRepository
+import com.landsofjail.assistant.data.OnDeviceIdeaTranslator
 import com.landsofjail.assistant.data.GameIntelSnapshot
 import com.landsofjail.assistant.data.GiftCodeRepository
 import com.landsofjail.assistant.data.GiftCodeSnapshot
