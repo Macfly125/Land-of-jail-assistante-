@@ -3987,6 +3987,7 @@ fun LandsOfJailAssistantApp(
                     )
                     AssistantTab.RESSOURCES -> ResourcesScreen(
                         currentLang, currentPower, resources, activeProfileId,
+                        analyses = analyses,
                         robots = robots,
                         eventRecords = eventRecords,
                         onSaveRobots = { robots = it },
@@ -5639,6 +5640,7 @@ private fun ResourcesScreen(
     power: PowerMetric?,
     resources: List<ResourceRecord>,
     profileId: String,
+    analyses: List<ScreenshotAnalysis>,
     robots: List<RobotRecord>,
     eventRecords: List<EventProgressRecord>,
     onSaveRobots: (List<RobotRecord>) -> Unit,
