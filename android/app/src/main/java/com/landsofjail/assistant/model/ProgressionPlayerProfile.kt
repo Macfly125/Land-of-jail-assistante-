@@ -130,9 +130,16 @@ fun ProgressionPlayerProfile.latestBuildingObservation(itemId: String): Progress
     }
     if (observations.isEmpty()) return null
     val latestTimestamp = observations.maxOf { it.updatedAtEpochMillis }
-    return observations.filter { it.updatedAtEpochMillis == latestTimestamp }
+    val latest = observations.filter { it.updatedAtEpochMillis == latestTimestamp }
         .distinctBy { it.level }
-        .singleOrNull()
+        .singleOrNull() ?: return null
+    val confirmedTimestamp = levels.asSequence()
+        .filter { it.confirmed && canonicalProgressionBuildingId(it.itemId) == key }
+        .maxOfOrNull { it.updatedAtEpochMillis }
+    // Once the player confirms this level, do not keep offering the same old
+    // OCR hint. A later capture can still produce a fresh suggestion.
+    if (confirmedTimestamp != null && confirmedTimestamp >= latest.updatedAtEpochMillis) return null
+    return latest
 }
 
 fun ProgressionPlayerProfile.confirmedBuildingLevel(itemId: String): Int? {
