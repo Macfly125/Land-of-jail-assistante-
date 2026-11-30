@@ -31,6 +31,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import java.util.concurrent.TimeUnit
 import java.net.URLEncoder
+import java.util.UUID
 
 /**
  * Supabase email/password authentication.
@@ -761,7 +762,7 @@ class SupabaseAuthRepository(context: Context) {
                 "image/png" -> "png"
                 else -> "webp"
             }
-            val objectPath = "${active.user_id}/${requestId}/attachment.$extension"
+            val objectPath = "${active.user_id}/${requestId}/attachment-${UUID.randomUUID()}.$extension"
             val encodedPath = objectPath.split("/").joinToString("/") {
                 URLEncoder.encode(it, "UTF-8").replace("+", "%20")
             }
@@ -770,7 +771,7 @@ class SupabaseAuthRepository(context: Context) {
                 .header("apikey", PUBLISHABLE_KEY)
                 .header("Authorization", "Bearer ${active.access_token}")
                 .header("Content-Type", mimeType)
-                .header("x-upsert", "true")
+                .header("x-upsert", "false")
                 .post(bytes.toRequestBody(mimeType.toMediaType()))
                 .build()
             client.newCall(upload).execute().use { response ->
@@ -798,7 +799,7 @@ class SupabaseAuthRepository(context: Context) {
     suspend fun createAppImprovementAttachmentUrl(objectPath: String): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
-                require(objectPath.matches(Regex("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/attachment\\.(jpg|png|webp)"))) {
+                require(objectPath.matches(Regex("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/attachment-[0-9a-fA-F-]{36}\\.(jpg|png|webp)"))) {
                     "Chemin de photo invalide."
                 }
                 val active = refreshSession().getOrThrow()
