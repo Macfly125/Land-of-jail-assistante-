@@ -574,7 +574,7 @@ class SupabaseAuthRepository(context: Context) {
                 .header("apikey", PUBLISHABLE_KEY)
                 .header("Authorization", "Bearer ${active.access_token}")
                 .get().build()
-            client.newCall(request).execute().use { response ->
+            val requests = client.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) error(extractApiError(body, response.code))
                 json.parseToJsonElement(body).jsonArray.map { row ->
