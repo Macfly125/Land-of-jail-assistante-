@@ -8880,9 +8880,19 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var selectedPhoto by remember { mutableStateOf<Uri?>(null) }
-    var pendingPhotoRequestId by remember { mutableStateOf<String?>(null) }
-    var pendingPhotoMime by remember { mutableStateOf<String?>(null) }
-    var pendingPhotoBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var pendingPhotoRequestId by remember { mutableStateOf(prefs.getString("pending_idea_photo_request_id", null)) }
+    var pendingPhotoMime by remember { mutableStateOf(prefs.getString("pending_idea_photo_mime", null)) }
+    var pendingPhotoBytes by remember {
+        mutableStateOf(
+            pendingPhotoRequestId?.let { requestId ->
+                runCatching {
+                    File(context.filesDir, "pending_idea_photo_$requestId.bin")
+                        .takeIf { it.isFile }
+                        ?.readBytes()
+                }.getOrNull()
+            }
+        )
+    }
     var openingPhoto by remember { mutableStateOf(false) }
     var category by remember { mutableStateOf("idea") }
     var message by remember { mutableStateOf<String?>(null) }
@@ -9055,18 +9065,42 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                     ).onSuccess { requestId ->
                                         var attachmentFailed = false
                                         photoData.getOrNull()?.let { (mime, bytes) ->
+                                            val savedForRetry = runCatching {
+                                                withContext(Dispatchers.IO) {
+                                                    File(context.filesDir, "pending_idea_photo_$requestId.bin").writeBytes(bytes)
+                                                }
+                                                prefs.edit()
+                                                    .putString("pending_idea_photo_request_id", requestId)
+                                                    .putString("pending_idea_photo_mime", mime)
+                                                    .apply()
+                                                pendingPhotoRequestId = requestId
+                                                pendingPhotoMime = mime
+                                                pendingPhotoBytes = bytes
+                                                true
+                                            }.getOrDefault(false)
                                             auth.uploadAppImprovementAttachment(requestId, mime, bytes)
                                                 .onSuccess {
+                                                    File(context.filesDir, "pending_idea_photo_$requestId.bin").delete()
+                                                    prefs.edit()
+                                                        .remove("pending_idea_photo_request_id")
+                                                        .remove("pending_idea_photo_mime")
+                                                        .apply()
                                                     pendingPhotoRequestId = null
                                                     pendingPhotoMime = null
                                                     pendingPhotoBytes = null
                                                 }
                                                 .onFailure {
                                                     attachmentFailed = true
-                                                    pendingPhotoRequestId = requestId
-                                                    pendingPhotoMime = mime
-                                                    pendingPhotoBytes = bytes
-                                                    message = "Proposition envoyée, mais la photo n'a pas pu être jointe : ${it.message ?: "erreur inconnue"}"
+                                                    message = if (savedForRetry) {
+                                                        "Proposition envoyée, mais la photo n'a pas pu être jointe : ${it.message ?: "erreur inconnue"}. Tu pourras réessayer même après avoir fermé l'application."
+                                                    } else {
+                                                        "Proposition envoyée, mais la photo n'a pas pu être jointe et sa sauvegarde locale a échoué. Sélectionne à nouveau la photo pour réessayer."
+                                                    }
+                                                    if (!savedForRetry) {
+                                                        pendingPhotoRequestId = null
+                                                        pendingPhotoMime = null
+                                                        pendingPhotoBytes = null
+                                                    }
                                                     isError = true
                                                 }
                                         }
@@ -9103,6 +9137,11 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                         sending = true
                                         auth.uploadAppImprovementAttachment(requestId, mime, bytes)
                                             .onSuccess {
+                                                File(context.filesDir, "pending_idea_photo_$requestId.bin").delete()
+                                                prefs.edit()
+                                                    .remove("pending_idea_photo_request_id")
+                                                    .remove("pending_idea_photo_mime")
+                                                    .apply()
                                                 pendingPhotoRequestId = null
                                                 pendingPhotoMime = null
                                                 pendingPhotoBytes = null
