@@ -9256,7 +9256,14 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                     onClick = {
                         scope.launch {
                             reviewBusy = true
-                            auth.reviewAppImprovement(\n                                item.id,\n                                status,\n                                reply,\n                                replyLanguage = OnDeviceIdeaTranslator.resolveReplyLanguage(\n                                    item.developerReply, item.developerReplyLanguage, reply, currentLang.code\n                                )\n                            )
+                            auth.reviewAppImprovement(
+                                item.id,
+                                status,
+                                reply,
+                                replyLanguage = OnDeviceIdeaTranslator.resolveReplyLanguage(
+                                    item.developerReply, item.developerReplyLanguage, reply, currentLang.code
+                                )
+                            )
                                 .onSuccess {
                                     message = localizedUiText(currentLang, "Réponse enregistrée et visible par le joueur.", "Reply saved and visible to the player.", "Antwort gespeichert und für den Spieler sichtbar.", "Yanıt kaydedildi ve oyuncu tarafından görülebilir.", "Ответ сохранён и виден игроку.", "回复已保存，玩家可以查看。", "Risposta salvata e visibile al giocatore.")
                                     isError = false
