@@ -2799,41 +2799,19 @@ fun LandsOfJailAssistantApp(
                     incertain = fresh.incertain || initialUncertainFields.isNotEmpty()
                 )
             } else {
-                val personalFieldKeys = setOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
                 val freshUncertainFields = if (fresh.incertain && fresh.champsIncertains.isEmpty()) {
-                    personalFieldKeys
+                    setOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
                 } else fresh.champsIncertains.map { it.trim().lowercase() }.toSet()
                 val previousUncertainFields = if (previous.incertain && previous.champsIncertains.isEmpty()) {
-                    personalFieldKeys
+                    setOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
                 } else previous.champsIncertains.map { it.trim().lowercase() }.toSet()
-                fun isFieldUncertain(hero: HeroRecord, uncertainFields: Set<String>, field: String): Boolean =
-                    field in uncertainFields || (hero.incertain && uncertainFields.isEmpty())
-                fun isFieldAvailable(hero: HeroRecord, field: String): Boolean = when (field) {
-                    "niveau" -> hero.niveau != null || hero.niveauTexte.isNotBlank()
-                    "rarete" -> !hero.rarete.isNullOrBlank()
-                    "etoiles" -> !hero.etoiles.isNullOrBlank()
-                    "rolehero" -> !hero.roleHero.isNullOrBlank()
-                    "puissancehero" -> !hero.puissanceHero.isNullOrBlank()
-                    else -> false
-                }
-                fun freshFieldReliable(field: String): Boolean =
-                    !isFieldUncertain(fresh, freshUncertainFields, field)
-                fun previousFieldReliable(field: String): Boolean =
-                    !isFieldUncertain(previous, previousUncertainFields, field)
+                fun freshFieldReliable(field: String): Boolean = field !in freshUncertainFields
                 fun chooseTextField(field: String, oldValue: String?, newValue: String?): String? = when {
                     freshFieldReliable(field) && !newValue.isNullOrBlank() -> newValue
                     !oldValue.isNullOrBlank() -> oldValue
                     else -> newValue
                 }
-                val unresolvedFields = (previous.champsIncertains + fresh.champsIncertains)
-                    .map { it.trim() }
-                    .filter { it.isNotBlank() }
-                    .distinct()
-                    .filter { field ->
-                        val normalizedField = field.lowercase()
-                        !(isFieldAvailable(previous, normalizedField) && previousFieldReliable(normalizedField)) &&
-                            !(isFieldAvailable(fresh, normalizedField) && freshFieldReliable(normalizedField))
-                    }
+                val unresolvedFields = unresolvedHeroFields(previous, fresh)
                 val skills = (previous.competences + fresh.competences)
                     .filter { it.nom.isNotBlank() }
                     .groupBy { normalizedKey(it.nom) }
