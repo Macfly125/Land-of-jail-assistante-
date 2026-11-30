@@ -9119,7 +9119,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                     sending = false
                                 }
                             },
-                            enabled = !sending && title.trim().length >= 5 && description.trim().length >= 15,
+                            enabled = !sending && pendingPhotoRequestId == null && title.trim().length >= 5 && description.trim().length >= 15,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             if (sending) CircularProgressIndicator(modifier = Modifier.size(17.dp), strokeWidth = 2.dp)
