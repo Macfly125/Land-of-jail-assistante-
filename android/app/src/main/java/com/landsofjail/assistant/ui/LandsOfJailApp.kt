@@ -8882,17 +8882,8 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     var selectedPhoto by remember { mutableStateOf<Uri?>(null) }
     var pendingPhotoRequestId by remember { mutableStateOf(prefs.getString("pending_idea_photo_request_id", null)) }
     var pendingPhotoMime by remember { mutableStateOf(prefs.getString("pending_idea_photo_mime", null)) }
-    var pendingPhotoBytes by remember {
-        mutableStateOf(
-            pendingPhotoRequestId?.let { requestId ->
-                runCatching {
-                    File(context.filesDir, "pending_idea_photo_$requestId.bin")
-                        .takeIf { it.isFile }
-                        ?.readBytes()
-                }.getOrNull()
-            }
-        )
-    }
+    var pendingPhotoBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var pendingPhotoLoading by remember { mutableStateOf(pendingPhotoRequestId != null) }
     var openingPhoto by remember { mutableStateOf(false) }
     var category by remember { mutableStateOf("idea") }
     var message by remember { mutableStateOf<String?>(null) }
@@ -8906,8 +8897,27 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
         selectedPhoto = uri
     }
 
-    LaunchedEffect(pendingPhotoRequestId, pendingPhotoBytes) {
-        if (pendingPhotoRequestId != null && pendingPhotoBytes == null) {
+    LaunchedEffect(pendingPhotoRequestId) {
+        val requestId = pendingPhotoRequestId
+        if (requestId == null) {
+            pendingPhotoBytes = null
+            pendingPhotoLoading = false
+        } else {
+            pendingPhotoLoading = true
+            val restoredBytes = withContext(Dispatchers.IO) {
+                runCatching {
+                    File(context.filesDir, "pending_idea_photo_$requestId.bin")
+                        .takeIf { it.isFile }
+                        ?.readBytes()
+                }.getOrNull()
+            }
+            pendingPhotoBytes = restoredBytes
+            pendingPhotoLoading = false
+        }
+    }
+
+    LaunchedEffect(pendingPhotoRequestId, pendingPhotoBytes, pendingPhotoLoading) {
+        if (!pendingPhotoLoading && pendingPhotoRequestId != null && pendingPhotoBytes == null) {
             prefs.edit()
                 .remove("pending_idea_photo_request_id")
                 .remove("pending_idea_photo_mime")
