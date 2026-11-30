@@ -433,6 +433,33 @@ data class HeroRecord(
 )
 
 /**
+ * Returns unresolved personal fields after merging two hero observations.
+ * A generic uncertain OCR result (incertain=true, no field list) means every
+ * personal field is uncertain; that implicit uncertainty must not disappear
+ * merely because the explicit champsIncertains lists are empty.
+ */
+fun unresolvedHeroFields(previous: HeroRecord, fresh: HeroRecord): List<String> {
+    val personalFields = setOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
+    fun uncertainFields(hero: HeroRecord): Set<String> =
+        if (hero.incertain && hero.champsIncertains.isEmpty()) personalFields
+        else hero.champsIncertains.map { it.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
+    fun available(hero: HeroRecord, field: String): Boolean = when (field) {
+        "niveau" -> hero.niveau != null || hero.niveauTexte.isNotBlank()
+        "rarete" -> !hero.rarete.isNullOrBlank()
+        "etoiles" -> !hero.etoiles.isNullOrBlank()
+        "rolehero" -> !hero.roleHero.isNullOrBlank()
+        "puissancehero" -> !hero.puissanceHero.isNullOrBlank()
+        else -> false
+    }
+    val previousUncertain = uncertainFields(previous)
+    val freshUncertain = uncertainFields(fresh)
+    return (previousUncertain + freshUncertain).filter { field ->
+        !(available(previous, field) && field !in previousUncertain) &&
+            !(available(fresh, field) && field !in freshUncertain)
+    }.sorted()
+}
+
+/**
  * Remplace uniquement l'occurrence sélectionnée d'un héros.
  * Les noms ne sont pas des identifiants : plusieurs enregistrements homonymes
  * ne doivent jamais être modifiés ensemble lors de l'édition.
