@@ -715,27 +715,18 @@ fun mergeResourceRecords(existing: List<ResourceRecord>, incoming: List<Resource
         .trim()
         .lowercase()
 
-    val merged = linkedMapOf<String, ResourceRecord>()
-    existing.forEach { record ->
-        val normalized = key(record.nom)
-        if (normalized.isNotBlank()) merged[normalized] = record
-    }
-    incoming.forEach { fresh ->
-        val normalized = key(fresh.nom)
-        if (normalized.isBlank()) return@forEach
-        val previous = merged[normalized]
-        if (previous == null) {
-            merged[normalized] = fresh
-            return@forEach
-        }
-        val freshReliable = !fresh.incertain &&
-            fresh.quantiteTexte.isNotBlank() &&
-            !fresh.quantiteTexte.trim().equals("inconnu", ignoreCase = true) &&
-            (fresh.quantiteNumerique == null || (fresh.quantiteNumerique.isFinite() && fresh.quantiteNumerique >= 0.0))
-        val previousReliable = !previous.incertain &&
-            previous.quantiteTexte.isNotBlank() &&
-            !previous.quantiteTexte.trim().equals("inconnu", ignoreCase = true)
-        merged[normalized] = when {
+    fun isReliable(record: ResourceRecord): Boolean =
+        !record.incertain &&
+            record.quantiteTexte.isNotBlank() &&
+            !record.quantiteTexte.trim().equals("inconnu", ignoreCase = true) &&
+            (record.quantiteNumerique == null ||
+                (record.quantiteNumerique.isFinite() && record.quantiteNumerique >= 0.0))
+
+    fun merge(previous: ResourceRecord?, fresh: ResourceRecord): ResourceRecord {
+        if (previous == null) return fresh
+        val freshReliable = isReliable(fresh)
+        val previousReliable = isReliable(previous)
+        return when {
             freshReliable -> fresh.copy(
                 quantiteNumerique = fresh.quantiteNumerique ?: previous.quantiteNumerique,
                 quantiteTexte = fresh.quantiteTexte.ifBlank { previous.quantiteTexte },
@@ -750,6 +741,17 @@ fun mergeResourceRecords(existing: List<ResourceRecord>, incoming: List<Resource
                 incertain = true
             )
         }
+    }
+
+    val merged = linkedMapOf<String, ResourceRecord>()
+    // Also normalize legacy persisted lists: older builds could save duplicate rows.
+    existing.forEach { record ->
+        val normalized = key(record.nom)
+        if (normalized.isNotBlank()) merged[normalized] = merge(merged[normalized], record)
+    }
+    incoming.forEach { fresh ->
+        val normalized = key(fresh.nom)
+        if (normalized.isNotBlank()) merged[normalized] = merge(merged[normalized], fresh)
     }
     return merged.values.toList()
 }
