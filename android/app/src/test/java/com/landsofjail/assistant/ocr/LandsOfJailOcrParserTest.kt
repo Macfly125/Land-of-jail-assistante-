@@ -785,6 +785,27 @@ Food: 1200"""
     }
 
     @Test
+    fun parsesItalianSecondaryResourceStatisticsLabels() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Totale oggetti
+            Risorse totali
+            Carta d'oro 10 12
+            Resistenza 20 22
+            EXP equipaggiamento 30 32
+            XP eroe 40 42
+            """.trimIndent()
+        )
+        assertEquals(4, result.resourceStatsRows.size)
+        assertEquals("Carte en or (Gold Card)", result.resourceStatsRows[0].nom)
+        assertEquals("Endurance (Stamina)", result.resourceStatsRows[1].nom)
+        assertEquals("EXP d'équipement (Equipment EXP)", result.resourceStatsRows[2].nom)
+        assertEquals("XP de héros (Hero XP)", result.resourceStatsRows[3].nom)
+        assertEquals("10", result.resourceStatsRows[0].totalObjetsTexte)
+        assertEquals("12", result.resourceStatsRows[0].ressourcesTotalesTexte)
+    }
+
+    @Test
     fun alignsStatisticsValuesUsingOcrColumnCoordinates() {
         val boxes = listOf(
             OcrTextBox("Total des objets", 140, 10, 250, 35),
