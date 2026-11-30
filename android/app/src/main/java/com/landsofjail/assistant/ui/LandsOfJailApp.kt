@@ -8880,6 +8880,9 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var selectedPhoto by remember { mutableStateOf<Uri?>(null) }
+    var pendingPhotoRequestId by remember { mutableStateOf<String?>(null) }
+    var pendingPhotoMime by remember { mutableStateOf<String?>(null) }
+    var pendingPhotoBytes by remember { mutableStateOf<ByteArray?>(null) }
     var openingPhoto by remember { mutableStateOf(false) }
     var category by remember { mutableStateOf("idea") }
     var message by remember { mutableStateOf<String?>(null) }
@@ -9053,8 +9056,16 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                         var attachmentFailed = false
                                         photoData.getOrNull()?.let { (mime, bytes) ->
                                             auth.uploadAppImprovementAttachment(requestId, mime, bytes)
+                                                .onSuccess {
+                                                    pendingPhotoRequestId = null
+                                                    pendingPhotoMime = null
+                                                    pendingPhotoBytes = null
+                                                }
                                                 .onFailure {
                                                     attachmentFailed = true
+                                                    pendingPhotoRequestId = requestId
+                                                    pendingPhotoMime = mime
+                                                    pendingPhotoBytes = bytes
                                                     message = "Proposition envoyée, mais la photo n'a pas pu être jointe : ${it.message ?: "erreur inconnue"}"
                                                     isError = true
                                                 }
@@ -9079,6 +9090,38 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                         ) {
                             if (sending) CircularProgressIndicator(modifier = Modifier.size(17.dp), strokeWidth = 2.dp)
                             else Text(localizedAppText(localizedAppText("Envoyer ma proposition")))
+                        }
+                    }
+                    if (pendingPhotoRequestId != null && pendingPhotoMime != null && pendingPhotoBytes != null) {
+                        OutlinedButton(
+                            onClick = {
+                                val requestId = pendingPhotoRequestId
+                                val mime = pendingPhotoMime
+                                val bytes = pendingPhotoBytes
+                                if (requestId != null && mime != null && bytes != null) {
+                                    scope.launch {
+                                        sending = true
+                                        auth.uploadAppImprovementAttachment(requestId, mime, bytes)
+                                            .onSuccess {
+                                                pendingPhotoRequestId = null
+                                                pendingPhotoMime = null
+                                                pendingPhotoBytes = null
+                                                message = localizedUiText(currentLang, "Photo jointe avec succès à ta proposition.", "Photo successfully attached to your suggestion.", "Foto erfolgreich an deinen Vorschlag angehängt.", "Fotoğraf önerine başarıyla eklendi.", "Фотография успешно прикреплена к предложению.", "照片已成功附加到建议。", "Foto allegata correttamente al suggerimento.")
+                                                isError = false
+                                                refresh()
+                                            }
+                                            .onFailure {
+                                                message = "Nouvel essai impossible : ${it.message ?: "erreur inconnue"}"
+                                                isError = true
+                                            }
+                                        sending = false
+                                    }
+                                }
+                            },
+                            enabled = !sending,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (sending) "Nouvel essai…" else localizedUiText(currentLang, "Réessayer de joindre la photo", "Retry attaching photo", "Foto erneut anhängen", "Fotoğrafı yeniden ekle", "Повторить прикрепление фото", "重试附加照片", "Riprova ad allegare la foto"))
                         }
                     }
                     message?.let { Text(it, color = if (isError) Color(0xFFFCA5A5) else Color(0xFF86EFAC), style = MaterialTheme.typography.bodySmall) }
