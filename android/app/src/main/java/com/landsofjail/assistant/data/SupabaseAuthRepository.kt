@@ -114,7 +114,8 @@ class SupabaseAuthRepository(context: Context) {
         val createdAt: String,
         val authorName: String = "Joueur",
         val attachmentPath: String = "",
-        val sourceLanguage: String = "fr"
+        val sourceLanguage: String = "fr",
+        val developerReplyLanguage: String = "fr"
     )
 
     suspend fun signUp(email: String, password: String): Result<AuthOutcome> =
@@ -706,7 +707,7 @@ class SupabaseAuthRepository(context: Context) {
             val active = refreshSession().getOrThrow()
             fun loadRequests(includeIdeaMetadata: Boolean): List<ImprovementRequest> {
                 val fields = "id,user_id,title,description,category,status,developer_reply,ai_summary,ai_category,ai_questions,created_at" +
-                    if (includeIdeaMetadata) ",attachment_path,source_language" else ""
+                    if (includeIdeaMetadata) ",attachment_path,source_language,developer_reply_language" else ""
                 val request = Request.Builder()
                     .url("$BASE_URL/rest/v1/app_improvement_requests?select=$fields&order=created_at.desc&limit=100")
                     .header("apikey", PUBLISHABLE_KEY)
@@ -718,6 +719,7 @@ class SupabaseAuthRepository(context: Context) {
                         if (includeIdeaMetadata &&
                             (body.contains("attachment_path", ignoreCase = true) ||
                                 body.contains("source_language", ignoreCase = true) ||
+                                body.contains("developer_reply_language", ignoreCase = true) ||
                                 body.contains("PGRST204", ignoreCase = true) ||
                                 body.contains("42703", ignoreCase = true))
                         ) throw MissingIdeaColumnsException()
@@ -738,7 +740,8 @@ class SupabaseAuthRepository(context: Context) {
                             aiQuestions = obj["ai_questions"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty(),
                             createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                             attachmentPath = if (includeIdeaMetadata) obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty() else "",
-                            sourceLanguage = if (includeIdeaMetadata) obj["source_language"]?.jsonPrimitive?.contentOrNull ?: "fr" else "fr"
+                            sourceLanguage = if (includeIdeaMetadata) obj["source_language"]?.jsonPrimitive?.contentOrNull ?: "fr" else "fr",
+                            developerReplyLanguage = if (includeIdeaMetadata) obj["developer_reply_language"]?.jsonPrimitive?.contentOrNull ?: "fr" else "fr"
                         )
                     }
                 }
@@ -848,11 +851,17 @@ class SupabaseAuthRepository(context: Context) {
             }
         }
 
-    suspend fun reviewAppImprovement(requestId: String, status: String, reply: String): Result<Unit> =
+    suspend fun reviewAppImprovement(
+        requestId: String,
+        status: String,
+        reply: String,
+        replyLanguage: String = "fr"
+    ): Result<Unit> =
         callAllianceRpc("review_app_improvement", buildJsonObject {
             put("p_request_id", requestId)
             put("p_status", status)
             put("p_developer_reply", reply.take(3000))
+            put("p_reply_language", replyLanguage)
         }).map { Unit }
 
     suspend fun deleteAppImprovement(requestId: String): Result<Unit> =
