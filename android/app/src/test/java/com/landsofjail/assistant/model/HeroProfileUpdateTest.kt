@@ -31,7 +31,7 @@ class HeroProfileUpdateTest {
  
     @Test
     fun numericHeroLevelCountsEvenWhenOcrLabelIsBlank() {
-        val hero = HeroRecord(nom = "Ada", niveau = 80, niveauTexte = "   ", etoiles = "5", puissanceHero = "120K",
+        val hero = HeroRecord(nom = "Ada", niveau = 80, niveauTexte = "   ", rarete = "SSR", etoiles = "5", roleHero = "Shooter", puissanceHero = "120K",
             competences = listOf(HeroSkill("War", "5")))
         assertEquals(emptyList<String>(), missingHeroProfileFields(hero))
     }
@@ -53,7 +53,7 @@ class HeroProfileUpdateTest {
 
     @Test
     fun uncertainOrMissingHeroFieldsRemainInCompletionList() {
-        val hero = HeroRecord(nom = "Edwin", niveau = 80, niveauTexte = "", etoiles = "5",
+        val hero = HeroRecord(nom = "Edwin", niveau = 80, niveauTexte = "", rarete = "SSR", etoiles = "5", roleHero = "Shooter",
             puissanceHero = "", champsIncertains = listOf("puissancehero"),
             competences = listOf(HeroSkill("War", "5", incertain = true)))
         assertEquals(listOf("puissance", "compétences"), missingHeroProfileFields(hero))
