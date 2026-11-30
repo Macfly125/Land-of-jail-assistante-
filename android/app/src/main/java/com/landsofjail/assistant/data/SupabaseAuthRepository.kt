@@ -100,6 +100,15 @@ class SupabaseAuthRepository(context: Context) {
         val alreadyConfirmed: Boolean
     )
 
+    data class ImprovementReply(
+        val id: String,
+        val requestId: String,
+        val authorId: String,
+        val text: String,
+        val language: String,
+        val createdAt: String
+    )
+
     data class ImprovementRequest(
         val id: String,
         val userId: String,
@@ -115,7 +124,8 @@ class SupabaseAuthRepository(context: Context) {
         val authorName: String = "Joueur",
         val attachmentPath: String = "",
         val sourceLanguage: String = "fr",
-        val developerReplyLanguage: String = "fr"
+        val developerReplyLanguage: String = "fr",
+        val replyHistory: List<ImprovementReply> = emptyList()
     )
 
     suspend fun signUp(email: String, password: String): Result<AuthOutcome> =
@@ -753,9 +763,40 @@ class SupabaseAuthRepository(context: Context) {
                 // received the idea metadata columns; the original text still loads safely.
                 loadRequests(includeIdeaMetadata = false)
             }
-            if (!includeAuthorNames || requests.isEmpty()) return@runCatching requests
-            val ids = requests.map { it.userId }.filter { isUuid(it) }.distinct().take(100)
-            if (ids.isEmpty()) return@runCatching requests
+            if (requests.isEmpty()) return@runCatching requests
+
+            // History is read through RLS: only the proposal author and the developer can see it.
+            // If the history migration is not installed yet, preserve compatibility with the latest-reply fields.
+            val requestIds = requests.map { it.id }.filter { isUuid(it) }.distinct().take(100)
+            val withReplyHistory = if (requestIds.isEmpty()) requests else runCatching {
+                val filter = URLEncoder.encode("in.(" + requestIds.joinToString(",") + ")", "UTF-8")
+                val historyRequest = Request.Builder()
+                    .url("$BASE_URL/rest/v1/app_improvement_replies?select=id,request_id,author_id,reply_text,reply_language,created_at&request_id=$filter&order=created_at.asc")
+                    .header("apikey", PUBLISHABLE_KEY)
+                    .header("Authorization", "Bearer ${active.access_token}")
+                    .get().build()
+                client.newCall(historyRequest).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) error(extractApiError(body, response.code))
+                    json.parseToJsonElement(body).jsonArray.map { row ->
+                        val obj = row.jsonObject
+                        ImprovementReply(
+                            id = obj["id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            requestId = obj["request_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            authorId = obj["author_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            text = obj["reply_text"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            language = obj["reply_language"]?.jsonPrimitive?.contentOrNull ?: "fr",
+                            createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                        )
+                    }
+                }
+            }.getOrNull()?.groupBy { it.requestId }?.let { grouped ->
+                requests.map { request -> request.copy(replyHistory = grouped[request.id].orEmpty()) }
+            } ?: requests
+
+            if (!includeAuthorNames || withReplyHistory.isEmpty()) return@runCatching withReplyHistory
+            val ids = withReplyHistory.map { it.userId }.filter { isUuid(it) }.distinct().take(100)
+            if (ids.isEmpty()) return@runCatching withReplyHistory
             val namesResult = callAllianceRpcJson("fetch_app_improvement_author_names", buildJsonObject {
                 put("p_user_ids", kotlinx.serialization.json.JsonArray(ids.map { kotlinx.serialization.json.JsonPrimitive(it) }))
             })
@@ -765,7 +806,7 @@ class SupabaseAuthRepository(context: Context) {
                 val name = item["player_name"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
                 id to name.takeIf { it.isNotBlank() }?.take(80).orEmpty()
             }
-            requests.map { request -> request.copy(authorName = names?.get(request.userId).orEmpty().ifBlank { "Joueur" }) }
+            withReplyHistory.map { request -> request.copy(authorName = names?.get(request.userId).orEmpty().ifBlank { "Joueur" }) }
         }
     }
 
