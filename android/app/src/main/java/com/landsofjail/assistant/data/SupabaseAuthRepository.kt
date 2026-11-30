@@ -108,7 +108,8 @@ class SupabaseAuthRepository(context: Context) {
         val aiSummary: String,
         val aiCategory: String,
         val aiQuestions: List<String>,
-        val createdAt: String
+        val createdAt: String,
+        val authorName: String = "Joueur"
     )
 
     suspend fun signUp(email: String, password: String): Result<AuthOutcome> =
@@ -693,7 +694,7 @@ class SupabaseAuthRepository(context: Context) {
         )
     })
 
-    suspend fun fetchAppImprovementRequests(): Result<List<ImprovementRequest>> = withContext(Dispatchers.IO) {
+    suspend fun fetchAppImprovementRequests(includeAuthorNames: Boolean = false): Result<List<ImprovementRequest>> = withContext(Dispatchers.IO) {
         runCatching {
             val active = refreshSession().getOrThrow()
             val request = Request.Builder()
@@ -721,6 +722,19 @@ class SupabaseAuthRepository(context: Context) {
                     )
                 }
             }
+            if (!includeAuthorNames || requests.isEmpty()) return@runCatching requests
+            val ids = requests.map { it.userId }.filter { isUuid(it) }.distinct().take(100)
+            if (ids.isEmpty()) return@runCatching requests
+            val namesResult = callAllianceRpcJson("fetch_app_improvement_author_names", buildJsonObject {
+                put("p_user_ids", kotlinx.serialization.json.JsonArray(ids.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            })
+            val names = namesResult.getOrThrow().jsonArray.associate { row ->
+                val item = row.jsonObject
+                val id = item["user_id"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                val name = item["player_name"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+                id to name.takeIf { it.isNotBlank() }?.take(80).orEmpty()
+            }
+            requests.map { request -> request.copy(authorName = names[request.userId].orEmpty().ifBlank { "Joueur" }) }
         }
     }
 
@@ -766,7 +780,7 @@ class SupabaseAuthRepository(context: Context) {
         payload: kotlinx.serialization.json.JsonObject
     ): Result<kotlinx.serialization.json.JsonElement> = withContext(Dispatchers.IO) {
         runCatching {
-            require(functionName in setOf("fetch_alliance_profile_verifications", "verify_alliance_member_profile")) {
+            require(functionName in setOf("fetch_alliance_profile_verifications", "verify_alliance_member_profile", "fetch_app_improvement_author_names")) {
                 "Action de vérification non autorisée."
             }
             require(payload.toString().length <= 4096) { "Données de vérification trop longues." }
