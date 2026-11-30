@@ -2809,30 +2809,7 @@ fun LandsOfJailAssistantApp(
                     else -> newValue
                 }
                 val unresolvedFields = unresolvedHeroFields(previous, fresh)
-                val skills = (previous.competences + fresh.competences)
-                    .filter { it.nom.isNotBlank() }
-                    .groupBy { normalizedKey(it.nom) }
-                    .values
-                    .map { entries ->
-                        val trusted = entries.lastOrNull { !it.incertain }
-                        val selected = trusted ?: entries.last()
-                        val knownType = entries.lastOrNull {
-                            it.type.lowercase() in setOf("war", "arrest", "equipment")
-                        }?.type
-                        selected.copy(
-                            niveau = selected.niveau.ifBlank {
-                                entries.lastOrNull { it.niveau.isNotBlank() }?.niveau.orEmpty()
-                            },
-                            description = selected.description?.takeIf { it.isNotBlank() }
-                                ?: entries.mapNotNull { entry -> entry.description?.takeIf { description -> description.isNotBlank() } }.lastOrNull(),
-                            type = selected.type.takeIf {
-                                it.lowercase() in setOf("war", "arrest", "equipment")
-                            } ?: knownType ?: "inconnu",
-                            iconUrl = selected.iconUrl ?: entries.mapNotNull { entry -> entry.iconUrl }.lastOrNull(),
-                            incertain = trusted == null,
-                            raisonIncertitude = if (trusted == null) selected.raisonIncertitude else null
-                        )
-                    }
+                val skills = mergeHeroSkills(previous.competences, fresh.competences)
                 merged[key] = previous.copy(
                     niveau = if (freshFieldReliable("niveau")) fresh.niveau ?: previous.niveau else previous.niveau ?: fresh.niveau,
                     niveauTexte = if (freshFieldReliable("niveau")) {
