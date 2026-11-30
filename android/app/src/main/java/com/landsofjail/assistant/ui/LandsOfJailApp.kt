@@ -8882,6 +8882,8 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     var selected by remember { mutableStateOf<SupabaseAuthRepository.ImprovementRequest?>(null) }
     var reply by remember { mutableStateOf("") }
     var reviewBusy by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<SupabaseAuthRepository.ImprovementRequest?>(null) }
+    var deleteBusy by remember { mutableStateOf(false) }
 
     fun refresh() {
         scope.launch {
@@ -9056,10 +9058,62 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                             onClick = { selected = item; reply = item.developerReply },
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(localizedAppText(localizedAppText("Traiter cette proposition"))) }
+                        OutlinedButton(
+                            onClick = { deleteTarget = item },
+                            enabled = !deleteBusy,
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(localizedAppText(localizedAppText("Supprimer cette proposition"))) }
                     }
                 }
             }
         }
+    }
+
+
+    deleteTarget?.let { item ->
+        AlertDialog(
+            onDismissRequest = { if (!deleteBusy) deleteTarget = null },
+            title = { Text(localizedAppText(localizedAppText("Supprimer définitivement ?"))) },
+            text = {
+                Text(localizedUiText(
+                    currentLang,
+                    "Cette action supprimera la proposition de tous les utilisateurs. Seul le développeur peut confirmer cette suppression.",
+                    "This will permanently remove the suggestion for all users. Only the developer can confirm this deletion.",
+                    "Dieser Vorschlag wird für alle Nutzer endgültig gelöscht. Nur der Entwickler kann dies bestätigen.",
+                    "Bu öneri tüm kullanıcılardan kalıcı olarak silinir. Bu silme işlemini yalnızca geliştirici onaylayabilir.",
+                    "Предложение будет окончательно удалено для всех пользователей. Подтвердить удаление может только разработчик.",
+                    "此建议将从所有用户处永久删除。只有开发者可以确认删除。",
+                    "La proposta verrà eliminata definitivamente per tutti gli utenti. Solo lo sviluppatore può confermare l'eliminazione."
+                ))
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            deleteBusy = true
+                            auth.deleteAppImprovement(item.id)
+                                .onSuccess {
+                                    requests = requests.filterNot { it.id == item.id }
+                                    deleteTarget = null
+                                    message = localizedUiText(currentLang, "Proposition supprimée.", "Suggestion deleted.", "Vorschlag gelöscht.", "Öneri silindi.", "Предложение удалено.", "建议已删除。", "Proposta eliminata.")
+                                    isError = false
+                                }
+                                .onFailure {
+                                    message = it.message ?: localizedUiText(currentLang, "Suppression impossible.", "Could not delete.", "Löschen nicht möglich.", "Silinemedi.", "Не удалось удалить.", "无法删除。", "Impossibile eliminare.")
+                                    isError = true
+                                }
+                            deleteBusy = false
+                        }
+                    },
+                    enabled = !deleteBusy
+                ) { Text(if (deleteBusy) localizedAppText(localizedAppText("Suppression…")) else localizedAppText(localizedAppText("Supprimer"))) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }, enabled = !deleteBusy) {
+                    Text(localizedAppText(localizedAppText("Annuler")))
+                }
+            }
+        )
     }
 
     selected?.let { item ->
