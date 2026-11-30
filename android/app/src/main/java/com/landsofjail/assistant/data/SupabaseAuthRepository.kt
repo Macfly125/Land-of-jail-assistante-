@@ -38,6 +38,7 @@ import java.util.UUID
  * The publishable key is intentionally public; never put a service_role key in the Android app.
  */
 class SupabaseAuthRepository(context: Context) {
+    private class MissingAttachmentColumnException : RuntimeException()
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("loj_secure_auth_v1", Context.MODE_PRIVATE)
     private val client = OkHttpClient.Builder()
@@ -700,31 +701,49 @@ class SupabaseAuthRepository(context: Context) {
     suspend fun fetchAppImprovementRequests(includeAuthorNames: Boolean = false): Result<List<ImprovementRequest>> = withContext(Dispatchers.IO) {
         runCatching {
             val active = refreshSession().getOrThrow()
-            val request = Request.Builder()
-                .url("$BASE_URL/rest/v1/app_improvement_requests?select=id,user_id,title,description,category,status,developer_reply,ai_summary,ai_category,ai_questions,created_at,attachment_path&order=created_at.desc&limit=100")
-                .header("apikey", PUBLISHABLE_KEY)
-                .header("Authorization", "Bearer ${active.access_token}")
-                .get().build()
-            val requests = client.newCall(request).execute().use { response ->
-                val body = response.body?.string().orEmpty()
-                if (!response.isSuccessful) error(extractApiError(body, response.code))
-                json.parseToJsonElement(body).jsonArray.map { row ->
-                    val obj = row.jsonObject
-                    ImprovementRequest(
-                        id = obj["id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        userId = obj["user_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        title = obj["title"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        description = obj["description"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        category = obj["category"]?.jsonPrimitive?.contentOrNull ?: "other",
-                        status = obj["status"]?.jsonPrimitive?.contentOrNull ?: "pending",
-                        developerReply = obj["developer_reply"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        aiSummary = obj["ai_summary"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        aiCategory = obj["ai_category"]?.jsonPrimitive?.contentOrNull ?: "other",
-                        aiQuestions = obj["ai_questions"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty(),
-                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        attachmentPath = obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                    )
+            fun loadRequests(includeAttachmentPath: Boolean): List<ImprovementRequest> {
+                val fields = "id,user_id,title,description,category,status,developer_reply,ai_summary,ai_category,ai_questions,created_at" +
+                    if (includeAttachmentPath) ",attachment_path" else ""
+                val request = Request.Builder()
+                    .url("$BASE_URL/rest/v1/app_improvement_requests?select=$fields&order=created_at.desc&limit=100")
+                    .header("apikey", PUBLISHABLE_KEY)
+                    .header("Authorization", "Bearer ${active.access_token}")
+                    .get().build()
+                return client.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) {
+                        if (includeAttachmentPath &&
+                            (body.contains("attachment_path", ignoreCase = true) ||
+                                body.contains("PGRST204", ignoreCase = true) ||
+                                body.contains("42703", ignoreCase = true))
+                        ) throw MissingAttachmentColumnException()
+                        error(extractApiError(body, response.code))
+                    }
+                    json.parseToJsonElement(body).jsonArray.map { row ->
+                        val obj = row.jsonObject
+                        ImprovementRequest(
+                            id = obj["id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            userId = obj["user_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            title = obj["title"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            description = obj["description"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            category = obj["category"]?.jsonPrimitive?.contentOrNull ?: "other",
+                            status = obj["status"]?.jsonPrimitive?.contentOrNull ?: "pending",
+                            developerReply = obj["developer_reply"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            aiSummary = obj["ai_summary"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            aiCategory = obj["ai_category"]?.jsonPrimitive?.contentOrNull ?: "other",
+                            aiQuestions = obj["ai_questions"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty(),
+                            createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                            attachmentPath = if (includeAttachmentPath) obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty() else ""
+                        )
+                    }
                 }
+            }
+            val requests = try {
+                loadRequests(includeAttachmentPath = true)
+            } catch (_: MissingAttachmentColumnException) {
+                // Keep the existing ideas screen usable until the private attachment
+                // migration is deliberately applied to the production database.
+                loadRequests(includeAttachmentPath = false)
             }
             if (!includeAuthorNames || requests.isEmpty()) return@runCatching requests
             val ids = requests.map { it.userId }.filter { isUuid(it) }.distinct().take(100)
