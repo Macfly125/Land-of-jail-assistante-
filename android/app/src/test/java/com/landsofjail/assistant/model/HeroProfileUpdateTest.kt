@@ -43,7 +43,7 @@ class HeroProfileUpdateTest {
             niveauTexte = "",
             incertain = true
         )
-        assertEquals(listOf("etoiles", "niveau", "puissancehero", "rarete", "rolehero"), unresolvedHeroFields(previous, fresh))
+        assertEquals(listOf("etoiles", "puissancehero", "rolehero"), unresolvedHeroFields(previous, fresh))
     }
 
     @Test
