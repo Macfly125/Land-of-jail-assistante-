@@ -357,7 +357,10 @@ object LandsOfJailOcrParser {
         // La barre attendue contient six emplacements. S'il en manque ou s'il y en a
         // davantage, l'OCR a probablement mélangé un compteur voisin : ne pas décaler
         // les associations ni enregistrer de faux stocks.
-        return alignedRow.takeIf { it.size == 6 }.orEmpty()
+        // Le HUD peut afficher cinq compteurs de ressources sur la rangée principale ;
+        // les diamants peuvent être placés sur une rangée distincte. Conserver
+        // 4 à 6 valeurs alignées comme observations non classées, jamais comme stocks.
+        return alignedRow.takeIf { it.size in 4..6 }.orEmpty()
     }
 
     /**
