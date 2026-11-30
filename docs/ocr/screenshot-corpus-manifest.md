@@ -279,3 +279,41 @@ Les cinq compteurs de la rangée de ressources sont accompagnés d'icônes, mais
 Un essai local exploratoire avec Tesseract 5.5.0 (rus+eng), sur des recadrages agrandis, a lu correctement le badge de puissance (`274,403,642`) et le bouton `МАГАЗИН`, mais les valeurs des compteurs de ressources ont été partiellement ou incorrectement lues selon les recadrages. Ce test n'utilise pas encore Tesseract4Android ni le futur modèle embarqué de l'application ; il ne valide donc pas l'OCR Android.
 
 **Statut de l'échantillon :** capture reçue et annotation humaine effectuée ; OCR Android `pending`. Le fichier n'est pas commité pour éviter de publier les éléments de profil/chat présents sur l'image. Une version expurgée et autorisée pourrait être ajoutée ultérieurement si nécessaire.
+
+## Échantillon utilisateur : accueil russe (30 novembre 2026)
+
+| Champ | Annotation vérifiée |
+|---|---|
+| ID | `RU-HOME-001` |
+| Origine | Capture fournie par une joueuse, transmise par l'utilisateur |
+| Écran | Accueil / vue principale de la prison |
+| Langue | Russe (cyrillique), interface mixte chiffres + icônes |
+| Dimensions | 691 × 1536 pixels |
+| Format détecté | WebP (le nom du fichier transmis avait une extension `.jpg`) |
+| Empreinte SHA-256 | `a60f607261a649abc4e6c058e563d9433eab3a59e9679ec52e678b68a263e54c` |
+| Conservation | Image originale conservée hors du dépôt public ; empreinte seulement dans ce manifeste |
+| Annotation | Valeurs visibles relues manuellement sur l'image originale |
+| Test OCR | Essai exploratoire local Tesseract 5.5.0 documenté séparément ; pas encore un test Android |
+
+### Valeurs de référence visibles
+
+| Zone / repère visuel | Valeur exacte visible | Annotation |
+|---|---:|---|
+| Badge bleu avec icône de poing | `274,403,642` | Puissance totale affichée |
+| Icône billets verts | `2.2B` | Compteur associé à l'icône ; type à confirmer par le dictionnaire visuel du jeu |
+| Icône récipient bleu | `166.2M` | Compteur associé à l'icône ; type à confirmer par le dictionnaire visuel du jeu |
+| Icône rondin | `185.5M` | Bois |
+| Icône lingot gris | `5.7M` | Acier / métal |
+| Icône baril rouge | `819.7K` | Essence / carburant |
+| Icône diamant bleu | `128,792` | Diamants |
+| Libellé de la boutique | `МАГАЗИН` | Texte cyrillique lisible |
+| Compteur personnage | `40` | Nombre visible près du portrait |
+| Compteur casque | `20` | Nombre visible près de l'icône casque |
+
+### Limites d'annotation
+
+- Les valeurs compactes (`B`, `M`, `K`) sont transcrites telles qu'affichées ; leur conversion numérique doit être testée séparément.
+- Les deux premiers compteurs de ressources ne sont pas classés sémantiquement dans cette fiche uniquement sur leur position ; l'icône est conservée comme repère visuel.
+- La capture montre un seul écran d'accueil. Elle ne couvre pas les bâtiments, héros, robots, équipements ni les panneaux de ressources détaillés.
+- Le statut `annotated` s'applique à cette fiche de référence. Le statut `ocr-tested` ne sera attribué qu'après un test reproductible avec sortie et métriques conservées.
+- L'image n'est pas ajoutée au dépôt public ; l'empreinte permet de vérifier ultérieurement que le fichier de test est bien le même si l'utilisateur le fournit à nouveau.
