@@ -9155,7 +9155,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                         Text(localizedAppText(localizedAppText("Réponse du développeur")), fontWeight = FontWeight.SemiBold, color = Color(0xFFFFC18A))
                         TranslatedIdeaText(
                             originalText = item.developerReply,
-                            sourceLanguage = item.sourceLanguage,
+                            sourceLanguage = item.developerReplyLanguage,
                             targetLanguage = currentLang,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -9255,7 +9255,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                     onClick = {
                         scope.launch {
                             reviewBusy = true
-                            auth.reviewAppImprovement(item.id, status, reply)
+                            auth.reviewAppImprovement(item.id, status, reply, replyLanguage = currentLang.code)
                                 .onSuccess {
                                     message = localizedUiText(currentLang, "Réponse enregistrée et visible par le joueur.", "Reply saved and visible to the player.", "Antwort gespeichert und für den Spieler sichtbar.", "Yanıt kaydedildi ve oyuncu tarafından görülebilir.", "Ответ сохранён и виден игроку.", "回复已保存，玩家可以查看。", "Risposta salvata e visibile al giocatore.")
                                     isError = false
