@@ -37,6 +37,21 @@ class HeroProfileUpdateTest {
     }
 
     @Test
+    fun missingRarityAndRoleRemainInCompletionList() {
+        val hero = HeroRecord(
+            nom = "Ada",
+            niveau = 80,
+            niveauTexte = "80",
+            rarete = "",
+            etoiles = "5",
+            roleHero = "",
+            puissanceHero = "120K",
+            competences = listOf(HeroSkill("War", "5"))
+        )
+        assertEquals(listOf("rareté", "rôle"), missingHeroProfileFields(hero))
+    }
+
+    @Test
     fun uncertainOrMissingHeroFieldsRemainInCompletionList() {
         val hero = HeroRecord(nom = "Edwin", niveau = 80, niveauTexte = "", etoiles = "5",
             puissanceHero = "", champsIncertains = listOf("puissancehero"),
