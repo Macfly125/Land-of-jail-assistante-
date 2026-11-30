@@ -140,7 +140,7 @@ class ProgressionCoachTest {
     }
 
     @Test
-    fun newerUnconfirmedStockInvalidatesOlderConfirmedInventory() {
+    fun uncertainNewerOcrDoesNotErasePreviouslyConfirmedInventory() {
         val step = ProgressionStep(
             "hq-stock-freshness", ProgressionDomain.BUILDING, "Bureau", 1, 2,
             listOf(ResourceCost("wood", 1_000L, CostConfidence.VERIFIED_IN_GAME))
@@ -154,12 +154,12 @@ class ProgressionCoachTest {
         )
 
         val wood = plan.requirements.single()
-        assertNull(wood.ownedConfirmed)
-        assertNull(wood.missing)
+        assertEquals(700L, wood.ownedConfirmed)
+        assertEquals(300L, wood.missing)
     }
 
     @Test
-    fun latestConfirmedStockStillWorksWhenOlderUnconfirmedObservationExists() {
+    fun latestConfirmedStockWinsOverOlderUnconfirmedObservation() {
         val step = ProgressionStep(
             "hq-stock-confirmed", ProgressionDomain.BUILDING, "Bureau", 1, 2,
             listOf(ResourceCost("wood", 1_000L, CostConfidence.VERIFIED_IN_GAME))
