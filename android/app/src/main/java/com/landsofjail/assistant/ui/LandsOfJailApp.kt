@@ -8906,6 +8906,28 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
         selectedPhoto = uri
     }
 
+    LaunchedEffect(pendingPhotoRequestId, pendingPhotoBytes) {
+        if (pendingPhotoRequestId != null && pendingPhotoBytes == null) {
+            prefs.edit()
+                .remove("pending_idea_photo_request_id")
+                .remove("pending_idea_photo_mime")
+                .apply()
+            pendingPhotoRequestId = null
+            pendingPhotoMime = null
+            message = localizedUiText(
+                currentLang,
+                "La photo à joindre n'est plus disponible sur cet appareil. Sélectionne-la à nouveau pour l'envoyer.",
+                "The pending photo is no longer available on this device. Select it again to upload it.",
+                "Das ausstehende Foto ist auf diesem Gerät nicht mehr verfügbar. Wähle es erneut aus.",
+                "Bekleyen fotoğraf artık bu cihazda bulunmuyor. Yüklemek için yeniden seç.",
+                "Фото для прикрепления больше недоступно на устройстве. Выберите его заново.",
+                "待附加的照片已不在此设备上，请重新选择并上传。",
+                "La foto in sospeso non è più disponibile sul dispositivo. Selezionala di nuovo."
+            )
+            isError = true
+        }
+    }
+
     fun refresh() {
         scope.launch {
             loading = true
