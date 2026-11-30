@@ -147,7 +147,8 @@ enum class AdviceMode(
     val labelRu: String,
     val labelZh: String,
     val labelDe: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelIt: String
 ) {
     TRIAL_CAGE(
         apiId = "trial_cage",
@@ -158,7 +159,8 @@ enum class AdviceMode(
         labelRu = "Испытание клетки",
         labelZh = "终极试炼",
         labelDe = "Trial Cage",
-        labelEn = "Trial Cage"
+        labelEn = "Trial Cage",
+        labelIt = "Gabbia di prova"
     ),
     CRYSTAL_CLASH(
         apiId = "crystal_clash",
@@ -169,7 +171,8 @@ enum class AdviceMode(
         labelRu = "Кристальная схватка",
         labelZh = "水晶争夺战",
         labelDe = "Kristallkampf",
-        labelEn = "Crystal Clash"
+        labelEn = "Crystal Clash",
+        labelIt = "Scontro cristallino"
     ),
     SANDSEA_CONQUEST(
         apiId = "sandsea_conquest",
@@ -180,7 +183,8 @@ enum class AdviceMode(
         labelRu = "Песчаное море",
         labelZh = "沙海征服",
         labelDe = "Sandmeer",
-        labelEn = "Sandsea Conquest"
+        labelEn = "Sandsea Conquest",
+        labelIt = "Conquista del Mare di Sabbia"
     ),
     SVS(
         apiId = "svs",
@@ -191,7 +195,8 @@ enum class AdviceMode(
         labelRu = "SvS / Высшее отличие",
         labelZh = "跨服战 SvS",
         labelDe = "SvS / Ehre",
-        labelEn = "SvS / Supreme Honor"
+        labelEn = "SvS / Supreme Honor",
+        labelIt = "SvS / Onore supremo"
     ),
     TURMOIL_SURGE(
         apiId = "turmoil_surge",
@@ -202,7 +207,8 @@ enum class AdviceMode(
         labelRu = "Волна смуты",
         labelZh = "动乱危机",
         labelDe = "Turmoil Surge",
-        labelEn = "Turmoil Surge"
+        labelEn = "Turmoil Surge",
+        labelIt = "Ondata di caos"
     ),
     GOLD_HUNTER(
         apiId = "gold_hunter",
@@ -213,7 +219,8 @@ enum class AdviceMode(
         labelRu = "Охотник за золотом",
         labelZh = "黄金猎人",
         labelDe = "Goldjäger",
-        labelEn = "Gold Hunter"
+        labelEn = "Gold Hunter",
+        labelIt = "Cacciatore d’oro"
     ),
     GORILLA_LEGION(
         apiId = "gorilla_legion",
@@ -224,7 +231,8 @@ enum class AdviceMode(
         labelRu = "Легион горилл",
         labelZh = "大猩猩军团",
         labelDe = "Gorilla-Legion",
-        labelEn = "Gorilla Legion"
+        labelEn = "Gorilla Legion",
+        labelIt = "Legione dei gorilla"
     );
 
     fun titleFor(lang: AppLanguage): String = when (lang) {
@@ -246,7 +254,7 @@ enum class AdviceMode(
             "Turmoil Surge" -> "혼란의 파도"; "Gold Hunter" -> "골드 헌터"
             "Gorilla Legion" -> "고릴라 군단"; else -> labelEn
         }
-        AppLanguage.IT -> labelEn
+        AppLanguage.IT -> labelIt
     }
 
     fun briefFor(lang: AppLanguage): String = when (this) {
