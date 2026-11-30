@@ -6596,7 +6596,20 @@ private fun ResourcesScreen(
                     ProgressionCoachScreen(
                         profileId = profileId.ifBlank { "default" },
                         language = currentLang,
-                        resources = resources
+                        resources = resources,
+                        buildingObservations = analyses.flatMap { analysis ->
+                            val observedAt = runCatching { Instant.parse(analysis.analyzedAtIso).toEpochMilli() }
+                                .getOrDefault(0L)
+                            analysis.buildingLevels.mapNotNull { building ->
+                                val level = Regex("""\\d+""").find(building.niveau)?.value?.toIntOrNull()
+                                if (level == null) null else ProgressionLevelRecord(
+                                    canonicalProgressionBuildingId(building.id),
+                                    level,
+                                    confirmed = false,
+                                    updatedAtEpochMillis = observedAt
+                                )
+                            }
+                        }
                     )
                 }
             }
