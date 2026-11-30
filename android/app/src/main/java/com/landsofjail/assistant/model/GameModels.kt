@@ -420,9 +420,9 @@ fun mergeHeroSkills(previous: List<HeroSkill>, fresh: List<HeroSkill>): List<Her
             val reliable = entries.filterNot { it.incertain }
             val selected = reliable.lastOrNull() ?: entries.last()
             fun knownValue(value: (HeroSkill) -> String?): String? =
-                (reliable.ifEmpty { entries }).lastNotNullOfOrNull { skill ->
+                (reliable.ifEmpty { entries }).mapNotNull { skill ->
                     value(skill)?.takeIf { it.isNotBlank() }
-                }
+                }.lastOrNull()
             val knownType = (reliable.ifEmpty { entries }).lastOrNull {
                 it.type.lowercase() in setOf("war", "arrest", "equipment")
             }?.type
