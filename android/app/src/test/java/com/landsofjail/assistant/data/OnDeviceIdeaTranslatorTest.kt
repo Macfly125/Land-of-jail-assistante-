@@ -21,6 +21,14 @@ class OnDeviceIdeaTranslatorTest {
     }
 
     @Test
+    fun equivalentLanguageTagsAreRecognizedAsTheSameLanguage() {
+        assertEquals(true, OnDeviceIdeaTranslator.areSameLanguage("FR", "fr"))
+        assertEquals(true, OnDeviceIdeaTranslator.areSameLanguage("zh", "zh-CN"))
+        assertEquals(false, OnDeviceIdeaTranslator.areSameLanguage("fr", "it"))
+        assertEquals(false, OnDeviceIdeaTranslator.areSameLanguage("xx", "fr"))
+    }
+
+    @Test
     fun unsupportedLanguageDoesNotSilentlyChooseAnotherLanguage() {
         assertNull(OnDeviceIdeaTranslator.mlKitLanguage("xx"))
     }
