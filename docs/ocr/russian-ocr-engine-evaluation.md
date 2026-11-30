@@ -154,3 +154,18 @@ Paramètres communs : Tesseract 5.5.0, LSTM (`--oem 1`), agrandissement ×4 par 
 - La prochaine piste est de séparer proprement le texte du fond et de tester des recadrages avec marges contrôlées, sans réduire la taille des caractères ni couper les glyphes.
 
 Les résultats restent ceux de Tesseract 5.5.0 dans l'environnement d'analyse. Ils ne valident pas Tesseract4Android, ne prouvent pas les performances sur OnePlus 8 Pro et ne justifient pas encore une modification du moteur Android.
+
+## Vérification de la segmentation : bande de ressources complète (30 novembre 2026)
+
+Après les essais sur petites fenêtres, une vérification complémentaire a été faite sur la bande supérieure complète de la capture (`x=0..691`, `y=95..230`), agrandie ×2 en bicubique et passée en niveaux de gris avec Tesseract 5.5.0 / LSTM.
+
+- PSM 6 conserve davantage le contexte de la ligne, mais mélange certains caractères et chiffres ; il ne fournit pas une extraction structurée fiable à lui seul.
+- PSM 11 isole plusieurs éléments et restitue clairement `166.2M` et `819.7K` dans sa sortie, mais perd ou déforme d'autres compteurs (`2.2B`, `185.5M`, `5.7M`).
+- PSM 7 sur la bande complète ne renvoie pas de texte exploitable.
+- Les recadrages très serrés de chaque compteur, testés isolément en PSM 7, ont parfois retourné une sortie vide malgré des chiffres visuellement nets. La segmentation de ligne est donc un facteur déterminant ; un crop trop serré peut empirer le résultat.
+
+### Ajustement de la stratégie de lecture
+
+Ne pas choisir un PSM unique ni traiter chaque nombre comme une ligne indépendante par défaut. Pour le HUD d'accueil, conserver d'abord une bande commune avec contexte, obtenir les boîtes de mots/caractères, puis découper les valeurs à partir de leur position et des icônes. Les crops individuels restent une seconde passe ciblée lorsque la détection de zone est fiable.
+
+Cette expérience ne donne pas encore un taux exact par compteur et ne doit pas être présentée comme une amélioration validée. Elle invalide en revanche l'hypothèse selon laquelle le recadrage individuel serré est systématiquement préférable. Le prochain test doit comparer la segmentation de la bande commune avec une détection de boîtes et une lecture numérique spécialisée, en gardant les annotations manuelles inchangées.
