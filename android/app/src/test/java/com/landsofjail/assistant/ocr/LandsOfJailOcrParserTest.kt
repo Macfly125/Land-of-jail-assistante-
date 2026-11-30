@@ -2365,6 +2365,20 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun convertsRussianHomeHudSuffixesWhenResourceLabelsAreExplicit() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "еда: 2,2 млрд\nдерево: 185,5 млн\nсталь: 5,7 млн\nбензин: 819,7 тыс.\nалмазы: 128792"
+        )
+
+        assertEquals(5, result.resources.size)
+        assertEquals(2_200_000_000.0, result.resources.single { it.nom == "Nourriture (Food)" }.quantiteNumerique ?: 0.0, 0.1)
+        assertEquals(185_500_000.0, result.resources.single { it.nom == "Bois (Wood)" }.quantiteNumerique ?: 0.0, 0.1)
+        assertEquals(5_700_000.0, result.resources.single { it.nom == "Acier (Steel)" }.quantiteNumerique ?: 0.0, 0.1)
+        assertEquals(819_700.0, result.resources.single { it.nom == "Essence (Gasoline)" }.quantiteNumerique ?: 0.0, 0.1)
+        assertEquals(128_792.0, result.resources.single { it.nom == "Diamants (Gems)" }.quantiteNumerique ?: 0.0, 0.1)
+    }
+
+    @Test
     fun extractsAllSixResourceTypesFromChineseLabels() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             "食物: 1200\n木材: 3400\n钢材: 5600\n汽油: 7800\n钻石: 90\n现金: 450"
