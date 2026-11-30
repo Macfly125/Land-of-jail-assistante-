@@ -44,7 +44,7 @@ internal fun TranslatedIdeaText(
         // Never keep a previous proposal's translated text while a new
         // source/target pair is being translated.
         value = IdeaTranslationState(originalText, false)
-        value = if (sourceLanguage == targetCode) {
+        value = if (OnDeviceIdeaTranslator.areSameLanguage(sourceLanguage, targetCode)) {
             IdeaTranslationState(originalText, false)
         } else {
             try {
@@ -68,7 +68,7 @@ internal fun TranslatedIdeaText(
             text = if (showOriginal) originalText else translation.text,
             style = style
         )
-        if (sourceLanguage != targetCode) {
+        if (!OnDeviceIdeaTranslator.areSameLanguage(sourceLanguage, targetCode)) {
             TextButton(onClick = { showOriginal = !showOriginal }) {
                 Text(
                     if (showOriginal) {
