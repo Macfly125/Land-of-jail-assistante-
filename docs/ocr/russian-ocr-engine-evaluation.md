@@ -63,8 +63,9 @@ Les tests de dictionnaire russe du classificateur sont des tests de texte déjà
 - Évaluation documentaire : effectuée.
 - Dépendance native intégrée : non.
 - Modèle russe intégré ou téléchargé par l'application : non.
-- Corpus de captures cyrilliques annotées : non disponible dans le dépôt.
-- Validation OCR russe sur images : non effectuée.
+- Première capture authentique russe reçue et annotée manuellement le 30 novembre 2026 ; image conservée hors du dépôt public pour ne pas publier les éléments de profil/chat.
+- Essai exploratoire Tesseract 5.5.0 sur recadrages : badge de puissance et bouton « МАГАЗИН » lisibles ; compteurs de ressources partiellement reconnus. Ce n'est pas encore un test Android ni Tesseract4Android.
+- Validation OCR russe dans l'application Android : non effectuée.
 
 ## Vérification complémentaire de ML Kit (27 novembre 2026)
 
@@ -93,3 +94,13 @@ La préférence à mesurer est donc :
 Le modèle candidat est la variante russe tessdata_fast (fichier rus.traineddata). La taille exacte de l'asset et l'augmentation réelle de l'APK universel devront être mesurées pendant le build ; aucune taille finale n'est promise à ce stade. Le SHA-256 du fichier exact devra être épinglé avant toute intégration.
 
 **Décision mise à jour :** modèle embarqué préféré pour garantir le hors-ligne ; dépendance Tesseract toujours non intégrée tant que la capture russe authentique et le test comparatif ne sont pas disponibles. Cette modification est une clarification d'architecture, pas une déclaration de prise en charge OCR russe.
+
+## Résultat de la première capture réelle (30 novembre 2026)
+
+La première capture d'accueil en russe a maintenant été reçue. Elle confirme que l'écran contient un mélange de chiffres, d'icônes et de texte cyrillique. Le badge de puissance est clairement distinct de la rangée de ressources : `274 403 642` apparaît dans le badge bleu à l'icône de poing. La boutique affiche le libellé `МАГАЗИН`.
+
+Un essai local exploratoire de Tesseract 5.5.0 sur plusieurs recadrages agrandis a correctement extrait la puissance et le mot de la boutique. En revanche, la lecture des compteurs de ressources reste incomplète/variable (`166.2M` partiellement lu, `185.5M` partiellement lu, `5.7M` mal lu, tandis que `819.7K` est mieux conservé). La valeur `2.2B` n'a pas été correctement extraite dans ce réglage.
+
+Cette mesure n'est pas une validation du futur moteur Android : le binaire et les modèles installés dans l'environnement d'analyse ne sont pas la dépendance Tesseract4Android ni le modèle `tessdata_fast/rus.traineddata` qui pourraient être embarqués dans l'APK. Elle montre néanmoins qu'un OCR cyrillique générique ne suffit pas à garantir la lecture fiable de petits compteurs stylisés.
+
+Conséquence pour le prototype : traiter séparément les zones de chiffres (prétraitement, reconnaissance numérique et validation de format), préserver la géométrie des boîtes, et utiliser les icônes/positions pour typer les compteurs uniquement si la correspondance est validée. Ne jamais convertir automatiquement un nombre de la rangée en type de ressource sur la seule base de son ordre dans le texte OCR.
