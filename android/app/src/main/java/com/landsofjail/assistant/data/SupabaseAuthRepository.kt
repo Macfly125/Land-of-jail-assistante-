@@ -771,7 +771,7 @@ class SupabaseAuthRepository(context: Context) {
             val withReplyHistory = if (requestIds.isEmpty()) requests else runCatching {
                 val filter = URLEncoder.encode("in.(" + requestIds.joinToString(",") + ")", "UTF-8")
                 val historyRequest = Request.Builder()
-                    .url("$BASE_URL/rest/v1/app_improvement_replies?select=id,request_id,author_id,reply_text,reply_language,created_at&request_id=$filter&order=created_at.asc")
+                    .url("$BASE_URL/rest/v1/app_improvement_replies?select=id,request_id,author_id,reply_text,reply_language,created_at&request_id=$filter&order=created_at.asc,id.asc")
                     .header("apikey", PUBLISHABLE_KEY)
                     .header("Authorization", "Bearer ${active.access_token}")
                     .get().build()
