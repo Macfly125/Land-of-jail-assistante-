@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.CancellationException
 import com.landsofjail.assistant.data.OnDeviceIdeaTranslator
 import com.landsofjail.assistant.model.AppLanguage
 
@@ -48,6 +49,8 @@ internal fun TranslatedIdeaText(
                     OnDeviceIdeaTranslator.translate(originalText, sourceLanguage, targetCode),
                     false
                 )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 IdeaTranslationState(originalText, true)
             }
