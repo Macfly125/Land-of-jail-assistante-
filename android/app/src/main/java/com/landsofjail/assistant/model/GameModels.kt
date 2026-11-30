@@ -407,6 +407,36 @@ data class HeroSkill(
     val raisonIncertitude: String? = null
 )
 
+/**
+ * Fusionne les observations d'une compétence sans laisser une lecture OCR
+ * incertaine remplacer le niveau ou les métadonnées déjà fiables.
+ */
+fun mergeHeroSkills(previous: List<HeroSkill>, fresh: List<HeroSkill>): List<HeroSkill> {
+    return (previous + fresh)
+        .filter { it.nom.isNotBlank() }
+        .groupBy { it.nom.lowercase().trim().replace(Regex("\\s+"), " ") }
+        .values
+        .map { entries ->
+            val reliable = entries.filterNot { it.incertain }
+            val selected = reliable.lastOrNull() ?: entries.last()
+            fun knownValue(value: (HeroSkill) -> String?): String? =
+                (reliable.ifEmpty { entries }).lastNotNullOfOrNull { skill ->
+                    value(skill)?.takeIf { it.isNotBlank() }
+                }
+            val knownType = (reliable.ifEmpty { entries }).lastOrNull {
+                it.type.lowercase() in setOf("war", "arrest", "equipment")
+            }?.type
+            selected.copy(
+                niveau = knownValue { it.niveau } ?: selected.niveau,
+                description = knownValue { it.description },
+                type = knownType ?: "inconnu",
+                iconUrl = knownValue { it.iconUrl },
+                incertain = reliable.isEmpty(),
+                raisonIncertitude = if (reliable.isEmpty()) selected.raisonIncertitude else null
+            )
+        }
+}
+
 @Serializable
 data class HeroRecord(
     val nom: String,
