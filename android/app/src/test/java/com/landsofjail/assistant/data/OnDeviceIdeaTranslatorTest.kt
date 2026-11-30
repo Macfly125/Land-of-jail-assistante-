@@ -29,6 +29,27 @@ class OnDeviceIdeaTranslatorTest {
     }
 
     @Test
+    fun statusOnlyReviewPreservesTheOriginalReplyLanguage() {
+        assertEquals(
+            "fr",
+            OnDeviceIdeaTranslator.resolveReplyLanguage("Réponse existante", "fr", "Réponse existante", "ru")
+        )
+    }
+
+    @Test
+    fun editedReplyUsesTheDevelopersCurrentAppLanguage() {
+        assertEquals(
+            "ru",
+            OnDeviceIdeaTranslator.resolveReplyLanguage("Existing reply", "fr", "Новый ответ", "ru")
+        )
+    }
+
+    @Test
+    fun emptyUnchangedReplyKeepsItsStoredLanguage() {
+        assertEquals("it", OnDeviceIdeaTranslator.resolveReplyLanguage("", "it", "", "ru"))
+    }
+
+    @Test
     fun unsupportedLanguageDoesNotSilentlyChooseAnotherLanguage() {
         assertNull(OnDeviceIdeaTranslator.mlKitLanguage("xx"))
     }
