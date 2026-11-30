@@ -38,10 +38,10 @@ Le choix d'architecture à tester en prototype est :
 
 1. Conserver ML Kit comme chemin principal pour les scripts actuellement couverts.
 2. Déclencher le chemin russe uniquement si l'écran ou le texte contient des indices cyrilliques plausibles, ou si ML Kit n'a pas fourni de texte utile.
-3. Télécharger à la demande un seul modèle russe versionné, depuis une URL officielle immuable.
+3. Pour respecter le fonctionnement hors ligne dès l'installation, privilégier un modèle russe versionné embarqué dans les assets de l'APK, puis copié une seule fois dans le stockage privé de l'application. Le téléchargement à la demande reste une solution de repli facultative, jamais une condition obligatoire.
 4. Écrire dans un fichier temporaire privé, vérifier la taille attendue et le SHA-256 publié/configuré, puis renommer atomiquement vers `filesDir/tesseract/tessdata/rus.traineddata`.
 5. Gérer téléchargement interrompu, reprise ou redémarrage propre, espace disque insuffisant, réseau absent, modèle corrompu et suppression/remplacement de version.
-6. Si le modèle manque et que l'app est hors ligne, retourner un statut explicite « langue russe non disponible hors ligne » ; ne pas convertir une classification lexicale en preuve OCR.
+6. Si le modèle embarqué est absent, invalide ou incomplet, retourner un statut explicite et conserver le fonctionnement ML Kit existant ; ne pas exiger de connexion réseau et ne pas convertir une classification lexicale en preuve OCR.
 7. Utiliser une instance Tesseract isolée, appeler `recycle()` dans tous les chemins de sortie et exécuter la reconnaissance hors du thread UI.
 8. Limiter les zones de lecture et les caractères autorisés lorsque le type de panneau est connu, sans imposer une whitelist qui supprimerait les valeurs ou libellés inconnus.
 
@@ -76,3 +76,20 @@ Documentation Google consultée :
 - [Installation Android de Text Recognition v2](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) : les modèles peuvent être liés à l'APK (plus volumineux, disponibles immédiatement) ou téléchargés par Google Play Services (APK plus léger, premier usage potentiellement retardé). Cette flexibilité ne crée pas une prise en charge du cyrillique absent de la liste des scripts.
 
 **Conclusion confirmée :** ajouter un recognizer ML Kit supplémentaire parmi les scripts officiels actuellement documentés ne résout pas la lecture du russe cyrillique. Le prototype Tesseract reste la piste séparée à mesurer ; aucune dépendance ni modèle n'est ajouté avant comparaison sur captures authentiques.
+
+
+## Précision produit : priorité au fonctionnement hors ligne (30 novembre 2026)
+
+La stratégie « téléchargement obligatoire à la première utilisation » décrite dans la première version de cette évaluation ne correspond pas à la contrainte produit du projet : l'application doit rester utilisable sans compte payant, sans clé IA et sans connexion obligatoire.
+
+La préférence à mesurer est donc :
+
+- embarquer le fichier rus.traineddata dans les ressources de l'application ;
+- copier ce fichier une seule fois vers le dossier privé de l'application (filesDir/tesseract/tessdata/) avant l'initialisation de Tesseract ;
+- ne jamais télécharger le modèle à l'ouverture de l'application ;
+- ne lancer le moteur russe qu'en fallback ciblé, hors du thread UI, et non à chaque capture périodique ;
+- garder ML Kit comme chemin principal pour les langues et scripts qu'il reconnaît déjà.
+
+Le modèle candidat est la variante russe tessdata_fast (fichier rus.traineddata). La taille exacte de l'asset et l'augmentation réelle de l'APK universel devront être mesurées pendant le build ; aucune taille finale n'est promise à ce stade. Le SHA-256 du fichier exact devra être épinglé avant toute intégration.
+
+**Décision mise à jour :** modèle embarqué préféré pour garantir le hors-ligne ; dépendance Tesseract toujours non intégrée tant que la capture russe authentique et le test comparatif ne sont pas disponibles. Cette modification est une clarification d'architecture, pas une déclaration de prise en charge OCR russe.
