@@ -4607,8 +4607,11 @@ private fun DashboardScreen(
         val detectedBuildings = analyses
             .sortedByDescending { it.analyzedAtIso }
             .flatMap { it.buildingLevels }
-            .distinctBy { it.nom.lowercase().trim().replace(Regex("\\s+"), " ") }
-            .sortedBy { it.nom.lowercase() }
+            // OCR may name the same building differently across languages or
+            // captures (e.g. Inventory / Warehouse / Entrepôt). Deduplicate by
+            // the shared canonical ID while retaining the newest observation.
+            .distinctBy { com.landsofjail.assistant.model.canonicalProgressionBuildingId(it.nom) }
+            .sortedBy { com.landsofjail.assistant.model.canonicalProgressionBuildingId(it.nom) }
         val currentWardenLevel = currentPower?.confirmedWardenLevel()
         val nextWardenRequirement = currentWardenLevel?.let { current -> WARDEN_LEVELS_TABLE.firstOrNull { requirement -> requirement.level == current + 1 } }
 
