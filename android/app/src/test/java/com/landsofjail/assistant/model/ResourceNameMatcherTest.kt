@@ -85,4 +85,31 @@ class ResourceNameMatcherTest {
         assertTrue(merged.quantiteNumerique == 4_000_000.0)
     }
 
+
+    @Test
+    fun localizedResourceAliasesWithSameConfirmedQuantityResolveSafely() {
+        val resources = listOf(
+            ResourceRecord("Food", "12M", 12_000_000.0),
+            ResourceRecord("Nourriture", "12M", 12_000_000.0)
+        )
+        assertEquals(12_000_000.0, confirmedWardenResourceQuantity(resources, "food"))
+    }
+
+    @Test
+    fun conflictingLocalizedResourceAliasesRemainUnknown() {
+        val resources = listOf(
+            ResourceRecord("Food", "12M", 12_000_000.0),
+            ResourceRecord("Nourriture", "15M", 15_000_000.0)
+        )
+        assertNull(confirmedWardenResourceQuantity(resources, "food"))
+    }
+
+    @Test
+    fun uncertainLocalizedAliasDoesNotOverrideSingleConfirmedStock() {
+        val resources = listOf(
+            ResourceRecord("Food", "12M", 12_000_000.0),
+            ResourceRecord("Nourriture", "125M", 125_000_000.0, incertain = true)
+        )
+        assertEquals(12_000_000.0, confirmedWardenResourceQuantity(resources, "food"))
+    }
 }
