@@ -104,3 +104,27 @@ Un essai local exploratoire de Tesseract 5.5.0 sur plusieurs recadrages agrandis
 Cette mesure n'est pas une validation du futur moteur Android : le binaire et les modèles installés dans l'environnement d'analyse ne sont pas la dépendance Tesseract4Android ni le modèle `tessdata_fast/rus.traineddata` qui pourraient être embarqués dans l'APK. Elle montre néanmoins qu'un OCR cyrillique générique ne suffit pas à garantir la lecture fiable de petits compteurs stylisés.
 
 Conséquence pour le prototype : traiter séparément les zones de chiffres (prétraitement, reconnaissance numérique et validation de format), préserver la géométrie des boîtes, et utiliser les icônes/positions pour typer les compteurs uniquement si la correspondance est validée. Ne jamais convertir automatiquement un nombre de la rangée en type de ressource sur la seule base de son ordre dans le texte OCR.
+
+## Mesure reproductible par zones numériques (30 novembre 2026)
+
+Un second essai local a été exécuté avec Tesseract 5.5.0 sur des recadrages de la capture originale (dimensions source 691×1536), agrandis en Lanczos ×3 et ×4. Mode LSTM (`--oem 1`), segmentation `--psm 7`, `8` et `13`, whitelist numérique `0123456789.,BMK`. Les coordonnées ci-dessous sont en pixels de l'image source, origine en haut à gauche.
+
+| Zone | Recadrage source (x1,y1,x2,y2) | Attendu visuel | Résultat observé |
+|---|---|---:|---|
+| Billets verts | `(145,119,229,166)` | `2.2B` | `2.28` / `228` / vide selon réglage : échec |
+| Récipient bleu | `(225,119,340,166)` | `166.2M` | `166.2M` sur les 6 réglages : exact |
+| Bois | `(335,119,454,166)` | `185.5M` | vide ou `855M` : échec |
+| Lingot gris | `(455,119,557,166)` | `5.7M` | `5.M` ou `5M` : échec |
+| Baril rouge | `(557,119,682,166)` | `819.7K` | `819.7K` avec ×3 / PSM 7 ; autres réglages perdent le premier chiffre : fragile |
+| Diamants | `(515,80,637,122)` | `128,792` | `128,792` avec PSM 8 et 13 ; PSM 7 ajoute parfois un caractère parasite : bon mais dépendant du réglage |
+| Puissance | `(15,176,217,220)` | `274,403,642` | `274,403,642` sur les 6 réglages : exact |
+
+### Conclusion de cette mesure
+
+- Le badge de puissance est le champ numérique le plus robuste dans cet échantillon.
+- Le compteur `166.2M` est également stable sur les recadrages testés.
+- `819.7K` et `128,792` sont lisibles mais sensibles à la segmentation.
+- Les compteurs `2.2B`, `185.5M` et `5.7M` ne sont pas fiables avec cette baseline.
+- Le prochain essai doit comparer des prétraitements locaux (contraste, séparation du fond, seuil adaptatif et recadrage serré) sur les trois zones qui échouent, sans modifier les valeurs attendues.
+
+Ces résultats proviennent du binaire Tesseract 5.5.0 de l'environnement d'analyse, pas de Tesseract4Android. Ils ne constituent ni un test Android ni une validation de la fonction russe dans l'application.
