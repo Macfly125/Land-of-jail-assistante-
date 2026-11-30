@@ -2792,7 +2792,7 @@ fun LandsOfJailAssistantApp(
             val previous = merged[key]
             if (previous == null) {
                 val initialUncertainFields = if (fresh.incertain && fresh.champsIncertains.isEmpty()) {
-                    listOf("niveau", "rarete", "etoiles", "roleHero", "puissanceHero")
+                    listOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
                 } else fresh.champsIncertains
                 merged[key] = fresh.copy(
                     champsIncertains = initialUncertainFields,
