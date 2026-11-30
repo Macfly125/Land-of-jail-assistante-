@@ -2802,9 +2802,6 @@ fun LandsOfJailAssistantApp(
                 val freshUncertainFields = if (fresh.incertain && fresh.champsIncertains.isEmpty()) {
                     setOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
                 } else fresh.champsIncertains.map { it.trim().lowercase() }.toSet()
-                val previousUncertainFields = if (previous.incertain && previous.champsIncertains.isEmpty()) {
-                    setOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
-                } else previous.champsIncertains.map { it.trim().lowercase() }.toSet()
                 fun freshFieldReliable(field: String): Boolean = field !in freshUncertainFields
                 fun chooseTextField(field: String, oldValue: String?, newValue: String?): String? = when {
                     freshFieldReliable(field) && !newValue.isNullOrBlank() -> newValue
