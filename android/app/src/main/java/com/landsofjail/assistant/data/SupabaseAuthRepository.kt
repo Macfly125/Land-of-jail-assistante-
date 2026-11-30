@@ -589,8 +589,7 @@ class SupabaseAuthRepository(context: Context) {
                         body = obj["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                         category = obj["category"]?.jsonPrimitive?.contentOrNull ?: "general",
                         isPinned = obj["is_pinned"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: false,
-                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                        attachmentPath = obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty()
                     )
                 }
             }
@@ -721,7 +720,8 @@ class SupabaseAuthRepository(context: Context) {
                         aiSummary = obj["ai_summary"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                         aiCategory = obj["ai_category"]?.jsonPrimitive?.contentOrNull ?: "other",
                         aiQuestions = obj["ai_questions"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty(),
-                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        attachmentPath = obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty()
                     )
                 }
             }
