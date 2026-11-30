@@ -105,15 +105,16 @@ object ProgressionCoach {
         }
         val cyclicIds = remaining.keys.toList()
 
-        val confirmedStocks = stocks.filter { it.confirmed }
+        val confirmedStocks = stocks
             .groupBy { canonicalProgressionResourceId(it.resourceId) }
             .mapValues { (_, entries) ->
+                // A newer unconfirmed observation invalidates an older confirmed stock.
+                // Otherwise the coach could present stale inventory as current and
+                // understate the resources the player still needs.
                 val latestTimestamp = entries.maxOf { it.updatedAtEpochMillis }
-                val latestQuantities = entries
-                    .filter { it.updatedAtEpochMillis == latestTimestamp }
-                    .map { it.quantity }
-                    .distinct()
-                latestQuantities.singleOrNull()
+                val latestEntries = entries.filter { it.updatedAtEpochMillis == latestTimestamp }
+                val latestQuantities = latestEntries.map { it.quantity }.distinct()
+                if (latestEntries.all { it.confirmed }) latestQuantities.singleOrNull() else null
             }
 
         // Normalize localized resource names at the calculation boundary too:
