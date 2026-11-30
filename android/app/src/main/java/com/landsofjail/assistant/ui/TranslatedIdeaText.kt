@@ -43,7 +43,7 @@ internal fun TranslatedIdeaText(
         value = if (sourceLanguage == targetCode) {
             IdeaTranslationState(originalText, false)
         } else {
-            value = try {
+            try {
                 IdeaTranslationState(
                     OnDeviceIdeaTranslator.translate(originalText, sourceLanguage, targetCode),
                     false
