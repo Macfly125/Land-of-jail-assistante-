@@ -11,6 +11,8 @@ L’APK Release est signé avec la clé stable si les quatre secrets GitHub suiv
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
+Le workflow GitHub Actions décode `ANDROID_KEYSTORE_BASE64` dans un fichier temporaire protégé du runner, vérifie le magasin et l’alias, puis transmet son chemin à Gradle via `ANDROID_KEYSTORE_FILE`. Gradle lit ensuite les quatre variables `ANDROID_KEYSTORE_*` / `ANDROID_KEY_*` attendues par la configuration Android. Le fichier de clé et les mots de passe ne sont jamais ajoutés au dépôt.
+
 Cette clé doit être la même que celle utilisée pour les versions installées précédemment. Sans elle, un APK Release ne peut pas mettre à jour l’application existante.
 
 ## APK Debug
