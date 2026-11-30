@@ -30,6 +30,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import java.util.concurrent.TimeUnit
+import java.net.URLEncoder
 
 /**
  * Supabase email/password authentication.
@@ -109,7 +110,8 @@ class SupabaseAuthRepository(context: Context) {
         val aiCategory: String,
         val aiQuestions: List<String>,
         val createdAt: String,
-        val authorName: String = "Joueur"
+        val authorName: String = "Joueur",
+        val attachmentPath: String = ""
     )
 
     suspend fun signUp(email: String, password: String): Result<AuthOutcome> =
@@ -587,7 +589,8 @@ class SupabaseAuthRepository(context: Context) {
                         body = obj["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                         category = obj["category"]?.jsonPrimitive?.contentOrNull ?: "general",
                         isPinned = obj["is_pinned"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: false,
-                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        attachmentPath = obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty()
                     )
                 }
             }
@@ -698,7 +701,7 @@ class SupabaseAuthRepository(context: Context) {
         runCatching {
             val active = refreshSession().getOrThrow()
             val request = Request.Builder()
-                .url("$BASE_URL/rest/v1/app_improvement_requests?select=id,user_id,title,description,category,status,developer_reply,ai_summary,ai_category,ai_questions,created_at&order=created_at.desc&limit=100")
+                .url("$BASE_URL/rest/v1/app_improvement_requests?select=id,user_id,title,description,category,status,developer_reply,ai_summary,ai_category,ai_questions,created_at,attachment_path&order=created_at.desc&limit=100")
                 .header("apikey", PUBLISHABLE_KEY)
                 .header("Authorization", "Bearer ${active.access_token}")
                 .get().build()
@@ -737,6 +740,88 @@ class SupabaseAuthRepository(context: Context) {
             requests.map { request -> request.copy(authorName = names?.get(request.userId).orEmpty().ifBlank { "Joueur" }) }
         }
     }
+
+    /**
+     * Uploads one private image for an already-created suggestion. The server verifies
+     * ownership and the request ID before associating the object with the row.
+     */
+    suspend fun uploadAppImprovementAttachment(
+        requestId: String,
+        mimeType: String,
+        bytes: ByteArray
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(isUuid(requestId)) { "Identifiant de proposition invalide." }
+            require(mimeType in setOf("image/jpeg", "image/png", "image/webp")) { "Format d'image non pris en charge." }
+            require(bytes.isNotEmpty() && bytes.size <= 5 * 1024 * 1024) { "La photo doit peser au maximum 5 Mo." }
+            val active = refreshSession().getOrThrow()
+            require(active.user_id.isNotBlank()) { "Reconnecte-toi pour joindre une photo." }
+            val extension = when (mimeType) {
+                "image/jpeg" -> "jpg"
+                "image/png" -> "png"
+                else -> "webp"
+            }
+            val objectPath = "${active.user_id}/${requestId}/attachment.$extension"
+            val encodedPath = objectPath.split("/").joinToString("/") {
+                URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+            }
+            val upload = Request.Builder()
+                .url("$BASE_URL/storage/v1/object/app-improvement-attachments/$encodedPath")
+                .header("apikey", PUBLISHABLE_KEY)
+                .header("Authorization", "Bearer ${active.access_token}")
+                .header("Content-Type", mimeType)
+                .header("x-upsert", "true")
+                .post(bytes.toRequestBody(mimeType.toMediaType()))
+                .build()
+            client.newCall(upload).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) error(extractApiError(body, response.code))
+            }
+            val associate = Request.Builder()
+                .url("$BASE_URL/rest/v1/rpc/set_app_improvement_attachment")
+                .header("apikey", PUBLISHABLE_KEY)
+                .header("Authorization", "Bearer ${active.access_token}")
+                .header("Content-Type", "application/json")
+                .post(buildJsonObject {
+                    put("p_request_id", requestId)
+                    put("p_attachment_path", objectPath)
+                }.toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            client.newCall(associate).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) error(extractApiError(body, response.code))
+            }
+        }
+    }
+
+    /** Returns a short-lived URL; the Storage bucket remains private. */
+    suspend fun createAppImprovementAttachmentUrl(objectPath: String): Result<String> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                require(objectPath.matches(Regex("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/attachment\\.(jpg|png|webp)"))) {
+                    "Chemin de photo invalide."
+                }
+                val active = refreshSession().getOrThrow()
+                val encodedPath = objectPath.split("/").joinToString("/") {
+                    URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+                }
+                val request = Request.Builder()
+                    .url("$BASE_URL/storage/v1/object/sign/app-improvement-attachments/$encodedPath")
+                    .header("apikey", PUBLISHABLE_KEY)
+                    .header("Authorization", "Bearer ${active.access_token}")
+                    .header("Content-Type", "application/json")
+                    .post("""{"expiresIn":300}""".toRequestBody("application/json".toMediaType()))
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    val body = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) error(extractApiError(body, response.code))
+                    val signed = json.parseToJsonElement(body).jsonObject["signedURL"]?.jsonPrimitive?.contentOrNull
+                        ?: error("Le serveur n'a pas fourni de lien temporaire.")
+                    if (signed.startsWith("http://") || signed.startsWith("https://")) signed
+                    else "$BASE_URL$signed"
+                }
+            }
+        }
 
     suspend fun reviewAppImprovement(requestId: String, status: String, reply: String): Result<Unit> =
         callAllianceRpc("review_app_improvement", buildJsonObject {
