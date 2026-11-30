@@ -2543,4 +2543,34 @@ Potential Coil x 8"""
         }
     }
 
+
+    @Test
+    fun keepsFiveAlignedRussianHomeHudCountersUnidentifiedWhenDiamondsUseAnotherRow() {
+        // La capture russe RU-HOME-001 montre cinq compteurs de ressources
+        // sur la rangée principale ; les diamants sont affichés au-dessus.
+        val values = listOf("2.2B", "166.2M", "185.5M", "5.7M", "819.7K")
+        val boxes = values.mapIndexed { index, value ->
+            OcrTextBox(
+                value,
+                left = 145 + index * 105,
+                top = 130 + index % 2,
+                right = 225 + index * 105,
+                bottom = 165 + index % 2
+            )
+        } + OcrTextBox("128,792", 515, 80, 637, 122)
+
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = values.joinToString("\\n") + "\\n128,792",
+            textBoxes = boxes,
+            imageWidth = 691,
+            imageHeight = 1536
+        )
+
+        assertTrue("Les compteurs sans libellé ne doivent pas devenir des stocks", result.resources.isEmpty())
+        assertNull("Les compteurs de ressources ne doivent pas être pris pour la puissance", result.power)
+        val hudCounters = result.uncertainItems
+            .filter { it.champ.startsWith("Compteur HUD non identifié") }
+        assertEquals(values, hudCounters.map { it.valeurObservee })
+    }
+
 }
