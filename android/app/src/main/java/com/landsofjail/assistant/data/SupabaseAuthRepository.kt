@@ -574,7 +574,7 @@ class SupabaseAuthRepository(context: Context) {
                 .header("apikey", PUBLISHABLE_KEY)
                 .header("Authorization", "Bearer ${active.access_token}")
                 .get().build()
-            val requests = client.newCall(request).execute().use { response ->
+            client.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) error(extractApiError(body, response.code))
                 json.parseToJsonElement(body).jsonArray.map { row ->
@@ -702,7 +702,7 @@ class SupabaseAuthRepository(context: Context) {
                 .header("apikey", PUBLISHABLE_KEY)
                 .header("Authorization", "Bearer ${active.access_token}")
                 .get().build()
-            client.newCall(request).execute().use { response ->
+            val requests = client.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) error(extractApiError(body, response.code))
                 json.parseToJsonElement(body).jsonArray.map { row ->
@@ -728,13 +728,13 @@ class SupabaseAuthRepository(context: Context) {
             val namesResult = callAllianceRpcJson("fetch_app_improvement_author_names", buildJsonObject {
                 put("p_user_ids", kotlinx.serialization.json.JsonArray(ids.map { kotlinx.serialization.json.JsonPrimitive(it) }))
             })
-            val names = namesResult.getOrThrow().jsonArray.associate { row ->
+            val names = namesResult.getOrNull()?.jsonArray?.associate { row ->
                 val item = row.jsonObject
                 val id = item["user_id"]?.jsonPrimitive?.contentOrNull.orEmpty()
                 val name = item["player_name"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
                 id to name.takeIf { it.isNotBlank() }?.take(80).orEmpty()
             }
-            requests.map { request -> request.copy(authorName = names[request.userId].orEmpty().ifBlank { "Joueur" }) }
+            requests.map { request -> request.copy(authorName = names?.get(request.userId).orEmpty().ifBlank { "Joueur" }) }
         }
     }
 
