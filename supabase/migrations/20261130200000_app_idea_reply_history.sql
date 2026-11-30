@@ -11,9 +11,7 @@ create table if not exists public.app_improvement_replies (
 create index if not exists app_improvement_replies_request_created_idx
     on public.app_improvement_replies(request_id, created_at asc);
 
-create unique index if not exists app_improvement_replies_request_created_unique
-    on public.app_improvement_replies(request_id, created_at);
-
+-- Multiple replies may legitimately share the same transaction timestamp.
 alter table public.app_improvement_replies enable row level security;
 
 drop policy if exists "Authors and developers can read idea replies" on public.app_improvement_replies;
