@@ -88,6 +88,9 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
 
+    // Offline, on-device translation for multilingual alliance and idea messages.
+    implementation("com.google.mlkit:translate:17.0.3")
+
     testImplementation("junit:junit:4.13.2")
 
     // Tests instrumentés : aligne Compose UI Test sur le BOM Compose.
