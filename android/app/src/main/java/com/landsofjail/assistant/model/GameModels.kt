@@ -460,6 +460,24 @@ fun unresolvedHeroFields(previous: HeroRecord, fresh: HeroRecord): List<String> 
 }
 
 /**
+ * Champs de profil encore à compléter. Un niveau numérique fiable suffit,
+ * même si le libellé OCR niveauTexte est vide.
+ */
+fun missingHeroProfileFields(hero: HeroRecord): List<String> {
+    val uncertain = if (hero.incertain && hero.champsIncertains.isEmpty()) {
+        setOf("niveau", "rarete", "etoiles", "rolehero", "puissancehero")
+    } else {
+        hero.champsIncertains.map { it.trim().lowercase() }.toSet()
+    }
+    return buildList {
+        if ("niveau" in uncertain || (hero.niveau == null && hero.niveauTexte.isBlank())) add("niveau")
+        if ("etoiles" in uncertain || hero.etoiles.isNullOrBlank()) add("étoiles")
+        if ("puissancehero" in uncertain || hero.puissanceHero.isNullOrBlank()) add("puissance")
+        if (hero.competences.isEmpty() || hero.competences.all { it.incertain }) add("compétences")
+    }
+}
+
+/**
  * Remplace uniquement l'occurrence sélectionnée d'un héros.
  * Les noms ne sont pas des identifiants : plusieurs enregistrements homonymes
  * ne doivent jamais être modifiés ensemble lors de l'édition.
