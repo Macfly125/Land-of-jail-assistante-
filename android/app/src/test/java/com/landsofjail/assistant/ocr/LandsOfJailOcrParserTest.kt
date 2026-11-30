@@ -174,6 +174,27 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun recognizesItalianPlayerProfilePowerWithPluralEliminazioniLabel() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "ID: 1046814571\\n504.5M\\nEliminazioni · 2M\\nAlleanza: YRo\\nServer: 311",
+            textBoxes = listOf(
+                OcrTextBox("ID: 1046814571", 430, 970, 690, 1010),
+                OcrTextBox("504.5M", 490, 1030, 675, 1080),
+                OcrTextBox("Eliminazioni", 430, 1084, 640, 1120),
+                OcrTextBox("2M", 690, 1084, 760, 1120),
+                OcrTextBox("Alleanza: YRo", 430, 1140, 760, 1180),
+                OcrTextBox("Server: 311", 430, 1190, 650, 1230)
+            ),
+            imageWidth = 1152,
+            imageHeight = 1536
+        )
+
+        assertEquals("504.5M", result.power?.puissanceTotaleTexte)
+        assertEquals(504_500_000L, result.power?.puissanceTotaleNumerique)
+        assertFalse(result.power?.incertain ?: true)
+    }
+
+    @Test
     fun recognizesLocalizedTextOnlyProfilePowerWithKSuffix() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "ID: 1046814571\n730K\nУбийства · 2M\nАльянс: YRo\nСервер: 311"
