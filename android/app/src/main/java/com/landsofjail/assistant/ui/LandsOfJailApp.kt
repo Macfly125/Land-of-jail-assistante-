@@ -9045,7 +9045,8 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                         title, description, category,
                                         aiSummary = "",
                                         aiCategory = category,
-                                        aiQuestions = emptyList()
+                                        aiQuestions = emptyList(),
+                                        sourceLanguage = currentLang.code
                                     ).onSuccess { requestId ->
                                         var attachmentFailed = false
                                         photoData.getOrNull()?.let { (mime, bytes) ->
@@ -9103,7 +9104,13 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(item.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        TranslatedIdeaText(
+                            originalText = item.title,
+                            sourceLanguage = item.sourceLanguage,
+                            targetLanguage = currentLang,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            modifier = Modifier.weight(1f)
+                        )
                         Text(statusLabels[item.status] ?: item.status, color = when (item.status) {
                             "accepted", "implemented" -> Color(0xFF86EFAC)
                             "rejected" -> Color(0xFFFCA5A5)
@@ -9112,7 +9119,12 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                         }, style = MaterialTheme.typography.labelSmall)
                     }
                     Text(categoryLabels[item.category] ?: item.category, style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFC18A))
-                    Text(item.description, style = MaterialTheme.typography.bodySmall)
+                    TranslatedIdeaText(
+                        originalText = item.description,
+                        sourceLanguage = item.sourceLanguage,
+                        targetLanguage = currentLang,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     if (item.attachmentPath.isNotBlank()) {
                         TextButton(
                             onClick = {
@@ -9141,7 +9153,12 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                     }
                     if (item.developerReply.isNotBlank()) {
                         Text(localizedAppText(localizedAppText("Réponse du développeur")), fontWeight = FontWeight.SemiBold, color = Color(0xFFFFC18A))
-                        Text(item.developerReply, style = MaterialTheme.typography.bodySmall)
+                        TranslatedIdeaText(
+                            originalText = item.developerReply,
+                            sourceLanguage = item.sourceLanguage,
+                            targetLanguage = currentLang,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                     if (isDeveloper) {
                         OutlinedButton(
