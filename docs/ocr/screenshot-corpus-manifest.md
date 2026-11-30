@@ -252,3 +252,30 @@ Les trois images suivantes ont été fournies directement par le joueur dans la 
 - La barre supérieure de l'écran d'accueil est une disposition différente du tableau des statistiques. Les compteurs sans libellé OCR ne reçoivent pas de type par simple ordre supposé.
 - Le compteur de puissance avec icône de poing ne doit pas être interprété comme nourriture ou comme un stock.
 - Les fichiers originaux restent dans les pièces jointes de la conversation ; avant de déclarer les tests image « ocr-tested », il faut intégrer des fixtures image dans le dépôt après validation de la procédure et des droits de stockage.
+
+
+## Premier échantillon russe reçu — écran d'accueil (30 novembre 2026)
+
+Une capture authentique du jeu en russe a été fournie par une joueuse et examinée manuellement dans la conversation. Elle est conservée comme référence de travail, mais le fichier original n'est pas ajouté au dépôt public : il contient notamment des éléments de profil et de discussion d'alliance. Empreinte SHA-256 du fichier reçu : `a60f607261a649abc4e6c058e563d9433eab3a59e9679ec52e678b68a263e54c`. Résolution : 691 × 1536, portrait.
+
+### Annotation humaine du bandeau supérieur
+
+| Zone | Valeur visible | Observation |
+|---|---:|---|
+| Badge bleu avec icône de poing | 274 403 642 | Puissance totale visible ; la valeur est dans un badge dédié, pas dans la rangée des ressources. |
+| Compteur associé à l'icône de billets | 2.2B | Valeur lisible ; type exact à associer à l'icône selon le référentiel du jeu. |
+| Compteur associé à l'icône bleue ronde | 166.2M | Valeur lisible ; type exact à confirmer par le dictionnaire d'icônes. |
+| Compteur associé à l'icône de rondin | 185.5M | Icône de bois. |
+| Compteur associé à l'icône de lingot gris | 5.7M | Valeur lisible ; type exact à confirmer par le dictionnaire d'icônes. |
+| Compteur associé à l'icône de baril rouge | 819.7K | Valeur lisible ; type exact à confirmer par le dictionnaire d'icônes. |
+| Diamants (icône bleue) | 128,792 | Affiché sur la rangée supérieure. |
+| Autres compteurs visibles | 40 ; 20 ; minuterie 02:10 | Ne pas les classer comme ressources. |
+| Bouton de boutique | МАГАЗИН | Libellé cyrillique clairement visible. |
+
+Les cinq compteurs de la rangée de ressources sont accompagnés d'icônes, mais pas de libellés textuels explicites. Le parseur ne doit donc pas attribuer arbitrairement un type de ressource à un nombre sur la seule base de son ordre OCR : l'association doit utiliser la position et une reconnaissance d'icône suffisamment fiable, sinon rester à confirmer.
+
+### Essai OCR exploratoire sur les pixels
+
+Un essai local exploratoire avec Tesseract 5.5.0 (rus+eng), sur des recadrages agrandis, a lu correctement le badge de puissance (`274,403,642`) et le bouton `МАГАЗИН`, mais les valeurs des compteurs de ressources ont été partiellement ou incorrectement lues selon les recadrages. Ce test n'utilise pas encore Tesseract4Android ni le futur modèle embarqué de l'application ; il ne valide donc pas l'OCR Android.
+
+**Statut de l'échantillon :** capture reçue et annotation humaine effectuée ; OCR Android `pending`. Le fichier n'est pas commité pour éviter de publier les éléments de profil/chat présents sur l'image. Une version expurgée et autorisée pourrait être ajoutée ultérieurement si nécessaire.
