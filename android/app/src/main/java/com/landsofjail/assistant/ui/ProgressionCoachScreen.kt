@@ -43,6 +43,10 @@ import com.landsofjail.assistant.model.canonicalProgressionResourceId
 import com.landsofjail.assistant.model.ProgressionDomain
 import com.landsofjail.assistant.model.ProgressionStep
 import com.landsofjail.assistant.model.ProgressionLevelRecord
+import com.landsofjail.assistant.model.mergeProgressionLevelObservations
+import com.landsofjail.assistant.model.latestBuildingObservation
+import com.landsofjail.assistant.model.confirmedBuildingLevel
+import com.landsofjail.assistant.model.canonicalProgressionBuildingId
 import com.landsofjail.assistant.model.ProgressionObjective
 import com.landsofjail.assistant.model.ProgressionPlayerProfile
 import com.landsofjail.assistant.model.ResearchCatalog
@@ -742,7 +746,8 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
 fun ProgressionCoachScreen(
     profileId: String,
     language: AppLanguage,
-    resources: List<ResourceRecord>
+    resources: List<ResourceRecord>,
+    buildingObservations: List<ProgressionLevelRecord> = emptyList()
 ) {
     val context = LocalContext.current
     val profileStore = remember(context, profileId) { ProgressionProfileStore(context, profileId) }
@@ -756,6 +761,14 @@ fun ProgressionCoachScreen(
     }
     LaunchedEffect(profile, profileLoaded) {
         if (profileLoaded) profileStore.save(profile)
+    }
+    LaunchedEffect(profileStore, profileLoaded, buildingObservations) {
+        if (profileLoaded && buildingObservations.isNotEmpty()) {
+            val mergedLevels = mergeProgressionLevelObservations(profile.levels, buildingObservations)
+            if (mergedLevels != profile.levels) {
+                profile = profile.copy(levels = mergedLevels, updatedAtEpochMillis = System.currentTimeMillis())
+            }
+        }
     }
     if (!profileLoaded) {
         Text("Loading progression profile…")
@@ -812,7 +825,8 @@ fun ProgressionCoachScreen(
         else -> emptyList()
     }
     val buildingMaxLevel = buildingCatalog.maxOfOrNull { it.step.toLevel } ?: 0
-    val buildingCurrentLevel = supportedBuildingGoal?.let { profile.confirmedLevel(it.targetId) }
+    val buildingCurrentLevel = supportedBuildingGoal?.let { profile.confirmedBuildingLevel(it.targetId) }
+    val latestBuildingObservation = supportedBuildingGoal?.let { profile.latestBuildingObservation(it.targetId) }
     val supportedNonBuildingGoals = profile.objectives
         .sortedByDescending { it.isPrimary }
         .filter { it.domain in setOf(
@@ -1133,6 +1147,40 @@ fun ProgressionCoachScreen(
                             zh = "LOJ Wiki 社区参考数据 · 2026/11/25 核对 · 不含加成的基础时间。",
                             it = "Riferimento community LOJ Wiki · verificato il 25/11/2026 · tempo base senza bonus."),
                             style = MaterialTheme.typography.bodySmall)
+                        if (latestBuildingObservation != null) {
+                            Text(text(
+                                fr = "Capture détectée : niveau ${latestBuildingObservation.level} (non confirmé).",
+                                en = "Capture detected: level ${latestBuildingObservation.level} (unconfirmed).",
+                                de = "Erkannt: Level ${latestBuildingObservation.level} (unbestätigt).",
+                                tr = "Ekran görüntüsü: ${latestBuildingObservation.level}. seviye (doğrulanmadı).",
+                                ru = "На снимке обнаружен уровень ${latestBuildingObservation.level} (не подтверждён).",
+                                zh = "截图识别等级：${latestBuildingObservation.level}（未确认）。",
+                                it = "Livello rilevato: ${latestBuildingObservation.level} (non confermato)."
+                            ), style = MaterialTheme.typography.bodySmall)
+                            Button(onClick = {
+                                val now = System.currentTimeMillis()
+                                val confirmed = ProgressionLevelRecord(
+                                    canonicalProgressionBuildingId(supportedBuildingGoal.targetId),
+                                    latestBuildingObservation.level,
+                                    true,
+                                    now
+                                )
+                                profile = profile.copy(
+                                    levels = profile.levels + confirmed,
+                                    updatedAtEpochMillis = now
+                                )
+                            }) {
+                                Text(text(
+                                    fr = "Confirmer le niveau détecté",
+                                    en = "Confirm detected level",
+                                    de = "Erkanntes Level bestätigen",
+                                    tr = "Algılanan seviyeyi doğrula",
+                                    ru = "Подтвердить обнаруженный уровень",
+                                    zh = "确认识别等级",
+                                    it = "Conferma il livello rilevato"
+                                ))
+                            }
+                        }
                         if (buildingCurrentLevel == null) {
                             Text(text(fr = "Niveau actuel non confirmé : renseigne-le dans l’objectif.",
                                 en = "Current level is not confirmed: enter it in the goal.",
