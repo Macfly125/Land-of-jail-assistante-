@@ -1095,7 +1095,11 @@ fun ProgressionCoachScreen(
                     Column(Modifier.padding(12.dp)) {
                         Text("${progressionLabel(goal.domain, language)} · ${goal.targetId}",
                             style = MaterialTheme.typography.titleSmall)
-                        val savedCurrentLevel = profile.confirmedLevel(goal.targetId)
+                        val savedCurrentLevel = if (goal.domain == ProgressionDomain.BUILDING) {
+                            profile.confirmedBuildingLevel(goal.targetId)
+                        } else {
+                            profile.confirmedLevel(goal.targetId)
+                        }
                         Text(text(
                             fr = "Niveau actuel : ${savedCurrentLevel?.toString() ?: "inconnu"} · Cible : ${goal.targetLevel}",
                             en = "Current level: ${savedCurrentLevel?.toString() ?: "unknown"} · Target: ${goal.targetLevel}",
