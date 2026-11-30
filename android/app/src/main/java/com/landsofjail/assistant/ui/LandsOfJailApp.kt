@@ -2478,8 +2478,11 @@ fun LandsOfJailAssistantApp(
     }
     var resources by remember {
         mutableStateOf(runCatching {
-            accountJson.decodeFromString<List<ResourceRecord>>(
-                accountPrefs.getString("resources", "[]") ?: "[]"
+            com.landsofjail.assistant.model.mergeResourceRecords(
+                accountJson.decodeFromString<List<ResourceRecord>>(
+                    accountPrefs.getString("resources", "[]") ?: "[]"
+                ),
+                emptyList()
             )
         }.getOrDefault(emptyList()))
     }
