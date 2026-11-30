@@ -412,29 +412,54 @@ data class HeroSkill(
  * incertaine remplacer le niveau ou les métadonnées déjà fiables.
  */
 fun mergeHeroSkills(previous: List<HeroSkill>, fresh: List<HeroSkill>): List<HeroSkill> {
-    return (previous + fresh)
-        .filter { it.nom.isNotBlank() }
-        .groupBy { it.nom.lowercase().trim().replace(Regex("\\s+"), " ") }
-        .values
-        .map { entries ->
-            val reliable = entries.filterNot { it.incertain }
-            val selected = reliable.lastOrNull() ?: entries.last()
-            fun knownValue(value: (HeroSkill) -> String?): String? =
-                (reliable.ifEmpty { entries }).mapNotNull { skill ->
-                    value(skill)?.takeIf { it.isNotBlank() }
-                }.lastOrNull()
-            val knownType = (reliable.ifEmpty { entries }).lastOrNull {
-                it.type.lowercase() in setOf("war", "arrest", "equipment")
-            }?.type
-            selected.copy(
-                niveau = knownValue { it.niveau } ?: selected.niveau,
-                description = knownValue { it.description },
-                type = knownType ?: "inconnu",
-                iconUrl = knownValue { it.iconUrl },
-                incertain = reliable.isEmpty(),
-                raisonIncertitude = if (reliable.isEmpty()) selected.raisonIncertitude else null
-            )
+    fun normalizedName(skill: HeroSkill): String =
+        skill.nom.lowercase().trim().replace(Regex("\\s+"), " ")
+
+    fun canonicalType(skill: HeroSkill): String? =
+        skill.type.trim().lowercase().takeIf { it in setOf("war", "arrest", "equipment") }
+
+    // A display label alone is not always a safe identity: two skill categories
+    // may expose the same label. Unknown OCR types can join a single unambiguous
+    // group, but must not be assigned arbitrarily when several typed groups exist.
+    val groups = mutableListOf<MutableList<HeroSkill>>()
+    for (skill in (previous + fresh).filter { it.nom.isNotBlank() }) {
+        val name = normalizedName(skill)
+        val type = canonicalType(skill)
+        val sameName = groups.filter { normalizedName(it.first()) == name }
+        val exactType = if (type == null) emptyList() else sameName.filter { group ->
+            group.any { canonicalType(it) == type }
         }
+        val untyped = sameName.filter { group -> group.none { canonicalType(it) != null } }
+        val target = when {
+            exactType.size == 1 -> exactType.single()
+            exactType.size > 1 -> null
+            type != null && untyped.size == 1 -> untyped.single()
+            type != null -> null
+            sameName.size == 1 -> sameName.single()
+            else -> null
+        }
+        if (target == null) groups.add(mutableListOf(skill)) else target.add(skill)
+    }
+
+    return groups.map { entries ->
+        val reliable = entries.filterNot { it.incertain }
+        val selected = reliable.lastOrNull() ?: entries.last()
+        fun knownValue(value: (HeroSkill) -> String?): String? =
+            (reliable.ifEmpty { entries }).mapNotNull { skill ->
+                value(skill)?.takeIf { it.isNotBlank() }
+            }.lastOrNull()
+        val knownType = (reliable.ifEmpty { entries }).lastOrNull {
+            canonicalType(it) != null
+        }?.type
+        selected.copy(
+            niveau = knownValue { it.niveau } ?: selected.niveau,
+            description = knownValue { it.description },
+            type = knownType ?: "inconnu",
+            iconUrl = knownValue { it.iconUrl },
+            incertain = reliable.isEmpty(),
+            raisonIncertitude = if (reliable.isEmpty()) selected.raisonIncertitude else null
+        )
+    }
 }
 
 @Serializable
