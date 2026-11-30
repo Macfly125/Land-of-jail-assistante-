@@ -830,7 +830,9 @@ class SupabaseAuthRepository(context: Context) {
                 "image/png" -> "png"
                 else -> "webp"
             }
-            val objectPath = "${active.user_id}/${requestId}/attachment-${UUID.randomUUID()}.$extension"
+            // Stable path makes retries idempotent: a previous upload that succeeded
+            // before a network/association failure can be safely associated on retry.
+            val objectPath = "${active.user_id}/${requestId}/attachment.$extension"
             val encodedPath = objectPath.split("/").joinToString("/") {
                 URLEncoder.encode(it, "UTF-8").replace("+", "%20")
             }
@@ -844,7 +846,11 @@ class SupabaseAuthRepository(context: Context) {
                 .build()
             client.newCall(upload).execute().use { response ->
                 val body = response.body?.string().orEmpty()
-                if (!response.isSuccessful) error(extractApiError(body, response.code))
+                // HTTP 409 means this exact per-request object already exists, which is
+                // expected when retrying after upload succeeded but association failed.
+                if (!response.isSuccessful && response.code != 409) {
+                    error(extractApiError(body, response.code))
+                }
             }
             val associate = Request.Builder()
                 .url("$BASE_URL/rest/v1/rpc/set_app_improvement_attachment")
