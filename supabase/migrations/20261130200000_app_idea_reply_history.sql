@@ -81,7 +81,7 @@ begin
     if char_length(coalesce(p_developer_reply, '')) > 3000 then
         raise exception 'La réponse est trop longue.';
     end if;
-    if v_language not in ('fr','it','ru','en','de','tr','ru','zh-CN','ja','ko') then
+    if v_language not in ('fr','it','ru','en','de','tr','zh-CN','ja','ko') then
         raise exception 'Langue de réponse invalide.';
     end if;
 
