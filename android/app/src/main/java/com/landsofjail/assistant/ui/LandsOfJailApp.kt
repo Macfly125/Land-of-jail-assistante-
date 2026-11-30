@@ -68,6 +68,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.util.UUID
+import java.io.ByteArrayOutputStream
 
 internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: String): String {
     when (language) {
@@ -8866,6 +8867,7 @@ private fun AllianceCloudControls(server: String, allianceName: String) {
 private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     val currentLang = LocalAssistantLanguage.current
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val prefs = remember(context) { context.getSharedPreferences("lands_of_jail_account_v1", Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
@@ -8876,6 +8878,8 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     var sending by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var selectedPhoto by remember { mutableStateOf<Uri?>(null) }
+    var openingPhoto by remember { mutableStateOf(false) }
     var category by remember { mutableStateOf("idea") }
     var message by remember { mutableStateOf<String?>(null) }
     var isError by remember { mutableStateOf(false) }
@@ -8884,6 +8888,9 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
     var reviewBusy by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<SupabaseAuthRepository.ImprovementRequest?>(null) }
     var deleteBusy by remember { mutableStateOf(false) }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        selectedPhoto = uri
+    }
 
     fun refresh() {
         scope.launch {
@@ -8978,21 +8985,84 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                             supportingText = { Text(localizedAppText(localizedAppText("${description.length}/4000 — ajoute des exemples si possible."))) },
                             minLines = 4, modifier = Modifier.fillMaxWidth()
                         )
+                        OutlinedButton(
+                            onClick = { photoPicker.launch("image/*") },
+                            enabled = !sending,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (selectedPhoto == null) "Joindre une photo (JPEG, PNG, WebP · 5 Mo max.)" else "Modifier la photo jointe")
+                        }
+                        selectedPhoto?.let { uri ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                AsyncImage(
+                                    model = uri,
+                                    contentDescription = "Aperçu de la photo jointe",
+                                    modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Text("Photo sélectionnée", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { selectedPhoto = null }, enabled = !sending) { Text("Retirer") }
+                            }
+                        }
                         Button(
                             onClick = {
                                 scope.launch {
                                     sending = true
                                     message = null
+                                    val photoUri = selectedPhoto
+                                    val photoData = runCatching {
+                                        photoUri?.let { uri ->
+                                            val mime = context.contentResolver.getType(uri)?.lowercase()
+                                                ?: error("Format de photo inconnu.")
+                                            require(mime in setOf("image/jpeg", "image/png", "image/webp")) {
+                                                "Choisis une image JPEG, PNG ou WebP."
+                                            }
+                                            val bytes = withContext(Dispatchers.IO) {
+                                                context.contentResolver.openInputStream(uri)?.use { input ->
+                                                    val output = ByteArrayOutputStream()
+                                                    val buffer = ByteArray(8192)
+                                                    var total = 0
+                                                    while (true) {
+                                                        val count = input.read(buffer)
+                                                        if (count < 0) break
+                                                        total += count
+                                                        require(total <= 5 * 1024 * 1024) { "La photo dépasse la limite de 5 Mo." }
+                                                        output.write(buffer, 0, count)
+                                                    }
+                                                    output.toByteArray()
+                                                } ?: error("Impossible de lire la photo sélectionnée.")
+                                            }
+                                            Triple(mime, bytes, uri)
+                                        }
+                                    }
+                                    if (photoData.isFailure) {
+                                        message = photoData.exceptionOrNull()?.message ?: "Photo invalide."
+                                        isError = true
+                                        sending = false
+                                        return@launch
+                                    }
                                     auth.submitAppImprovement(
                                         title, description, category,
                                         aiSummary = "",
                                         aiCategory = category,
                                         aiQuestions = emptyList()
-                                    ).onSuccess {
+                                    ).onSuccess { requestId ->
+                                        var attachmentFailed = false
+                                        photoData.getOrNull()?.let { (mime, bytes) ->
+                                            auth.uploadAppImprovementAttachment(requestId, mime, bytes)
+                                                .onFailure {
+                                                    attachmentFailed = true
+                                                    message = "Proposition envoyée, mais la photo n'a pas pu être jointe : ${it.message ?: "erreur inconnue"}"
+                                                    isError = true
+                                                }
+                                        }
                                         title = ""
                                         description = ""
-                                        message = localizedUiText(currentLang, "Proposition envoyée. Tu recevras la réponse dans cette rubrique.", "Suggestion sent. You will receive the response in this section.", "Vorschlag gesendet. Du erhältst die Antwort in diesem Bereich.", "Öneri gönderildi. Yanıtı bu bölümde alacaksın.", "Предложение отправлено. Ответ появится в этом разделе.", "建议已发送。你将在此栏目收到回复。", "Suggerimento inviato. Riceverai la risposta in questa sezione.")
-                                        isError = false
+                                        selectedPhoto = null
+                                        if (!attachmentFailed) {
+                                            message = localizedUiText(currentLang, "Proposition envoyée. Tu recevras la réponse dans cette rubrique.", "Suggestion sent. You will receive the response in this section.", "Vorschlag gesendet. Du erhältst die Antwort in diesem Bereich.", "Öneri gönderildi. Yanıtı bu bölümde alacaksın.", "Предложение отправлено. Ответ появится в этом разделе.", "建议已发送。你将在此栏目收到回复。", "Suggerimento inviato. Riceverai la risposta in questa sezione.")
+                                            isError = false
+                                        }
                                         refresh()
                                     }.onFailure {
                                         message = it.message ?: localizedUiText(currentLang, "Envoi impossible.", "Could not send.", "Senden nicht möglich.", "Gönderilemedi.", "Не удалось отправить.", "无法发送。", "Impossibile inviare.")
@@ -9043,6 +9113,26 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                     }
                     Text(categoryLabels[item.category] ?: item.category, style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFC18A))
                     Text(item.description, style = MaterialTheme.typography.bodySmall)
+                    if (item.attachmentPath.isNotBlank()) {
+                        TextButton(
+                            onClick = {
+                                scope.launch {
+                                    openingPhoto = true
+                                    auth.createAppImprovementAttachmentUrl(item.attachmentPath).onSuccess { url ->
+                                        runCatching { uriHandler.openUri(url) }
+                                            .onFailure { message = "Impossible d'ouvrir la photo."; isError = true }
+                                    }.onFailure {
+                                        message = it.message ?: "Photo indisponible."
+                                        isError = true
+                                    }
+                                    openingPhoto = false
+                                }
+                            },
+                            enabled = !openingPhoto
+                        ) {
+                            Text(if (openingPhoto) "Ouverture…" else "Voir la photo jointe")
+                        }
+                    }
                     if (isDeveloper) {
                         Text(localizedAppText(localizedAppText("Joueur : ${item.authorName}")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (item.aiSummary.isNotBlank()) {
