@@ -268,7 +268,7 @@ object LandsOfJailOcrParser {
         // Le nom de la ligne d'éliminations varie selon la langue du jeu.
         // On ne prend que cette ancre dans le panneau profil, jamais un compteur HUD.
         val eliminationBox = boxes.firstOrNull {
-            Regex("""(?:[ée]liminations?|eliminazione|eliminaciones|eliminierungen|eliminasyon(?:lar[ıi])?|убийств[а-яё]*|淘汰|击杀|击杀数|淘汰数|撃破数|キル数|처치|제거)""", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("""(?:[ée]liminations?|eliminazion[ei]|eliminaciones|eliminierungen|eliminasyon(?:lar[ıi])?|убийств[а-яё]*|淘汰|击杀|击杀数|淘汰数|撃破数|キル数|처치|제거)""", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
         } ?: return null
         val anchorY = (eliminationBox.top + eliminationBox.bottom) / 2f
         val minY = anchorY - imageHeight * 0.10f
@@ -901,7 +901,7 @@ object LandsOfJailOcrParser {
         if (power == null && resources.isEmpty() && hasPlayerProfileText &&
             !hasPotentialTopResourceNumberRow(textBoxes, imageWidth, imageHeight)
         ) {
-            val eliminationLabel = Regex("""(?:[ée]liminations?|eliminazione|eliminaciones|eliminierungen|eliminasyon(?:lar[ıi])?|убийств[а-яё]*|淘汰|击杀)""", RegexOption.IGNORE_CASE)
+            val eliminationLabel = Regex("""(?:[ée]liminations?|eliminazion[ei]|eliminaciones|eliminierungen|eliminasyon(?:lar[ıi])?|убийств[а-яё]*|淘汰|击杀)""", RegexOption.IGNORE_CASE)
             val eliminationLineIndex = lines.indexOfFirst { eliminationLabel.containsMatchIn(it) }
             if (eliminationLineIndex >= 0) {
                 val compactValueRegex = Regex("""\b\d+(?:[.,]\d+)?\s*[KMB]\b""", RegexOption.IGNORE_CASE)
