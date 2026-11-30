@@ -644,6 +644,16 @@ fun mergeResourceRecords(existing: List<ResourceRecord>, incoming: List<Resource
     return merged.values.toList()
 }
 
+/** Resolves localized aliases without silently choosing one conflicting stock reading. */
+fun confirmedWardenResourceQuantity(resources: List<ResourceRecord>, resourceKey: String): Double? {
+    val confirmed = resources.asSequence()
+        .filter { ResourceNameMatcher.matchesWardenCost(it.nom, resourceKey) }
+        .mapNotNull { it.confirmedQuantity() }
+        .distinct()
+        .toList()
+    return confirmed.singleOrNull()
+}
+
 /** Returns a resource quantity only when the OCR observation is confirmed and valid. */
 fun ResourceRecord.confirmedQuantity(): Double? {
     if (incertain) return null
