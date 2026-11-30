@@ -15,12 +15,17 @@ import kotlin.coroutines.resumeWithException
 object OnDeviceIdeaTranslator {
 
     suspend fun translate(text: String, sourceLanguage: String, targetLanguage: String): String {
-        if (text.isBlank() || sourceLanguage == targetLanguage) return text
+        if (text.isBlank()) return text
 
         val source = mlKitLanguage(sourceLanguage)
             ?: throw IllegalArgumentException("Langue source non prise en charge : $sourceLanguage")
         val target = mlKitLanguage(targetLanguage)
             ?: throw IllegalArgumentException("Langue de destination non prise en charge : $targetLanguage")
+
+        // Compare ML Kit's canonical language IDs, not raw app language tags.
+        // This also avoids asking ML Kit to translate a language into itself
+        // when equivalent tags use different casing or aliases.
+        if (source == target) return text
 
         val translator = Translation.getClient(
             TranslatorOptions.Builder()
