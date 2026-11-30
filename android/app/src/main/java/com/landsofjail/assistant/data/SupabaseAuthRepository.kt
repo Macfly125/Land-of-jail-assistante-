@@ -873,7 +873,7 @@ class SupabaseAuthRepository(context: Context) {
     suspend fun createAppImprovementAttachmentUrl(objectPath: String): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
-                require(objectPath.matches(Regex("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/attachment-[0-9a-fA-F-]{36}\\.(jpg|png|webp)"))) {
+                require(objectPath.matches(Regex("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/attachment\\.(jpg|png|webp)"))) {
                     "Chemin de photo invalide."
                 }
                 val active = refreshSession().getOrThrow()
