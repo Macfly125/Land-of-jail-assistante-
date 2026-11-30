@@ -4576,7 +4576,7 @@ private fun DashboardScreen(
         }
 
         // Objectifs calculés à partir des données réellement enregistrées pour ce profil.
-        val heroesToComplete = heroes.filter { hero -> hero.niveauTexte.isBlank() || hero.etoiles.isNullOrBlank() || hero.puissanceHero.isNullOrBlank() || hero.competences.isEmpty() }
+        val heroesToComplete = heroes.filter { hero -> com.landsofjail.assistant.model.missingHeroProfileFields(hero).isNotEmpty() }
         // Keep the most recent OCR observation for each building. This is a
         // detected-level inventory, not a guessed max-level target catalogue.
         val detectedBuildings = analyses
@@ -4708,12 +4708,7 @@ private fun DashboardScreen(
                         )
                         Text(
                             heroesToComplete.take(4).joinToString(" · ") { hero ->
-                                val missing = buildList {
-                                    if (hero.niveauTexte.isBlank()) add("niveau")
-                                    if (hero.etoiles.isNullOrBlank()) add("étoiles")
-                                    if (hero.puissanceHero.isNullOrBlank()) add("puissance")
-                                    if (hero.competences.isEmpty()) add("compétences")
-                                }
+                                val missing = com.landsofjail.assistant.model.missingHeroProfileFields(hero)
                                 "${hero.nom} (${missing.joinToString(", ")})"
                             },
                             style = MaterialTheme.typography.bodySmall
