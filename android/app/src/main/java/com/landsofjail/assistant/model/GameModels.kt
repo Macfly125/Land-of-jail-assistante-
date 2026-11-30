@@ -471,7 +471,9 @@ fun missingHeroProfileFields(hero: HeroRecord): List<String> {
     }
     return buildList {
         if ("niveau" in uncertain || (hero.niveau == null && hero.niveauTexte.isBlank())) add("niveau")
+        if ("rarete" in uncertain || hero.rarete.isNullOrBlank()) add("rareté")
         if ("etoiles" in uncertain || hero.etoiles.isNullOrBlank()) add("étoiles")
+        if ("rolehero" in uncertain || hero.roleHero.isNullOrBlank()) add("rôle")
         if ("puissancehero" in uncertain || hero.puissanceHero.isNullOrBlank()) add("puissance")
         if (hero.competences.isEmpty() || hero.competences.all { it.incertain }) add("compétences")
     }
