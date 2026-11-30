@@ -81,6 +81,9 @@ object ProgressionCoach {
         steps: List<ProgressionStep>,
         stocks: List<PlayerResourceStock>
     ): ProgressionPlan {
+        require(steps.map { it.id }.distinct().size == steps.size) {
+            "Progression step IDs must be unique"
+        }
         val byId = steps.associateBy { it.id }
         val missingPrerequisites = steps.flatMap { it.prerequisites }
             .filterNot { it in byId }.distinct()
