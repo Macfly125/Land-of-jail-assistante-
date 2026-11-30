@@ -1118,12 +1118,12 @@ object LandsOfJailOcrParser {
             "Essence" to "Essence (Gasoline)", "Gasoline" to "Essence (Gasoline)",
             "Benzin" to "Essence (Gasoline)", "Бензин" to "Essence (Gasoline)",
             "汽油" to "Essence (Gasoline)", "Benzina" to "Essence (Gasoline)",
-            "Carte en or" to "Carte en or (Gold Card)", "Gold Card" to "Carte en or (Gold Card)",
-            "Endurance" to "Endurance (Stamina)", "Stamina" to "Endurance (Stamina)",
+            "Carte en or" to "Carte en or (Gold Card)", "Carta d’oro" to "Carte en or (Gold Card)", "Carta d'oro" to "Carte en or (Gold Card)", "Gold Card" to "Carte en or (Gold Card)",
+            "Endurance" to "Endurance (Stamina)", "Resistenza" to "Endurance (Stamina)", "Stamina" to "Endurance (Stamina)",
             "Ausdauer" to "Endurance (Stamina)", "体力" to "Endurance (Stamina)",
             "EXP d'équipement" to "EXP d'équipement (Equipment EXP)",
-            "Equipment EXP" to "EXP d'équipement (Equipment EXP)", "Ausrüstungs-EP" to "EXP d'équipement (Equipment EXP)",
-            "XP de héros" to "XP de héros (Hero XP)", "Hero XP" to "XP de héros (Hero XP)",
+            "Equipment EXP" to "EXP d'équipement (Equipment EXP)", "EXP equipaggiamento" to "EXP d'équipement (Equipment EXP)", "Ausrüstungs-EP" to "EXP d'équipement (Equipment EXP)",
+            "XP de héros" to "XP de héros (Hero XP)", "Hero XP" to "XP de héros (Hero XP)", "XP eroe" to "XP de héros (Hero XP)", "EXP eroe" to "XP de héros (Hero XP)",
             "Helden-EP" to "XP de héros (Hero XP)"
         )
         val numberRegex = Regex("(?:[0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+(?:[.,][0-9]+)?)(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB])?")
