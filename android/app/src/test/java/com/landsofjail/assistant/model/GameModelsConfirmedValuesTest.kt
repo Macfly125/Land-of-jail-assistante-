@@ -22,6 +22,24 @@ class GameModelsConfirmedValuesTest {
     }
 
     @Test
+    fun legacyDuplicateResourcesCollapseAndConfirmedStockWinsOverUncertainTotal() {
+        val legacy = listOf(
+            ResourceRecord("Nourriture", "211.2M", 211_200_000.0),
+            ResourceRecord("Nourriture", "7.0B", 7_000_000_000.0, incertain = true,
+                raisonIncertitude = "Valeur OCR locale abrégée"),
+            ResourceRecord("Bois", "256.8M", 256_800_000.0),
+            ResourceRecord("Bois", "6.6B", 6_600_000_000.0, incertain = true,
+                raisonIncertitude = "Valeur OCR locale abrégée")
+        )
+
+        val normalized = mergeResourceRecords(legacy, emptyList())
+
+        assertEquals(2, normalized.size)
+        assertEquals(211_200_000.0, normalized.single { it.nom == "Nourriture" }.confirmedQuantity()!!, 0.0)
+        assertEquals(256_800_000.0, normalized.single { it.nom == "Bois" }.confirmedQuantity()!!, 0.0)
+    }
+
+    @Test
     fun uncertainOrInvalidResourceQuantitiesAreNeverUsedAsConfirmedStock() {
         val confirmed = ResourceRecord("Bois", "1 200", 1200.0)
         val uncertain = confirmed.copy(quantiteNumerique = 900.0, incertain = true)
