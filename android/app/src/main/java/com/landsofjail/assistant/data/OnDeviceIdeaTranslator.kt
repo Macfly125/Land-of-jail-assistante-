@@ -1,6 +1,5 @@
 package com.landsofjail.assistant.data
 
-import android.content.Context
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -13,8 +12,7 @@ import kotlin.coroutines.resumeWithException
  * Translates idea text locally on the device. Source text is never modified or uploaded.
  * Models are downloaded by ML Kit when first needed and then reused by its local cache.
  */
-class OnDeviceIdeaTranslator(context: Context) {
-    private val appContext = context.applicationContext
+object OnDeviceIdeaTranslator {
 
     suspend fun translate(text: String, sourceLanguage: String, targetLanguage: String): String {
         if (text.isBlank() || sourceLanguage == targetLanguage) return text
