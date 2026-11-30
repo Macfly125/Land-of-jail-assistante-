@@ -78,6 +78,73 @@ data class ProgressionPlayerProfile(
 }
 
 /**
+ * Normalize building names shared by OCR observations and progression goals.
+ * Ambiguous generic labels (for example "barracks") deliberately remain
+ * separate instead of being assigned to a specific troop barracks.
+ */
+fun canonicalProgressionBuildingId(rawId: String): String {
+    val key = rawId.trim().lowercase()
+        .replace("é", "e").replace("è", "e").replace("ê", "e")
+        .replace("à", "a").replace("â", "a").replace("î", "i")
+        .replace("ô", "o").replace("û", "u").replace("ç", "c")
+        .replace("ü", "u").replace("ö", "o")
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .trim().replace(Regex("\\s+"), " ")
+    return when (key) {
+        "warehouse", "inventory", "entrepot", "lager", "magazzino", "depo", "склад", "仓库" -> "warehouse"
+        "infirmary", "medical station", "medical", "infirmerie", "infermeria", "krankenstation", "медпункт", "医疗站" -> "infirmary"
+        "comms", "communication center", "communications center", "centre des communications", "centro comunicazioni", "kommunikationszentrum", "центр связи", "通讯中心" -> "communication_center"
+        "command center", "centre de commandement", "centro di comando", "kommandozentrum", "командный центр", "指挥中心", "司令部" -> "command_center"
+        "gate", "porte", "cancello", "tor", "kapı", "ворота", "大门", "門" -> "gate"
+        "kitchen", "cuisine", "cucina", "kuche", "mutfak", "кухня", "厨房" -> "kitchen"
+        "cell", "cellule", "cella", "zelle", "hücre", "камера", "牢房", "独房" -> "cell"
+        "factory", "usine", "fabbrica", "fabrik", "fabrika", "завод", "工厂" -> "factory"
+        "robot center", "centre robot", "centro robot", "roboterzentrum", "robot merkezi", "центр роботов", "机器人中心" -> "robot_center"
+        "yard", "cour", "cortile", "hof", "avlu", "двор", "院子" -> "yard"
+        "warden office", "wardens office", "bureau du directeur", "bureau directeur", "hq", "qg" -> "warden_office"
+        else -> key.replace(' ', '_')
+    }
+}
+
+/** Merge OCR level hints without promoting them to confirmed player data. */
+fun mergeProgressionLevelObservations(
+    existing: List<ProgressionLevelRecord>,
+    observed: List<ProgressionLevelRecord>
+): List<ProgressionLevelRecord> {
+    val normalized = (existing + observed).map { record ->
+        record.copy(itemId = canonicalProgressionBuildingId(record.itemId))
+    }
+    return normalized.distinctBy { listOf(it.itemId, it.level, it.confirmed, it.updatedAtEpochMillis) }
+        .sortedWith(compareBy<ProgressionLevelRecord> { it.itemId }
+            .thenBy { it.updatedAtEpochMillis }
+            .thenBy { it.confirmed }
+            .thenBy { it.level })
+}
+
+fun ProgressionPlayerProfile.latestBuildingObservation(itemId: String): ProgressionLevelRecord? {
+    val key = canonicalProgressionBuildingId(itemId)
+    val observations = levels.filter {
+        !it.confirmed && canonicalProgressionBuildingId(it.itemId) == key
+    }
+    if (observations.isEmpty()) return null
+    val latestTimestamp = observations.maxOf { it.updatedAtEpochMillis }
+    return observations.filter { it.updatedAtEpochMillis == latestTimestamp }
+        .distinctBy { it.level }
+        .singleOrNull()
+}
+
+fun ProgressionPlayerProfile.confirmedBuildingLevel(itemId: String): Int? {
+    val key = canonicalProgressionBuildingId(itemId)
+    val confirmed = levels.filter {
+        it.confirmed && canonicalProgressionBuildingId(it.itemId) == key
+    }
+    if (confirmed.isEmpty()) return null
+    val latestTimestamp = confirmed.maxOf { it.updatedAtEpochMillis }
+    return confirmed.filter { it.updatedAtEpochMillis == latestTimestamp }
+        .map { it.level }.distinct().singleOrNull()
+}
+
+/**
  * Merge fresh OCR observations without letting uncertain values erase a
  * previously confirmed stock. An empty observation preserves saved values.
  */
