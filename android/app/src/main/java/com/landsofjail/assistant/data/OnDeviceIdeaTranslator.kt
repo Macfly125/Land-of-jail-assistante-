@@ -41,6 +41,13 @@ object OnDeviceIdeaTranslator {
         }
     }
 
+    internal fun resolveReplyLanguage(
+        originalReply: String,
+        originalLanguage: String,
+        editedReply: String,
+        selectedLanguage: String
+    ): String = if (editedReply == originalReply) originalLanguage else selectedLanguage
+
     internal fun areSameLanguage(sourceCode: String, targetCode: String): Boolean =
         mlKitLanguage(sourceCode) != null && mlKitLanguage(sourceCode) == mlKitLanguage(targetCode)
 
