@@ -105,16 +105,18 @@ object ProgressionCoach {
         }
         val cyclicIds = remaining.keys.toList()
 
-        val confirmedStocks = stocks
+        // Match mergeProgressionStocks policy: uncertain OCR is only a hint and
+        // must not erase a previously confirmed inventory value. Conflicting
+        // latest confirmed observations remain unknown.
+        val confirmedStocks = stocks.filter { it.confirmed }
             .groupBy { canonicalProgressionResourceId(it.resourceId) }
             .mapValues { (_, entries) ->
-                // A newer unconfirmed observation invalidates an older confirmed stock.
-                // Otherwise the coach could present stale inventory as current and
-                // understate the resources the player still needs.
                 val latestTimestamp = entries.maxOf { it.updatedAtEpochMillis }
-                val latestEntries = entries.filter { it.updatedAtEpochMillis == latestTimestamp }
-                val latestQuantities = latestEntries.map { it.quantity }.distinct()
-                if (latestEntries.all { it.confirmed }) latestQuantities.singleOrNull() else null
+                val latestQuantities = entries
+                    .filter { it.updatedAtEpochMillis == latestTimestamp }
+                    .map { it.quantity }
+                    .distinct()
+                latestQuantities.singleOrNull()
             }
 
         // Normalize localized resource names at the calculation boundary too:
