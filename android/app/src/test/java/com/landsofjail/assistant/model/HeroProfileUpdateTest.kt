@@ -28,4 +28,40 @@ class HeroProfileUpdateTest {
         assertEquals(listOf(stored), result)
         assertSame(stored, result.single())
     }
+ 
+    @Test
+    fun genericUncertainFreshHeroDoesNotClearPreviousFieldUncertainty() {
+        val previous = HeroRecord(
+            nom = "Ada",
+            niveauTexte = "80",
+            rarete = "SSR",
+            champsIncertains = listOf("etoiles"),
+            incertain = true
+        )
+        val fresh = HeroRecord(
+            nom = "Ada",
+            niveauTexte = "",
+            incertain = true
+        )
+        assertEquals(listOf("etoiles", "niveau", "puissancehero", "rarete", "rolehero"), unresolvedHeroFields(previous, fresh))
+    }
+
+    @Test
+    fun reliableFreshHeroFieldResolvesOnlyThatField() {
+        val previous = HeroRecord(
+            nom = "Edwin",
+            niveauTexte = "80",
+            etoiles = "5",
+            champsIncertains = listOf("etoiles", "puissancehero"),
+            incertain = true
+        )
+        val fresh = HeroRecord(
+            nom = "Edwin",
+            niveauTexte = "80",
+            etoiles = "5",
+            champsIncertains = listOf("puissancehero"),
+            incertain = true
+        )
+        assertEquals(listOf("puissancehero"), unresolvedHeroFields(previous, fresh))
+    }
 }
