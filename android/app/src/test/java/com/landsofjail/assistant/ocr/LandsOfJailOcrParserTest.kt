@@ -806,6 +806,31 @@ Food: 1200"""
     }
 
     @Test
+    fun parsesItalianSecondaryResourcesAndQuantitiesOutsideStatsTable() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Carta d'oro: 10
+            Resistenza: 20
+            EXP equipaggiamento: 30
+            XP eroe: 40
+            """.trimIndent()
+        )
+
+        val expected = mapOf(
+            "Carte en or (Gold Card)" to 10.0,
+            "Endurance (Stamina)" to 20.0,
+            "EXP d'équipement (Equipment EXP)" to 30.0,
+            "XP de héros (Hero XP)" to 40.0
+        )
+        expected.forEach { (name, value) ->
+            val resource = result.resources.singleOrNull { it.nom == name }
+            assertNotNull("Ressource italienne absente ou dupliquée : $name", resource)
+            assertEquals(name, value, resource!!.quantiteNumerique ?: Double.NaN, 0.1)
+        }
+        assertEquals(4, result.resources.size)
+    }
+
+    @Test
     fun parsesItalianSecondaryResourceStatisticsLabels() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             """
