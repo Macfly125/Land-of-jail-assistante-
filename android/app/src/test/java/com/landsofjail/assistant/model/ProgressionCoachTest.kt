@@ -7,6 +7,21 @@ import org.junit.Test
 
 class ProgressionCoachTest {
     @Test
+    fun duplicateStepIdsAreRejectedInsteadOfSilentlyOverwritingObjectives() {
+        val step = ProgressionStep(
+            "hq-1-2", ProgressionDomain.BUILDING, "Warden's Office", 1, 2,
+            listOf(ResourceCost("wood", 100L, CostConfidence.VERIFIED_IN_GAME))
+        )
+
+        try {
+            ProgressionCoach.calculate(listOf(step, step.copy(itemName = "Duplicate")), emptyList())
+            throw AssertionError("Duplicate progression IDs must be rejected")
+        } catch (expected: IllegalArgumentException) {
+            assertEquals("Progression step IDs must be unique", expected.message)
+        }
+    }
+
+    @Test
     fun totalsCostsAcrossIntermediateStepsAndSubtractsOnlyConfirmedStock() {
         val steps = listOf(
             ProgressionStep("hq-6-7", ProgressionDomain.BUILDING, "Bureau", 6, 7,
