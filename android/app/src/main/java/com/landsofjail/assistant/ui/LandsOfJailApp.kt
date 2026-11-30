@@ -4668,21 +4668,26 @@ private fun DashboardScreen(
                             Triple("gasoline", nextWardenRequirement.gasoline, localizedUiText(currentLang, "Essence", "Gasoline", "Benzin", "Benzin", "Бензин", "汽油", "Benzina"))
                         ).filter { it.second > 0L }
                         requiredResources.forEach { (resourceKey, required, label) ->
-                            val stock = resources.firstOrNull { resource ->
+                            val matchingStocks = resources.filter { resource ->
                                 ResourceNameMatcher.matchesWardenCost(resource.nom, resourceKey)
                             }
-                            val available = stock?.confirmedQuantity()
+                            // Different localized labels can refer to the same stock.
+                            // Use a quantity only when every confirmed match agrees.
+                            val confirmedQuantities = matchingStocks.mapNotNull { it.confirmedQuantity() }.distinct()
+                            val available = confirmedQuantities.singleOrNull()
+                            val stockUncertain = matchingStocks.any { it.incertain } ||
+                                (matchingStocks.isNotEmpty() && available == null)
                             val shortage = available?.let { (required.toDouble() - it).coerceAtLeast(0.0).toLong() }
                             Text(
                                 when (currentLang) {
-                                    AppLanguage.FR -> "$label : requis ${required} · disponible ${available?.toLong()?.toString() ?: "à confirmer"} · manque ${shortage?.toString() ?: "inconnu"}${if (stock?.incertain == true) " (lecture à confirmer)" else ""}"
-                                    AppLanguage.EN -> "$label: required ${required} · available ${available?.toLong()?.toString() ?: "unconfirmed"} · shortfall ${shortage?.toString() ?: "unknown"}${if (stock?.incertain == true) " (verify reading)" else ""}"
-                                    AppLanguage.IT -> "$label: richiesti ${required} · disponibili ${available?.toLong()?.toString() ?: "da confermare"} · mancanti ${shortage?.toString() ?: "sconosciuti"}${if (stock?.incertain == true) " (verifica la lettura)" else ""}"
+                                    AppLanguage.FR -> "$label : requis ${required} · disponible ${available?.toLong()?.toString() ?: "à confirmer"} · manque ${shortage?.toString() ?: "inconnu"}${if (stockUncertain) " (lecture à confirmer)" else ""}"
+                                    AppLanguage.EN -> "$label: required ${required} · available ${available?.toLong()?.toString() ?: "unconfirmed"} · shortfall ${shortage?.toString() ?: "unknown"}${if (stockUncertain) " (verify reading)" else ""}"
+                                    AppLanguage.IT -> "$label: richiesti ${required} · disponibili ${available?.toLong()?.toString() ?: "da confermare"} · mancanti ${shortage?.toString() ?: "sconosciuti"}${if (stockUncertain) " (verifica la lettura)" else ""}"
                                     AppLanguage.DE -> "$label: benötigt ${required} · vorhanden ${available?.toLong()?.toString() ?: "unbestätigt"} · fehlend ${shortage?.toString() ?: "unbekannt"}"
                                     AppLanguage.TR -> "$label: gereken ${required} · mevcut ${available?.toLong()?.toString() ?: "doğrulanmadı"} · eksik ${shortage?.toString() ?: "bilinmiyor"}"
                                     AppLanguage.RU -> "$label: нужно ${required} · есть ${available?.toLong()?.toString() ?: "не подтверждено"} · не хватает ${shortage?.toString() ?: "неизвестно"}"
                                     AppLanguage.ZH -> "$label：需要 ${required} · 当前 ${available?.toLong()?.toString() ?: "未确认"} · 缺少 ${shortage?.toString() ?: "未知"}"
-                                    AppLanguage.JA, AppLanguage.KO -> "$label: required ${required} · available ${available?.toLong()?.toString() ?: "unconfirmed"} · shortfall ${shortage?.toString() ?: "unknown"}${if (stock?.incertain == true) " (verify reading)" else ""}"
+                                    AppLanguage.JA, AppLanguage.KO -> "$label: required ${required} · available ${available?.toLong()?.toString() ?: "unconfirmed"} · shortfall ${shortage?.toString() ?: "unknown"}${if (stockUncertain) " (verify reading)" else ""}"
                                 },
                                 style = MaterialTheme.typography.bodySmall
                             )
