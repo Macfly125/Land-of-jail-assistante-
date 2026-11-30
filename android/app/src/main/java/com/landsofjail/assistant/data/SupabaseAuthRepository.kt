@@ -38,7 +38,7 @@ import java.util.UUID
  * The publishable key is intentionally public; never put a service_role key in the Android app.
  */
 class SupabaseAuthRepository(context: Context) {
-    private class MissingAttachmentColumnException : RuntimeException()
+    private class MissingIdeaColumnsException : RuntimeException()
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("loj_secure_auth_v1", Context.MODE_PRIVATE)
     private val client = OkHttpClient.Builder()
@@ -113,7 +113,8 @@ class SupabaseAuthRepository(context: Context) {
         val aiQuestions: List<String>,
         val createdAt: String,
         val authorName: String = "Joueur",
-        val attachmentPath: String = ""
+        val attachmentPath: String = "",
+        val sourceLanguage: String = "fr"
     )
 
     suspend fun signUp(email: String, password: String): Result<AuthOutcome> =
@@ -687,13 +688,15 @@ class SupabaseAuthRepository(context: Context) {
         category: String,
         aiSummary: String,
         aiCategory: String,
-        aiQuestions: List<String>
+        aiQuestions: List<String>,
+        sourceLanguage: String = "fr"
     ): Result<String> = callAllianceRpc("submit_app_improvement", buildJsonObject {
         put("p_title", title.trim())
         put("p_description", description.trim())
         put("p_category", category)
         put("p_ai_summary", aiSummary.take(1200))
         put("p_ai_category", aiCategory)
+        put("p_source_language", sourceLanguage)
         put("p_ai_questions", kotlinx.serialization.json.JsonArray(aiQuestions.take(5).map { kotlinx.serialization.json.JsonPrimitive(it.take(240)) })
         )
     })
@@ -701,9 +704,9 @@ class SupabaseAuthRepository(context: Context) {
     suspend fun fetchAppImprovementRequests(includeAuthorNames: Boolean = false): Result<List<ImprovementRequest>> = withContext(Dispatchers.IO) {
         runCatching {
             val active = refreshSession().getOrThrow()
-            fun loadRequests(includeAttachmentPath: Boolean): List<ImprovementRequest> {
+            fun loadRequests(includeIdeaMetadata: Boolean): List<ImprovementRequest> {
                 val fields = "id,user_id,title,description,category,status,developer_reply,ai_summary,ai_category,ai_questions,created_at" +
-                    if (includeAttachmentPath) ",attachment_path" else ""
+                    if (includeIdeaMetadata) ",attachment_path,source_language" else ""
                 val request = Request.Builder()
                     .url("$BASE_URL/rest/v1/app_improvement_requests?select=$fields&order=created_at.desc&limit=100")
                     .header("apikey", PUBLISHABLE_KEY)
@@ -712,11 +715,12 @@ class SupabaseAuthRepository(context: Context) {
                 return client.newCall(request).execute().use { response ->
                     val body = response.body?.string().orEmpty()
                     if (!response.isSuccessful) {
-                        if (includeAttachmentPath &&
+                        if (includeIdeaMetadata &&
                             (body.contains("attachment_path", ignoreCase = true) ||
+                                body.contains("source_language", ignoreCase = true) ||
                                 body.contains("PGRST204", ignoreCase = true) ||
                                 body.contains("42703", ignoreCase = true))
-                        ) throw MissingAttachmentColumnException()
+                        ) throw MissingIdeaColumnsException()
                         error(extractApiError(body, response.code))
                     }
                     json.parseToJsonElement(body).jsonArray.map { row ->
@@ -733,17 +737,18 @@ class SupabaseAuthRepository(context: Context) {
                             aiCategory = obj["ai_category"]?.jsonPrimitive?.contentOrNull ?: "other",
                             aiQuestions = obj["ai_questions"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty(),
                             createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                            attachmentPath = if (includeAttachmentPath) obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty() else ""
+                            attachmentPath = if (includeIdeaMetadata) obj["attachment_path"]?.jsonPrimitive?.contentOrNull.orEmpty() else "",
+                            sourceLanguage = if (includeIdeaMetadata) obj["source_language"]?.jsonPrimitive?.contentOrNull ?: "fr" else "fr"
                         )
                     }
                 }
             }
             val requests = try {
-                loadRequests(includeAttachmentPath = true)
-            } catch (_: MissingAttachmentColumnException) {
-                // Keep the existing ideas screen usable until the private attachment
-                // migration is deliberately applied to the production database.
-                loadRequests(includeAttachmentPath = false)
+                loadRequests(includeIdeaMetadata = true)
+            } catch (_: MissingIdeaColumnsException) {
+                // Keep the ideas screen usable until the attachment and source-language
+                // migrations are deliberately applied to the production database.
+                loadRequests(includeIdeaMetadata = false)
             }
             if (!includeAuthorNames || requests.isEmpty()) return@runCatching requests
             val ids = requests.map { it.userId }.filter { isUuid(it) }.distinct().take(100)
