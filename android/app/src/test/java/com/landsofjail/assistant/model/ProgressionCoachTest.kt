@@ -140,6 +140,44 @@ class ProgressionCoachTest {
     }
 
     @Test
+    fun newerUnconfirmedStockInvalidatesOlderConfirmedInventory() {
+        val step = ProgressionStep(
+            "hq-stock-freshness", ProgressionDomain.BUILDING, "Bureau", 1, 2,
+            listOf(ResourceCost("wood", 1_000L, CostConfidence.VERIFIED_IN_GAME))
+        )
+        val plan = ProgressionCoach.calculate(
+            listOf(step),
+            listOf(
+                PlayerResourceStock("wood", 700L, true, 500L),
+                PlayerResourceStock("Bois", 200L, false, 600L)
+            )
+        )
+
+        val wood = plan.requirements.single()
+        assertNull(wood.ownedConfirmed)
+        assertNull(wood.missing)
+    }
+
+    @Test
+    fun latestConfirmedStockStillWorksWhenOlderUnconfirmedObservationExists() {
+        val step = ProgressionStep(
+            "hq-stock-confirmed", ProgressionDomain.BUILDING, "Bureau", 1, 2,
+            listOf(ResourceCost("wood", 1_000L, CostConfidence.VERIFIED_IN_GAME))
+        )
+        val plan = ProgressionCoach.calculate(
+            listOf(step),
+            listOf(
+                PlayerResourceStock("wood", 200L, false, 400L),
+                PlayerResourceStock("Bois", 700L, true, 500L)
+            )
+        )
+
+        val wood = plan.requirements.single()
+        assertEquals(700L, wood.ownedConfirmed)
+        assertEquals(300L, wood.missing)
+    }
+
+    @Test
     fun resourceTotalsSaturateInsteadOfOverflowing() {
         val step = ProgressionStep(
             "hq-overflow", ProgressionDomain.BUILDING, "Bureau", 1, 2,
