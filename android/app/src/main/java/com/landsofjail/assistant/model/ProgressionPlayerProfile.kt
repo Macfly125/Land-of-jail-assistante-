@@ -111,8 +111,10 @@ fun mergeProgressionLevelObservations(
     existing: List<ProgressionLevelRecord>,
     observed: List<ProgressionLevelRecord>
 ): List<ProgressionLevelRecord> {
-    val normalized = (existing + observed).map { record ->
-        record.copy(itemId = canonicalProgressionBuildingId(record.itemId))
+    // Existing profile records may belong to heroes, robots or equipment;
+    // normalize only incoming building observations, never unrelated IDs.
+    val normalized = existing + observed.map { record ->
+        record.copy(itemId = canonicalProgressionBuildingId(record.itemId), confirmed = false)
     }
     return normalized.distinctBy { listOf(it.itemId, it.level, it.confirmed, it.updatedAtEpochMillis) }
         .sortedWith(compareBy<ProgressionLevelRecord> { it.itemId }
