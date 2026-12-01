@@ -1627,6 +1627,7 @@ Level 12"""
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             """Chat Fantôme
 Niv. 100
+12 460 800
 Pilote Niv.10
 Compétences du cœur Niv.4
 Arrêt ATK 15 260
@@ -1639,6 +1640,7 @@ DÉF des tireurs +76 %"""
         val robot = result.robots.single()
         assertEquals("Phantom Cat", robot.nom)
         assertEquals("100", robot.niveau)
+        assertEquals("12 460 800", robot.puissance)
         assertTrue(robot.competences.contains("Pilote Niv.10"))
         assertTrue(robot.competences.contains("Compétences du cœur Niv.4"))
         assertTrue(robot.bonus.contains("ATQ des tireurs +76 %"))
