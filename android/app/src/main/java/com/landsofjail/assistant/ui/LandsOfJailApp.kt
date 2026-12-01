@@ -9371,8 +9371,18 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
             title = { Text(localizedAppText(localizedAppText("Répondre à la proposition"))) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(item.title, fontWeight = FontWeight.Bold)
-                    Text(item.description, style = MaterialTheme.typography.bodySmall)
+                    TranslatedIdeaText(
+                        originalText = item.title,
+                        sourceLanguage = item.sourceLanguage,
+                        targetLanguage = currentLang,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    TranslatedIdeaText(
+                        originalText = item.description,
+                        sourceLanguage = item.sourceLanguage,
+                        targetLanguage = currentLang,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     var expanded by remember { mutableStateOf(false) }
                     Box {
                         OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
