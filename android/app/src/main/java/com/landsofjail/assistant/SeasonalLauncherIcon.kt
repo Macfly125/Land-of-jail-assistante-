@@ -3,7 +3,7 @@ package com.landsofjail.assistant
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import java.time.LocalDate
+import java.util.Calendar
 
 /**
  * Selects the launcher artwork from the real calendar seasons in the
@@ -18,7 +18,7 @@ internal object SeasonalLauncherIcon {
     )
 
     fun refresh(context: Context) {
-        val month = LocalDate.now().monthValue
+        val month = Calendar.getInstance().get(Calendar.MONTH) + 1
         val activeAlias = when (month) {
             12, 1, 2 -> "MainActivityWinter"
             3, 4, 5 -> "MainActivitySpring"
