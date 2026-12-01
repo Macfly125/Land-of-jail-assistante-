@@ -41,12 +41,13 @@ class GiftCodeRepositoryTest {
         val entry = GiftCodeRepository.initialSnapshot().entries
             .first { it.code == "4AWwVMpUETEgzM" }
 
-        assertEquals("NEEDS_REVIEW", entry.status)
+        assertEquals("EXPIRED", entry.status)
         assertEquals("26/11/2026", entry.firstSeen)
         assertEquals("30/11/2026", entry.expiresAt)
         assertTrue(entry.reward.isBlank())
         assertTrue(entry.note.contains("Non testé par l'application"))
         assertTrue(entry.note.contains("fuseau UTC inconnu"))
+        assertTrue(entry.note.contains("Date d'expiration publiée dépassée"))
     }
 
     @Test
@@ -82,7 +83,7 @@ class GiftCodeRepositoryTest {
 
         assertNotNull(lowerCaseCode)
         assertNotNull(conflicting)
-        assertEquals("NEEDS_REVIEW", conflicting?.status)
+        assertEquals("EXPIRED", conflicting?.status)
         assertEquals("02/11/2025", conflicting?.expiresAt)
         assertEquals("UNVERIFIED", thirdParty?.status)
         assertFalse(snapshot.entries.any { it.code == "LOJ777" })
