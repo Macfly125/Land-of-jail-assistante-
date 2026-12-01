@@ -15,6 +15,8 @@ dependencyResolutionManagement {
         // Mirror Maven Central to avoid transient HTTP 429 responses in CI runners.
         maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         mavenCentral()
+        // Tesseract4Android: local Cyrillic OCR fallback (Russian).
+        maven { url = uri("https://jitpack.io") }
     }
 }
 
