@@ -4160,7 +4160,9 @@ fun LandsOfJailAssistantApp(
     availableAppUpdate?.let { update ->
         val updateTitle = when (currentLang) {
             AppLanguage.FR -> "Mise à jour disponible"
-            AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "Update available"
+            AppLanguage.EN -> "Update available"
+            AppLanguage.JA -> "アップデートがあります"
+            AppLanguage.KO -> "업데이트 가능"
             AppLanguage.DE -> "Update verfügbar"
             AppLanguage.TR -> "Güncelleme mevcut"
             AppLanguage.RU -> "Доступно обновление"
@@ -4169,7 +4171,9 @@ fun LandsOfJailAssistantApp(
         }
         val updateDescription = when (currentLang) {
             AppLanguage.FR -> "Une nouvelle version (${update.versionName}) est disponible.\n\n${update.releaseNotes}\n\nLe téléchargement ne commencera que si tu l'acceptes. Après le téléchargement, Android te demandera de confirmer l'installation."
-            AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "A new version (${update.versionName}) is available.\n\n${update.releaseNotes}\n\nThe download starts only if you accept. Android will ask you to confirm installation after downloading."
+            AppLanguage.EN -> "A new version (${update.versionName}) is available.\n\n${update.releaseNotes}\n\nThe download starts only if you accept. Android will ask you to confirm installation after downloading."
+            AppLanguage.JA -> "新しいバージョン（${update.versionName}）が利用できます。\n\n${update.releaseNotes}\n\n承認した場合にのみダウンロードが開始されます。ダウンロード後、Androidでインストールを確認してください。"
+            AppLanguage.KO -> "새 버전(${update.versionName})을 사용할 수 있습니다.\n\n${update.releaseNotes}\n\n동의한 경우에만 다운로드가 시작됩니다. 다운로드 후 Android에서 설치를 확인해야 합니다."
             AppLanguage.DE -> "Eine neue Version (${update.versionName}) ist verfügbar.\n\n${update.releaseNotes}\n\nDer Download startet erst nach deiner Zustimmung. Android fragt dich anschließend nach der Installationsbestätigung."
             AppLanguage.TR -> "Yeni bir sürüm (${update.versionName}) mevcut.\n\n${update.releaseNotes}\n\nİndirme yalnızca onayından sonra başlar. İndirdikten sonra Android kurulumu onaylamanı ister."
             AppLanguage.RU -> "Доступна новая версия (${update.versionName}).\n\n${update.releaseNotes}\n\nЗагрузка начнётся только после вашего согласия. После загрузки Android попросит подтвердить установку."
@@ -4192,6 +4196,8 @@ fun LandsOfJailAssistantApp(
                                     AppLanguage.FR -> "Impossible d'ouvrir le téléchargement."
                                     AppLanguage.RU -> "Не удалось открыть загрузку."
                                     AppLanguage.IT -> "Impossibile aprire il download."
+                                    AppLanguage.JA -> "ダウンロードを開けませんでした。"
+                                    AppLanguage.KO -> "다운로드를 열 수 없습니다."
                                     else -> "Could not open the download."
                                 }
                             )
@@ -4200,7 +4206,9 @@ fun LandsOfJailAssistantApp(
                 }) {
                     Text(when (currentLang) {
                         AppLanguage.FR -> "Accepter et télécharger"
-                        AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "Accept and download"
+                        AppLanguage.EN -> "Accept and download"
+                        AppLanguage.JA -> "承認してダウンロード"
+                        AppLanguage.KO -> "동의하고 다운로드"
                         AppLanguage.DE -> "Akzeptieren und herunterladen"
                         AppLanguage.TR -> "Kabul et ve indir"
                         AppLanguage.RU -> "Принять и скачать"
@@ -4213,7 +4221,9 @@ fun LandsOfJailAssistantApp(
                 TextButton(onClick = { availableAppUpdate = null }) {
                     Text(when (currentLang) {
                         AppLanguage.FR -> "Plus tard"
-                        AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "Later"
+                        AppLanguage.EN -> "Later"
+                        AppLanguage.JA -> "後で"
+                        AppLanguage.KO -> "나중에"
                         AppLanguage.DE -> "Später"
                         AppLanguage.TR -> "Daha sonra"
                         AppLanguage.RU -> "Позже"
