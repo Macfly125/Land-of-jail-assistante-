@@ -305,7 +305,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun extractsRussianResourceLabelsWithoutInventingStandaloneGold() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Еда: 12 500\\nДерево: 8 200\\nСталь: 4 100\\nБензин: 2 300\\nАлмазы: 750\\nНаличные: 90\\nЗолотая карта: 3\\nВыносливость: 45"
+            "Еда: 12 500\nДерево: 8 200\nСталь: 4 100\nБензин: 2 300\nАлмазы: 750\nНаличные: 90\nЗолотая карта: 3\nВыносливость: 45"
         )
 
         val values = result.resources.associate { it.nom to it.quantiteNumerique }
