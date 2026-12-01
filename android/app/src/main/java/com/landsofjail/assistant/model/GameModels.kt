@@ -637,7 +637,8 @@ object RobotCatalog {
 
     fun find(name: String): RobotGuideEntry? = entries.firstOrNull {
         it.name.equals(name, ignoreCase = true) ||
-            (it.name == "Hercules α" && name.equals("Hercules Alpha", ignoreCase = true))
+            (it.name == "Hercules α" && name.equals("Hercules Alpha", ignoreCase = true)) ||
+            (it.name == "Phantom Cat" && name.equals("Chat Fantôme", ignoreCase = true))
     }
 }
 
