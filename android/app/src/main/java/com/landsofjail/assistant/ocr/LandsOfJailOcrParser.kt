@@ -690,10 +690,17 @@ object LandsOfJailOcrParser {
                     // Sur la fiche Phantom Cat, la puissance est le grand entier groupé
                     // placé immédiatement sous le niveau du robot et avant Pilote.
                     // Cette fenêtre évite de prendre les trois statistiques d'arrestation.
-                    val badgePowerText = Regex(
-                        """(?:niv\.?|niveau|level)\s*[:：]?\s*[0-9]{1,3}\s+([0-9]{1,3}(?:[ .][0-9]{3}){2,3})(?=\s+(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur))""",
-                        RegexOption.IGNORE_CASE
-                    ).find(context)?.groupValues?.get(1)?.trim().orEmpty()
+                    val badgePowerLinePattern = Regex("""[0-9]{1,3}(?:[ .][0-9]{3}){2,3}""")
+                    val pilotOrCoreLabel = Regex("""(?:pilote|comp[ée]tences?\\s+du\\s+c[œo]ur)""", RegexOption.IGNORE_CASE)
+                    val nearbyLines = lines.drop(index).take(6)
+                    val levelLineIndex = nearbyLines.indexOfFirst {
+                        Regex("""(?:niv\\.?|niveau|level)\\s*[:：]?\\s*[0-9]{1,3}""", RegexOption.IGNORE_CASE).containsMatchIn(it)
+                    }
+                    val adjacentBadgePower = nearbyLines.getOrNull(levelLineIndex + 1)?.trim().orEmpty()
+                    val followingRobotLabel = nearbyLines.getOrNull(levelLineIndex + 2).orEmpty()
+                    val badgePowerText = adjacentBadgePower.takeIf {
+                        levelLineIndex >= 0 && badgePowerLinePattern.matches(it) && pilotOrCoreLabel.containsMatchIn(followingRobotLabel)
+                    }.orEmpty()
                     val powerText = labelledPowerText.ifBlank { badgePowerText }
                     val shooterBonusMatches = Regex(
                         """(ATQ\s+des\s+tireurs|D[ÉE]F\s+des\s+tireurs)\s*([+＋-]?\s*[0-9]+\s*%)""",
