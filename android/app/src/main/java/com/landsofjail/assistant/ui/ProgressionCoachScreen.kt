@@ -655,8 +655,12 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
                 style = MaterialTheme.typography.bodySmall)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(ForticladCatalog.eligibleBuildingIds.sorted()) { id ->
-                    FilterChip(selected = buildingId == id, onClick = { buildingId = id },
-                        label = { Text(buildingName(id)) })
+                    FilterChip(selected = buildingId == id, onClick = {
+                        if (buildingId != id) {
+                            buildingId = id
+                            completedStages = 0
+                        }
+                    }, label = { Text(buildingName(id)) })
                 }
             }
             Text(label("Niveau Forticlad actuel", "Current Forticlad level", "Aktuelles Forticlad-Level", "Mevcut Forticlad seviyesi", "Текущий уровень Forticlad", "当前 Forticlad 等级", "Livello Forticlad attuale"))
@@ -665,7 +669,9 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
                     FilterChip(
                         selected = currentLevel == level,
                         onClick = {
-                            currentLevel = ForticladSelection.normalizeCurrentLevel(level)
+                            val normalizedLevel = ForticladSelection.normalizeCurrentLevel(level)
+                            if (currentLevel != normalizedLevel) completedStages = 0
+                            currentLevel = normalizedLevel
                             targetLevel = ForticladSelection.targetAfterCurrentChange(currentLevel, targetLevel)
                         },
                         modifier = Modifier.testTag("forticlad-current-level-$level"),
