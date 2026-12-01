@@ -1612,7 +1612,7 @@ Level 12"""
     @Test
     fun mapsFrenchPhantomCatNameToCanonicalRobotIdentity() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Chat Fantôme\\nNiv. 100"
+            "Chat Fantôme\nNiv. 100"
         )
 
         val robot = result.robots.single()
