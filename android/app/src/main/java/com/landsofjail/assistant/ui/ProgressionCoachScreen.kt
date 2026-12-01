@@ -614,7 +614,17 @@ private fun ProgressionCatalogGoalCard(
 }
 
 @Composable
-private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inventory: ForticladInventory, onInventoryChange: (ForticladInventory) -> Unit) {
+private fun ForticladPlannerCard(
+    language: AppLanguage,
+    profileId: String,
+    inventory: ForticladInventory,
+    savedBuildingId: String,
+    savedCurrentLevel: Int,
+    savedTargetLevel: Int,
+    savedCompletedStages: Int,
+    onSelectionChange: (String, Int, Int, Int) -> Unit,
+    onInventoryChange: (ForticladInventory) -> Unit
+) {
     var forticladStock by remember(profileId) { mutableStateOf(inventory.forticladCores.toString()) }
     var advancedStock by remember(profileId) { mutableStateOf(inventory.advancedCores.toString()) }
     LaunchedEffect(profileId, inventory) {
@@ -623,10 +633,16 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
         if (forticladStock != savedForticlad) forticladStock = savedForticlad
         if (advancedStock != savedAdvanced) advancedStock = savedAdvanced
     }
-    var buildingId by remember(profileId) { mutableStateOf("wardens_office") }
-    var currentLevel by remember(profileId) { mutableStateOf(0) }
-    var targetLevel by remember(profileId) { mutableStateOf(1) }
-    var completedStages by remember(profileId) { mutableStateOf(0) }
+    var buildingId by remember(profileId) { mutableStateOf(savedBuildingId) }
+    var currentLevel by remember(profileId) { mutableStateOf(ForticladSelection.normalizeCurrentLevel(savedCurrentLevel)) }
+    var targetLevel by remember(profileId) { mutableStateOf(ForticladSelection.targetAfterCurrentChange(savedCurrentLevel, savedTargetLevel)) }
+    var completedStages by remember(profileId) { mutableStateOf(ForticladSelection.normalizeCompletedSteps(savedCompletedStages)) }
+    LaunchedEffect(profileId, savedBuildingId, savedCurrentLevel, savedTargetLevel, savedCompletedStages) {
+        buildingId = savedBuildingId
+        currentLevel = ForticladSelection.normalizeCurrentLevel(savedCurrentLevel)
+        targetLevel = ForticladSelection.targetAfterCurrentChange(savedCurrentLevel, savedTargetLevel)
+        completedStages = ForticladSelection.normalizeCompletedSteps(savedCompletedStages)
+    }
     fun label(fr: String, en: String, de: String, tr: String, ru: String, zh: String, it: String) =
         when (language) {
             AppLanguage.FR -> fr; AppLanguage.EN -> en; AppLanguage.DE -> de
@@ -659,6 +675,7 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
                         if (buildingId != id) {
                             buildingId = id
                             completedStages = 0
+                            onSelectionChange(buildingId, currentLevel, targetLevel, completedStages)
                         }
                     }, label = { Text(buildingName(id)) })
                 }
@@ -673,6 +690,7 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
                             if (currentLevel != normalizedLevel) completedStages = 0
                             currentLevel = normalizedLevel
                             targetLevel = ForticladSelection.targetAfterCurrentChange(currentLevel, targetLevel)
+                            onSelectionChange(buildingId, currentLevel, targetLevel, completedStages)
                         },
                         modifier = Modifier.testTag("forticlad-current-level-$level"),
                         label = { Text(if (level == 0) "30" else level.toString()) }
@@ -683,7 +701,10 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
             Text(label("Niveau cible", "Target level", "Ziel-Level", "Hedef seviye", "Целевой уровень", "目标等级", "Livello obiettivo"))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.testTag("forticlad-target-level-row")) {
                 items(ForticladSelection.targetLevels(currentLevel).toList()) { level ->
-                    FilterChip(selected = targetLevel == level, onClick = { targetLevel = level },
+                    FilterChip(selected = targetLevel == level, onClick = {
+                        targetLevel = level
+                        onSelectionChange(buildingId, currentLevel, targetLevel, completedStages)
+                    },
                         modifier = Modifier.testTag("forticlad-target-level-$level"), label = { Text(level.toString()) })
                 }
             }
@@ -698,6 +719,7 @@ private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inven
                 items(ForticladSelection.completedSteps().toList()) { stage ->
                     FilterChip(selected = completedStages == stage, onClick = {
                         completedStages = ForticladSelection.normalizeCompletedSteps(stage)
+                        onSelectionChange(buildingId, currentLevel, targetLevel, completedStages)
                     }, label = { Text(stage.toString()) })
                 }
             }
@@ -919,15 +941,33 @@ fun ProgressionCoachScreen(
                 profile.confirmedStock("forticlad cores") ?: 0L,
                 profile.confirmedStock("advanced forticlad cores") ?: 0L
             )
-            ForticladPlannerCard(language, profileId, forticladInventory) { updated ->
-                val now = System.currentTimeMillis()
-                profile = profile.copy(
-                    resourceStocks = upsertForticladInventoryStocks(
-                        profile.resourceStocks, updated.forticladCores, updated.advancedCores, now
-                    ),
-                    updatedAtEpochMillis = now
-                )
-            }
+            ForticladPlannerCard(
+                language = language,
+                profileId = profileId,
+                inventory = forticladInventory,
+                savedBuildingId = profile.forticladBuildingId,
+                savedCurrentLevel = profile.forticladCurrentLevel,
+                savedTargetLevel = profile.forticladTargetLevel,
+                savedCompletedStages = profile.forticladCompletedStages,
+                onSelectionChange = { buildingId, currentLevel, targetLevel, completedStages ->
+                    profile = profile.copy(
+                        forticladBuildingId = buildingId,
+                        forticladCurrentLevel = currentLevel,
+                        forticladTargetLevel = targetLevel,
+                        forticladCompletedStages = completedStages,
+                        updatedAtEpochMillis = System.currentTimeMillis()
+                    )
+                },
+                onInventoryChange = { updated ->
+                    val now = System.currentTimeMillis()
+                    profile = profile.copy(
+                        resourceStocks = upsertForticladInventoryStocks(
+                            profile.resourceStocks, updated.forticladCores, updated.advancedCores, now
+                        ),
+                        updatedAtEpochMillis = now
+                    )
+                }
+            )
         }
         item {
             Card(Modifier.fillMaxWidth()) {
