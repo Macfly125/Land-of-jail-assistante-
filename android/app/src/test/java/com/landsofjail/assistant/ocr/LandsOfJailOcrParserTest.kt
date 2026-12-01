@@ -2518,6 +2518,14 @@ Potential Coil x 8"""
             assertEquals("L'écran doit être classé comme bâtiment : $sample",
                 "batiments", result.detectedCategory)
         }
+
+        val russianMultiPanel = LandsOfJailOcrParser.parseLocalOcrText(
+            "Кухня\\nУровень 9\\nОфис начальника\\nУровень 21"
+        )
+        assertEquals("Le niveau de la cuisine ne doit pas remplacer celui du QG",
+            "Niv. 21", russianMultiPanel.power?.niveauPrisonOuQG)
+        assertEquals("Le niveau de la cuisine doit rester indépendant",
+            "Niv. 9", russianMultiPanel.buildingLevels.singleOrNull { it.id == "kitchen" }?.niveau)
     }
 
     @Test
