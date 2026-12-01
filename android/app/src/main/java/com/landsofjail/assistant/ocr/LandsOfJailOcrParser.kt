@@ -1,5 +1,6 @@
 package com.landsofjail.assistant.ocr
 
+import android.content.Context
 import android.graphics.Bitmap
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -124,7 +125,7 @@ object LandsOfJailOcrParser {
      * Run all bundled script recognizers against one still image. The game UI can
      * use Latin, Chinese, Japanese or Korean independently of the app language.
      */
-    suspend fun recognizeBitmapDetailed(bitmap: Bitmap): OcrRecognition {
+    suspend fun recognizeBitmapDetailed(bitmap: Bitmap, context: Context? = null): OcrRecognition {
         val boxes = mutableListOf<OcrTextBox>()
         var homePowerBadgeBackgroundConfirmed = false
         val recognizerFactories: List<() -> TextRecognizer> = listOf(
@@ -134,6 +135,12 @@ object LandsOfJailOcrParser {
             // A script-specific model failure must not discard successful Latin/CJK output.
             val recognized = runCatching { recognizeWith(createRecognizer(), bitmap) }.getOrDefault(emptyList())
             boxes += recognized
+        }
+
+        // Cyrillic is not covered by ML Kit's bundled recognizers. Run the local
+        // Russian model only when an application context is supplied and the model exists.
+        if (context != null) {
+            boxes += RussianTesseractOcr.recognize(context, bitmap)
         }
 
         // Second pass for small/low-contrast UI text. The original image remains
