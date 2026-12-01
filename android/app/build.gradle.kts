@@ -141,7 +141,7 @@ val downloadRussianTessdata by tasks.registering {
         val license = target.resolveSibling("LICENSE.txt")
         if (!license.isFile || license.length() != 11_358L) {
             val temporaryLicense = license.resolveSibling(license.name + ".download")
-            val licenseConnection = java.net.URL(
+            val licenseConnection = URL(
                 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/LICENSE"
             ).openConnection()
             licenseConnection.connectTimeout = 20_000
@@ -152,7 +152,7 @@ val downloadRussianTessdata by tasks.registering {
             check(temporaryLicense.renameTo(license)) { "Unable to install Russian OCR model license" }
         }
         val licenseBytes = license.readBytes()
-        val licenseDigest = java.security.MessageDigest.getInstance("SHA-1")
+        val licenseDigest = MessageDigest.getInstance("SHA-1")
         licenseDigest.update("blob ${licenseBytes.size}\u0000".toByteArray(Charsets.UTF_8))
         val licenseGitBlobSha1 = licenseDigest.digest(licenseBytes).joinToString("") { "%02x".format(it) }
         check(licenseBytes.size == 11_358 && licenseGitBlobSha1 == "d645695673349e3947e8e5ae42332d0ac3164cd7") {
