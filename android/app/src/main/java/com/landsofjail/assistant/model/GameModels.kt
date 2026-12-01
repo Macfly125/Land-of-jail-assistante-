@@ -658,6 +658,23 @@ fun canonicalRobotIdentity(name: String): String {
         .replace(Regex("\\s+"), " ")
 }
 
+/**
+ * Finds an existing profile robot by canonical identity, optionally excluding
+ * the record currently being edited. This prevents aliases such as Hercules α
+ * and Hercules Alpha from creating two inventory entries.
+ */
+fun findRobotIdentityMatch(
+    robots: List<RobotRecord>,
+    name: String,
+    excludingId: String? = null
+): RobotRecord? {
+    val identity = canonicalRobotIdentity(name)
+    if (identity.isBlank()) return null
+    return robots.firstOrNull {
+        it.id != excludingId && canonicalRobotIdentity(it.nom) == identity
+    }
+}
+
 @Serializable
 data class EquipmentRecord(
     val id: String = "",
