@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.FileOutputStream
 
 /**
  * Russian Cyrillic fallback. The traineddata file is optional at build time:
@@ -64,8 +65,24 @@ internal object RussianTesseractOcr {
         val tessdata = File(root, "tessdata")
         val model = File(tessdata, "$LANGUAGE.traineddata")
         if (!model.isFile || model.length() == 0L) {
-            unavailable = true
-            return null
+            // A packaged model is copied once to app-private storage. No external
+            // storage permission or network request is needed at runtime.
+            val copied = runCatching {
+                tessdata.mkdirs()
+                context.assets.open("tessdata/$LANGUAGE.traineddata").use { input ->
+                    val temporary = File(tessdata, "$LANGUAGE.traineddata.tmp")
+                    FileOutputStream(temporary).use { output -> input.copyTo(output) }
+                    if (!temporary.renameTo(model)) {
+                        temporary.delete()
+                        error("Unable to install Russian OCR model")
+                    }
+                }
+                model.isFile && model.length() > 0L
+            }.getOrDefault(false)
+            if (!copied) {
+                unavailable = true
+                return null
+            }
         }
         val candidate = runCatching {
             TessBaseAPI().also { instance ->
