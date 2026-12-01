@@ -5396,7 +5396,7 @@ private fun RobotsProfileSection(
                     onClick = {
                         val now = Instant.now().toString()
                         val normalizedName = robotName.trim()
-                        if (editingRobotId != null && robots.any { it.id != editingRobotId && it.nom.equals(normalizedName, ignoreCase = true) }) {
+                        if (editingRobotId != null && findRobotIdentityMatch(robots, normalizedName, editingRobotId) != null) {
                             robotFormError = localizedUiText(language,
                                 "Ce nom est déjà utilisé par un autre robot. Choisis un autre nom pour éviter d’écraser sa fiche.",
                                 "Another robot already uses this name. Choose a different name to avoid overwriting its profile.",
@@ -5409,7 +5409,7 @@ private fun RobotsProfileSection(
                         }
                         robotFormError = null
                         val previous = robots.firstOrNull { it.id == editingRobotId }
-                            ?: robots.firstOrNull { it.nom.equals(normalizedName, ignoreCase = true) }
+                            ?: findRobotIdentityMatch(robots, normalizedName)
                         val fieldsToCheck = when {
                             previous == null -> setOf("niveau", "rarete", "bonus", "competences", "puissance")
                             previous.incertain && previous.champsIncertains.isEmpty() ->
