@@ -667,8 +667,8 @@ object LandsOfJailOcrParser {
                     // lorsque plusieurs fiches sont visibles dans le même écran.
                     // La carte robot peut contenir plusieurs lignes descriptives avant ses statistiques.
                     // On cherche les frontières sur une fenêtre plus large, puis on borne le contexte
-                    // à dix lignes maximum pour ne jamais aspirer tout le reste de l'écran.
-                    val contextLimit = minOf(lines.size, index + 10)
+                    // à huit lignes maximum pour ne jamais aspirer tout le reste de l'écran.
+                    val contextLimit = minOf(lines.size, index + 8)
                     val boundaryScanEnd = minOf(lines.size, index + 12)
                     val nextRobotIndex = (index + 1 until boundaryScanEnd).firstOrNull { candidateIndex ->
                         val candidateText = lines.drop(candidateIndex).take(2).joinToString(" ")
@@ -685,52 +685,36 @@ object LandsOfJailOcrParser {
                     val context = lines.subList(index, maxOf(index + 1, minOf(contextEnd, contextLimit))).joinToString(" ")
                     val level = Regex("""(?:lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*[:：]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)
-                    val labelledPowerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
+                    val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
-                    // Sur la fiche Phantom Cat, la puissance est le grand entier groupé
-                    // placé immédiatement sous le niveau du robot et avant Pilote.
-                    // Cette fenêtre évite de prendre les trois statistiques d'arrestation.
+                    // Sur Phantom Cat, la puissance est le grand entier groupé
+                    // juste sous le niveau et avant le libellé Pilote / Compétences du cœur.
                     val badgePowerLinePattern = Regex("""[0-9]{1,3}(?:[ .][0-9]{3}){2,3}""")
                     val pilotOrCoreLabel = Regex("""(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur)""", RegexOption.IGNORE_CASE)
                     val nearbyLines = lines.drop(index).take(6)
                     val levelLineIndex = nearbyLines.indexOfFirst {
-                        Regex("""(?:niv\\.?|niveau|level)\s*[:：]?\s*[0-9]{1,3}""", RegexOption.IGNORE_CASE).containsMatchIn(it)
+                        Regex("""(?:niv\.?|niveau|level)\s*[:：]?\s*[0-9]{1,3}""", RegexOption.IGNORE_CASE).containsMatchIn(it)
                     }
                     val adjacentBadgePower = nearbyLines.getOrNull(levelLineIndex + 1)?.trim().orEmpty()
                     val followingRobotLabel = nearbyLines.getOrNull(levelLineIndex + 2).orEmpty()
                     val badgePowerText = adjacentBadgePower.takeIf {
                         levelLineIndex >= 0 && badgePowerLinePattern.matches(it) && pilotOrCoreLabel.containsMatchIn(followingRobotLabel)
                     }.orEmpty()
-                    val powerText = labelledPowerText.ifBlank { badgePowerText }
-                    val shooterBonusMatches = Regex(
-                        """(ATQ\s+des\s+tireurs|D[ÉE]F\s+des\s+tireurs)\s*([+＋-]?\s*[0-9]+\s*%)""",
-                        RegexOption.IGNORE_CASE
-                    ).findAll(context).map { it.groupValues[1] + " " + it.groupValues[2] }.toList()
-                    val genericBonusMatches = Regex(
-                        """(?:bonus|buff|boost|bonus troop|troop bonus|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""",
-                        RegexOption.IGNORE_CASE
-                    ).findAll(context).map { it.groupValues[1].trim() }.toList()
-                    val bonusText = (shooterBonusMatches + genericBonusMatches).distinct().joinToString(" ; ")
-                    // Les libellés Pilote et Compétences du cœur sont spécifiques
-                    // à la fiche robot française : conserver leurs niveaux séparément.
-                    val pilotAndCoreSkills = Regex(
-                        """(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur)\s*[:：]?\s*(?:niv\.?\s*)?[0-9]{1,3}""",
-                        RegexOption.IGNORE_CASE
-                    ).findAll(context).map { it.value.trim() }.toList()
+                    val resolvedPowerText = powerText.ifBlank { badgePowerText }
+                    val bonusText = Regex("""(?:bonus|buff|boost|bonus troop|troop bonus|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""", RegexOption.IGNORE_CASE)
+                        .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     // Les compétences contiennent souvent des virgules : ne pas tronquer
                     // au premier séparateur. Arrêter seulement devant un autre champ identifié.
-                    val genericSkill = Regex("""(?:skills|skill|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
+                    val skillText = Regex("""(?:skills|skill|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
-                    val skillText = (pilotAndCoreSkills + genericSkill.takeIf { it.isNotBlank() }.orEmpty())
-                        .distinct().joinToString(" ; ")
-                    val hasDetails = level != null || powerText.isNotBlank() || bonusText.isNotBlank() || skillText.isNotBlank()
+                    val hasDetails = level != null || resolvedPowerText.isNotBlank() || bonusText.isNotBlank() || skillText.isNotBlank()
                     robots.add(RobotRecord(
                         id = canonicalRobotKey.replace(' ', '_'),
                         nom = canonicalRobotName,
                         niveau = level.orEmpty(),
                         bonus = bonusText,
                         competences = skillText,
-                        puissance = powerText,
+                        puissance = resolvedPowerText,
                         incertain = !hasDetails || level == null,
                         raisonIncertitude = if (level == null) "Nom du robot reconnu, niveau non lu explicitement" else null,
                         source = "ocr_local"
@@ -755,7 +739,7 @@ object LandsOfJailOcrParser {
                         normalizedEquipmentLine == normalizedAlias ||
                             Regex(
                                 "^" + Regex.escape(normalizedAlias) +
-                                    "\s+(?:\\d{1,3}|(?:lv\\.?|level|niv\\.?|niveau|stufe|seviye|уровень|等级|livello)\s*[:+]?\s*\\d{1,3})$",
+                                    "\\s+(?:\\d{1,3}|(?:lv\\.?|level|niv\\.?|niveau|stufe|seviye|уровень|等级|livello)\\s*[:+]?\\s*\\d{1,3})$",
                                 RegexOption.IGNORE_CASE
                             ).matches(normalizedEquipmentLine)
                     }) continue
@@ -1171,10 +1155,10 @@ object LandsOfJailOcrParser {
         val numberRegex = Regex("(?:[0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+(?:[.,][0-9]+)?)(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB])?")
         val normalizedBoxes = textBoxes.filter { it.text.isNotBlank() && it.right > it.left && it.bottom > it.top }
         val objectsHeader = normalizedBoxes.firstOrNull {
-            Regex("total\s+des\s+objets|total\s+items|totale\s+oggetti|gesamt\s+gegenstände|toplam\s+öğe|всего\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("total\\s+des\\s+objets|total\\s+items|totale\\s+oggetti|gesamt\\s+gegenstände|toplam\\s+öğe|всего\\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
         }
         val totalsHeader = normalizedBoxes.firstOrNull {
-            Regex("ressources\s+totales|total\s+resources|risorse\s+totali|gesamte\s+ressourcen|toplam\s+kaynak|всего\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("ressources\\s+totales|total\\s+resources|risorse\\s+totali|gesamte\\s+ressourcen|toplam\\s+kaynak|всего\\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
         }
 
         // La géométrie des boîtes est prioritaire : chaque quantité est affectée
@@ -1191,7 +1175,7 @@ object LandsOfJailOcrParser {
             val result = mutableListOf<ResourceStatsRow>()
                 val labelBoxes = normalizedBoxes.mapNotNull { box ->
                     val entry = labels.firstOrNull { (label, _) ->
-                        Regex("^" + Regex.escape(label) + "(?:\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(box.text.trim())
+                        Regex("^" + Regex.escape(label) + "(?:\\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(box.text.trim())
                     } ?: return@mapNotNull null
                     box to entry
                 }
@@ -1225,8 +1209,8 @@ object LandsOfJailOcrParser {
         // Le fallback textuel reste réservé aux appels sans aucune coordonnée.
         if (textBoxes.isNotEmpty()) return emptyList()
 
-        val hasObjectsHeader = Regex("total\s+des\s+objets|total\s+items|totale\s+oggetti|gesamt\s+gegenstände|toplam\s+öğe|всего\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
-        val hasResourcesHeader = Regex("ressources\s+totales|total\s+resources|risorse\s+totali|gesamte\s+ressourcen|toplam\s+kaynak|всего\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        val hasObjectsHeader = Regex("total\\s+des\\s+objets|total\\s+items|totale\\s+oggetti|gesamt\\s+gegenstände|toplam\\s+öğe|всего\\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        val hasResourcesHeader = Regex("ressources\\s+totales|total\\s+resources|risorse\\s+totali|gesamte\\s+ressourcen|toplam\\s+kaynak|всего\\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
         if (!hasObjectsHeader || !hasResourcesHeader) return emptyList()
         val result = mutableListOf<ResourceStatsRow>()
         rawText.lines().forEach { rawLine ->
@@ -1261,7 +1245,7 @@ object LandsOfJailOcrParser {
 
     private fun matchesHeroName(canonicalName: String, line: String): Boolean {
         val normalizedLine = " ${normalizeHeroText(line)} "
-        val words = normalizedLine.trim().split(Regex("\s+")).filter { it.isNotBlank() }
+        val words = normalizedLine.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
 
         // Les alias/traductions doivent correspondre exactement : les comparer
         // de façon approximative crée des collisions (ex. « Berry » / « Terry »).
@@ -1273,7 +1257,7 @@ object LandsOfJailOcrParser {
 
         // La tolérance OCR ne s'applique qu'au nom canonique, jamais aux alias.
         val target = normalizeHeroText(canonicalName)
-        val targetWords = target.split(Regex("\s+")).filter { it.isNotBlank() }
+        val targetWords = target.split(Regex("\\s+")).filter { it.isNotBlank() }
         return if (targetWords.size > 1) {
             targetWords.all { expected ->
                 words.any { actual ->
@@ -1329,7 +1313,7 @@ object LandsOfJailOcrParser {
         }
         val spacedNumber = (if (suffix != null) original.dropLast(suffix.length) else original).trimEnd()
         if (spacedNumber.any(Char::isWhitespace)) {
-            val groups = spacedNumber.trim().split(Regex("\s+"))
+            val groups = spacedNumber.trim().split(Regex("\\s+"))
             val validFirstGroup = groups.firstOrNull()?.matches(Regex("[0-9]{1,3}")) == true
             val followingGroups = groups.drop(1)
             val validFollowingGroups = followingGroups.isNotEmpty() &&
@@ -1339,7 +1323,7 @@ object LandsOfJailOcrParser {
                 }
             if (!validFirstGroup || !validFollowingGroups) return null
         }
-        val cleaned = original.replace(Regex("\s+"), "")
+        val cleaned = original.replace(Regex("\\s+"), "")
         val rawNumber = if (suffix != null) cleaned.dropLast(suffix.length) else cleaned
         if (rawNumber.isEmpty() || !Regex("[0-9.,]+").matches(rawNumber)) return null
 
