@@ -3096,7 +3096,7 @@ fun LandsOfJailAssistantApp(
         if (uris.isEmpty()) return
         // Copy immediately while the temporary picker/share grant is still valid.
         // The worker will only ever read durable files owned by this application.
-        scope.launch {
+        lifecycleOwner.lifecycleScope.launch {
             val added = uris.mapIndexedNotNull { index, sourceUri ->
                 val copied = withContext(Dispatchers.IO) {
                     runCatching {
@@ -3148,8 +3148,11 @@ fun LandsOfJailAssistantApp(
         }
     }
 
-    LaunchedEffect(queueWorkerGeneration) {
-        if (!isQueueRunning && analysisQueue.none { it.status == "waiting" }) return@LaunchedEffect
+    DisposableEffect(queueWorkerGeneration, lifecycleOwner) {
+        // Le traitement de la file appartient au cycle de vie de l'activité,
+        // pas à la composition : un changement d'écran ne doit pas annuler l'analyse.
+        lifecycleOwner.lifecycleScope.launch {
+        if (!isQueueRunning && analysisQueue.none { it.status == "waiting" }) return@launch
         if (!isQueueRunning) isQueueRunning = true
         isAnalyzing = true
         errorMessage = null
@@ -3198,6 +3201,11 @@ fun LandsOfJailAssistantApp(
                 isQueueRunning = true
                 queueWorkerGeneration++
             }
+        }
+        }
+        onDispose {
+            // Le lifecycleScope poursuit le traitement tant que l'activité existe.
+            // Android annule le job à la destruction de l'activité.
         }
     }
 
