@@ -5907,7 +5907,8 @@ private fun ResourcesScreen(
                                 onClick = {
                                     val now = Instant.now().toString()
                                     val normalizedName = robotName.trim()
-                                    val previous = robots.firstOrNull { it.nom.equals(normalizedName, ignoreCase = true) }
+                                    val robotIdentity = canonicalRobotIdentity(normalizedName)
+                                    val previous = robots.firstOrNull { canonicalRobotIdentity(it.nom) == robotIdentity }
                                     val fieldsToCheck = when {
                                         previous == null -> setOf("niveau", "rarete", "bonus", "competences", "puissance")
                                         previous.incertain && previous.champsIncertains.isEmpty() ->
@@ -5940,7 +5941,7 @@ private fun ResourcesScreen(
                                         source = "saisie_manuel",
                                         updatedAtIso = now
                                     )
-                                    onSaveRobots(robots.filterNot { it.nom.equals(normalizedName, ignoreCase = true) } + updatedRobot)
+                                    onSaveRobots(robots.filterNot { canonicalRobotIdentity(it.nom) == robotIdentity } + updatedRobot)
                                     robotName = ""; robotLevel = ""; robotRarity = ""
                                     robotPower = ""; robotBonus = ""; robotSkills = ""
                                 },
