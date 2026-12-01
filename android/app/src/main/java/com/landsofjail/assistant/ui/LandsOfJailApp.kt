@@ -2961,7 +2961,7 @@ fun LandsOfJailAssistantApp(
             try {
                 onProgress(20)
                 withContext(Dispatchers.Default) {
-                    LandsOfJailOcrParser.recognizeBitmapDetailed(localImage)
+                    LandsOfJailOcrParser.recognizeBitmapDetailed(localImage, context)
                 }
             } catch (_: Throwable) {
                 null
@@ -3206,7 +3206,7 @@ fun LandsOfJailAssistantApp(
             try {
                 val ocrResult = runCatching {
                     withContext(Dispatchers.Default) {
-                        LandsOfJailOcrParser.recognizeBitmapDetailed(payload.bitmap)
+                        LandsOfJailOcrParser.recognizeBitmapDetailed(payload.bitmap, context)
                     }
                 }.getOrNull()
                 val ocrRaw = ocrResult?.text.orEmpty()
