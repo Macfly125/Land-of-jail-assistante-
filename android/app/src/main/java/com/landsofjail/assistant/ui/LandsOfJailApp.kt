@@ -5233,7 +5233,7 @@ private fun RobotsProfileSection(
             fontWeight = FontWeight.Bold
         )
         Text(
-            localizedUiText(language, "Mes robots détectés", "My detected robots", "Meine erkannten Roboter", "Algılanan robotlarım", "Мои обнаруженные роботы", "已识别的机器人", "I miei robot rilevati"),
+            localizedUiText(language, "Mon inventaire de robots", "My robot inventory", "Mein Roboterbestand", "Robot envanterim", "Мой список роботов", "我的机器人库存", "Il mio inventario di robot"),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
@@ -5242,10 +5242,18 @@ private fun RobotsProfileSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        val capturedRobots = robots.filter { it.source != "saisie_manuel" }
+        val manuallyAddedRobots = robots.filter { it.source == "saisie_manuel" }
         if (robots.isEmpty()) {
             Text(resourceUiText(language, "no_robot"), style = MaterialTheme.typography.bodySmall)
         } else {
-            robots.forEach { robot ->
+            listOf(
+                localizedUiText(language, "Détectés depuis le jeu", "Detected from the game", "Im Spiel erkannt", "Oyunda algılandı", "Обнаружены в игре", "游戏中识别", "Rilevati nel gioco") to capturedRobots,
+                localizedUiText(language, "Ajoutés manuellement", "Added manually", "Manuell hinzugefügt", "Manuel eklendi", "Добавлены вручную", "手动添加", "Aggiunti manualmente") to manuallyAddedRobots
+            ).forEach { (groupTitle, groupRobots) ->
+                if (groupRobots.isNotEmpty()) {
+                    Text(groupTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    groupRobots.forEach { robot ->
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -5303,6 +5311,8 @@ private fun RobotsProfileSection(
                             color = Color(0xFFFBBF24),
                             style = MaterialTheme.typography.bodySmall
                         )
+                    }
+                }
                     }
                 }
             }
