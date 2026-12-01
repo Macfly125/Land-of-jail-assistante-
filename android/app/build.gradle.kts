@@ -111,7 +111,7 @@ android.sourceSets.getByName("main").assets.srcDir(russianTessdataDir)
 
 val downloadRussianTessdata by tasks.registering {
     val modelFile = russianTessdataDir.map { it.file("tessdata/rus.traineddata") }
-    outputs.file(modelFile)
+    outputs.files(modelFile, russianTessdataDir.map { it.file("tessdata/LICENSE.txt") })
     doLast {
         val target = modelFile.get().asFile
         target.parentFile.mkdirs()
