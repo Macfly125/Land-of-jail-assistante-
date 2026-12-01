@@ -13,7 +13,7 @@ class RobotOcrBoundaryTest {
             Level 90
             Power: 125000
             ATK shooters +76%
-            Pilot niv. 5
+            Pilote niv. 5
             Compétences du cœur niv. 3
             Ranger
             Level 60
@@ -27,7 +27,7 @@ class RobotOcrBoundaryTest {
         assertEquals("90", phantom.niveau)
         assertEquals("125000", phantom.puissance)
         assertTrue(phantom.bonus.contains("ATK shooters +76%"))
-        assertTrue(phantom.competences.contains("Pilot niv. 5"))
+        assertTrue(phantom.competences.contains("Pilote niv. 5"))
         assertTrue(phantom.competences.contains("Compétences du cœur niv. 3"))
 
         assertEquals("60", ranger.niveau)
