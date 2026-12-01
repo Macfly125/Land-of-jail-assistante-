@@ -673,18 +673,23 @@ object LandsOfJailOcrParser {
 
             // Robots connus : ne créer une fiche que si le nom exact est lisible.
             for (robotName in knownRobotNames) {
-                // Certains noms composés sont coupés sur deux lignes par l'OCR.
-                // On accepte la ligne courante + la suivante, sans recherche floue.
-                val robotText = lines.drop(index).take(2).joinToString(" ")
-                val normalizedLine = " ${normalizeHeroText(robotText)} "
-                val normalizedCurrentLine = " ${normalizeHeroText(line)} "
+                // Un nom composé peut être coupé entre la ligne courante et la suivante.
+                // Ne pas chercher simplement dans les deux lignes concaténées : cela
+                // ferait reconnaître le robot suivant dès la ligne de compétence précédente.
+                val normalizedCurrentLine = normalizeHeroText(line)
+                val normalizedNextLine = normalizeHeroText(lines.getOrNull(index + 1).orEmpty())
                 val normalizedRobot = normalizeHeroText(robotName)
                 val currentLineAlreadyNamesARobot = knownRobotNames.any { knownName ->
-                    normalizedCurrentLine.contains(" ${normalizeHeroText(knownName)} ")
+                    " ${normalizedCurrentLine} ".contains(" ${normalizeHeroText(knownName)} ")
                 }
+                val robotNameParts = normalizedRobot.split(" ").filter { it.isNotBlank() }
+                val splitRobotNameAcrossLines = robotNameParts.size >= 2 &&
+                    normalizedCurrentLine.trimEnd().endsWith(robotNameParts.first()) &&
+                    (normalizedNextLine.trimStart() == robotNameParts.drop(1).joinToString(" ") ||
+                        normalizedNextLine.trimStart().startsWith("${robotNameParts.drop(1).joinToString(" ")} "))
                 val robotNameMatchesCurrentOrSplitLine =
-                    normalizedCurrentLine.contains(" $normalizedRobot ") ||
-                        (!currentLineAlreadyNamesARobot && normalizedLine.contains(" $normalizedRobot "))
+                    " ${normalizedCurrentLine} ".contains(" $normalizedRobot ") ||
+                        (!currentLineAlreadyNamesARobot && splitRobotNameAcrossLines)
                 val canonicalRobotName = RobotCatalog.find(robotName)?.name ?: robotName
                 val canonicalRobotKey = normalizeHeroText(canonicalRobotName)
                 if (robotNameMatchesCurrentOrSplitLine && seenRobotKeys.add(canonicalRobotKey)) {
