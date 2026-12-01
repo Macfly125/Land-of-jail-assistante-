@@ -869,7 +869,8 @@ fun ProgressionCoachScreen(
 
     // Keep the coach inventory synchronized with every new resource capture.
     // Empty or uncertain OCR observations cannot erase confirmed quantities.
-    LaunchedEffect(profileId, resources) {
+    LaunchedEffect(profileId, resources, profileLoaded) {
+        if (!profileLoaded) return@LaunchedEffect
         val now = System.currentTimeMillis()
         val observedStocks = resources.mapNotNull { resource ->
             val quantity = resource.quantiteNumerique?.takeIf { it.isFinite() && it >= 0 }?.toLong()
