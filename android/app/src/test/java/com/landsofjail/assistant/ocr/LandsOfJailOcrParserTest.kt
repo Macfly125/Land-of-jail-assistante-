@@ -300,16 +300,18 @@ class LandsOfJailOcrParserTest {
         assertEquals(3.0, values["Carte en or (Gold Card)"] ?: Double.NaN, 0.1)
         assertEquals(45.0, values["Endurance (Stamina)"] ?: Double.NaN, 0.1)
         assertEquals(1200.0, values["EXP d'équipement (Equipment EXP)"] ?: Double.NaN, 0.1)
+        assertEquals(650.0, values["XP de héros (Hero XP)"] ?: Double.NaN, 0.1)
+        assertEquals(1200.0, values["EXP d'équipement (Equipment EXP)"] ?: Double.NaN, 0.1)
     }
 
     @Test
     fun extractsRussianResourceLabelsWithoutInventingStandaloneGold() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Еда: 12 500\nДерево: 8 200\nСталь: 4 100\nБензин: 2 300\nАлмазы: 750\nНаличные: 90\nЗолотая карта: 3\nВыносливость: 45"
+            "Еда: 12 500\nДерево: 8 200\nСталь: 4 100\nБензин: 2 300\nАлмазы: 750\nНаличные: 90\nЗолотая карта: 3\nВыносливость: 45\nОпыт экипировки: 1 200\nОпыт героя: 650"
         )
 
         val values = result.resources.associate { it.nom to it.quantiteNumerique }
-        assertEquals(8, values.size)
+        assertEquals(10, values.size)
         assertEquals(12_500.0, values["Nourriture (Food)"] ?: Double.NaN, 0.1)
         assertEquals(8_200.0, values["Bois (Wood)"] ?: Double.NaN, 0.1)
         assertEquals(4_100.0, values["Acier (Steel)"] ?: Double.NaN, 0.1)
