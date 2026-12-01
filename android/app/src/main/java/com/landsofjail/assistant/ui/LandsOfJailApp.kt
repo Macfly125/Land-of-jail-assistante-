@@ -70,6 +70,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.util.UUID
+import java.util.Calendar
 import java.io.ByteArrayOutputStream
 
 internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: String): String {
@@ -3346,18 +3347,49 @@ fun LandsOfJailAssistantApp(
         if (uris.isNotEmpty()) enqueueUrisSequentially(uris)
     }
 
+    // Palette saisonnière calculée depuis le calendrier local du téléphone.
+    val seasonMonth = Calendar.getInstance().get(Calendar.MONTH) + 1
+    val seasonPalette = when (seasonMonth) {
+        12, 1, 2 -> listOf(
+            Color(0xFF79C9F2), Color(0xFFC7E8F7), Color(0xFF07111C),
+            Color(0xFF101E2B), Color(0xFF172B3B), Color(0xFFEAF6FC),
+            Color(0xFFAFC7D8), Color(0xFF29465B), Color(0xFF0B1A29)
+        )
+        3, 4, 5 -> listOf(
+            Color(0xFF73C58A), Color(0xFFB7E3A1), Color(0xFF09150F),
+            Color(0xFF122219), Color(0xFF1B3023), Color(0xFFF0F8EC),
+            Color(0xFFB4C9B2), Color(0xFF304B38), Color(0xFF102018)
+        )
+        6, 7, 8 -> listOf(
+            Color(0xFFF2B94B), Color(0xFFFFD77A), Color(0xFF171006),
+            Color(0xFF241A0D), Color(0xFF352611), Color(0xFFFFF6E5),
+            Color(0xFFD8C39C), Color(0xFF594321), Color(0xFF201608)
+        )
+        else -> listOf(
+            Color(0xFFD9824B), Color(0xFFE9AD70), Color(0xFF170E0B),
+            Color(0xFF241712), Color(0xFF35221A), Color(0xFFFFF1E8),
+            Color(0xFFD0B4A5), Color(0xFF56382B), Color(0xFF20130F)
+        )
+    }
+    val seasonLabel = when (seasonMonth) {
+        12, 1, 2 -> "❄ HIVER"
+        3, 4, 5 -> "🌿 PRINTEMPS"
+        6, 7, 8 -> "☀ ÉTÉ"
+        else -> "🍂 AUTOMNE"
+    }
+
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Color(0xFFF26B32),
+            primary = seasonPalette[0],
             onPrimary = Color(0xFF030405),
-            secondary = Color(0xFFFF9A55),
-            background = Color(0xFF080A0F),
-            surface = Color(0xFF10141C),
-            surfaceVariant = Color(0xFF171D28),
-            onBackground = Color(0xFFF4F0E8),
-            onSurface = Color(0xFFF4F0E8),
-            onSurfaceVariant = Color(0xFFA9ADB5),
-            outline = Color(0xFF2D3745)
+            secondary = seasonPalette[1],
+            background = seasonPalette[2],
+            surface = seasonPalette[3],
+            surfaceVariant = seasonPalette[4],
+            onBackground = seasonPalette[5],
+            onSurface = seasonPalette[5],
+            onSurfaceVariant = seasonPalette[6],
+            outline = seasonPalette[7]
         ),
         shapes = Shapes(
             small = RoundedCornerShape(4.dp),
@@ -3617,14 +3649,14 @@ fun LandsOfJailAssistantApp(
     }
 
     Scaffold(
-            containerColor = Color(0xFF080A0F),
+            containerColor = seasonPalette[2],
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color(0xFF0B0D13),
-                        titleContentColor = Color(0xFFF4F0E8),
-                        actionIconContentColor = Color(0xFFFF9A55)
+                        containerColor = seasonPalette[8],
+                        titleContentColor = seasonPalette[5],
+                        actionIconContentColor = seasonPalette[1]
                     ),
                     title = {
                         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -3636,8 +3668,8 @@ fun LandsOfJailAssistantApp(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                localizedAppText("ASSISTANT TACTIQUE"),
-                                color = Color(0xFFFF9A55),
+                                localizedAppText("ASSISTANT TACTIQUE") + "  ·  " + seasonLabel,
+                                color = seasonPalette[1],
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 2.sp
@@ -3659,11 +3691,11 @@ fun LandsOfJailAssistantApp(
                                         AppLanguage.JA -> "日本語"
                                         AppLanguage.KO -> "한국어"
                                     },
-                                    color = Color(0xFFFFC18A),
+                                    color = seasonPalette[1],
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
                                 )
-                                Icon(Icons.Outlined.ArrowDropDown, contentDescription = localizedUiText(currentLang, "Choisir la langue", "Choose language", "Sprache wählen", "Dil seç", "Выбрать язык", "选择语言", "Scegli lingua"), tint = Color(0xFFFFC18A))
+                                Icon(Icons.Outlined.ArrowDropDown, contentDescription = localizedUiText(currentLang, "Choisir la langue", "Choose language", "Sprache wählen", "Dil seç", "Выбрать язык", "选择语言", "Scegli lingua"), tint = seasonPalette[1])
                             }
                             DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
                                 listOf(AppLanguage.FR, AppLanguage.EN, AppLanguage.DE, AppLanguage.TR, AppLanguage.RU, AppLanguage.ZH, AppLanguage.IT, AppLanguage.JA, AppLanguage.KO).forEach { lang ->
