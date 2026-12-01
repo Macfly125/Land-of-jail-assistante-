@@ -210,17 +210,27 @@ jobs:
               downloadUrl: `https://github.com/${owner}/${repo}/releases/download/${tag}/app-release.apk`
             };
             fs.writeFileSync('app-update.json', JSON.stringify(updateManifest, null, 2));
-            await github.rest.repos.uploadReleaseAsset({
-              owner, repo, release_id: release.id, name: 'app-release.apk',
-              data: fs.readFileSync('android/app/build/outputs/apk/release/app-release.apk'),
-              headers: { 'content-type': 'application/vnd.android.package-archive' }
-            });
+            // Publish the small manifest first so a partial upload never leaves
+            // an APK that the in-app updater cannot discover.
             await github.rest.repos.uploadReleaseAsset({
               owner, repo, release_id: release.id, name: 'app-update.json',
               data: fs.readFileSync('app-update.json'),
               headers: { 'content-type': 'application/json' }
             });
-            core.info(`APK et manifeste de mise à jour publiés : ${release.html_url}`);
+            await github.rest.repos.uploadReleaseAsset({
+              owner, repo, release_id: release.id, name: 'app-release.apk',
+              data: fs.readFileSync('android/app/build/outputs/apk/release/app-release.apk'),
+              headers: { 'content-type': 'application/vnd.android.package-archive' }
+            });
+            const publishedAssets = (await github.rest.repos.listReleaseAssets({
+              owner, repo, release_id: release.id, per_page: 100
+            })).data.map(asset => asset.name);
+            for (const requiredAsset of ['app-update.json', 'app-release.apk']) {
+              if (!publishedAssets.includes(requiredAsset)) {
+                throw new Error(`Asset de mise à jour absent après publication : ${requiredAsset}`);
+              }
+            }
+            core.info(`APK et manifeste de mise à jour vérifiés : ${release.html_url}`);
 
       - name: Compiler APK debug (tests uniquement)
         if: steps.signing.outputs.available != 'true'
