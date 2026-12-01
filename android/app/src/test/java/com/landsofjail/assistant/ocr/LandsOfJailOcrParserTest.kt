@@ -1623,6 +1623,29 @@ Level 12"""
     }
 
     @Test
+    fun extractsFrenchPhantomCatPilotCoreSkillsAndShooterBonuses() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """Chat Fantôme
+Niv. 100
+Pilote Niv.10
+Compétences du cœur Niv.4
+Arrêt ATK 15 260
+Arrestation 13 133
+Arrêt CP 107 318
+ATQ des tireurs +76 %
+DÉF des tireurs +76 %"""
+        )
+
+        val robot = result.robots.single()
+        assertEquals("Phantom Cat", robot.nom)
+        assertEquals("100", robot.niveau)
+        assertTrue(robot.competences.contains("Pilote Niv.10"))
+        assertTrue(robot.competences.contains("Compétences du cœur Niv.4"))
+        assertTrue(robot.bonus.contains("ATQ des tireurs +76 %"))
+        assertTrue(robot.bonus.contains("DÉF des tireurs +76 %"))
+    }
+
+    @Test
     fun recognizesHeroEquipmentUpgradeScreensInSupportedLanguages() {
         val samples = listOf(
             """Hero Equipment
