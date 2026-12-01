@@ -87,4 +87,19 @@ class RobotProfileSnapshotTest {
         )
     }
 
+    @Test
+    fun profileEditorFindsRobotAliasesWithoutCreatingDuplicates() {
+        val existing = RobotRecord(
+            id = "hercules-profile",
+            nom = "Hercules α",
+            niveau = "60",
+            puissance = "125000"
+        )
+        val robots = listOf(existing)
+
+        assertEquals(existing, findRobotIdentityMatch(robots, "Hercules Alpha"))
+        assertEquals(null, findRobotIdentityMatch(robots, "Hercules Alpha", excludingId = existing.id))
+        assertEquals(null, findRobotIdentityMatch(robots, "Phantom Cat"))
+    }
+
 }
