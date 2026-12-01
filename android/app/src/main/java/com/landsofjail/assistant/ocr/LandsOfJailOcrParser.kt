@@ -1011,7 +1011,7 @@ object LandsOfJailOcrParser {
             }
             if (frenchWardenLine >= 0) {
                 val frenchLevelRegex = Regex(
-                    """(?:niveau|niv\\.?)\\s*[:：#-]?\\s*([0-9]{1,2})""",
+                    """(?:niveau|niv\.?)\s*[:：#-]?\s*([0-9]{1,2})""",
                     RegexOption.IGNORE_CASE
                 )
                 val sameLineLevel = frenchLevelRegex.find(lines[frenchWardenLine])?.groupValues?.get(1)
