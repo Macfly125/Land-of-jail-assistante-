@@ -1982,8 +1982,11 @@ Potential Coil x 8"""
 
         samples.forEach { (sample, expected) ->
             val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
-            assertEquals("Le niveau du QG/Bureau du directeur doit être extrait : $sample",
-                expected, result.power?.niveauPrisonOuQG)
+            assertEquals(
+                "Le niveau du QG/Bureau du directeur doit être extrait : $sample ; obtenu=${result.power?.niveauPrisonOuQG}",
+                expected,
+                result.power?.niveauPrisonOuQG
+            )
         }
     }
 
