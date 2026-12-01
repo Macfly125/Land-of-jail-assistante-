@@ -82,7 +82,7 @@ class RussianTessdataAssetInstrumentedTest {
             }
 
             val boxes = RussianTesseractOcr.recognize(context, bitmap)
-            val recognized = boxes.joinToString("\\n") { it.text }
+            val recognized = boxes.joinToString("\n") { it.text }
             val parsed = LandsOfJailOcrParser.parseLocalOcrText(recognized, boxes)
 
             val values = parsed.resources.associate { it.nom to it.quantiteNumerique }
