@@ -1002,6 +1002,27 @@ object LandsOfJailOcrParser {
             }
         }
 
+        // Secours ciblé pour le titre français sur deux lignes. Cette passe
+        // indépendante évite qu'une autre branche de lecture OCR empêche
+        // l'association du niveau explicitement affiché au Bureau du directeur.
+        if (wardenLevel == null) {
+            val frenchWardenLine = lines.indexOfFirst {
+                it.contains("bureau du directeur", ignoreCase = true)
+            }
+            if (frenchWardenLine >= 0) {
+                val frenchLevelRegex = Regex(
+                    """(?:niveau|niv\\.?)\\s*[:：#-]?\\s*([0-9]{1,2})""",
+                    RegexOption.IGNORE_CASE
+                )
+                val sameLineLevel = frenchLevelRegex.find(lines[frenchWardenLine])?.groupValues?.get(1)
+                val nextLineLevel = lines.getOrNull(frenchWardenLine + 1)
+                    ?.let(frenchLevelRegex::find)?.groupValues?.get(1)
+                (sameLineLevel ?: nextLineLevel)?.let { level ->
+                    wardenLevel = "Niv. $level"
+                }
+            }
+        }
+
         if (power != null && (power?.niveauPrisonOuQG == null || power?.niveauLaboratoireForticlad == null) &&
             (wardenLevel != null || forticladLabLevel != null)
         ) {
