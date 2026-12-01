@@ -115,7 +115,9 @@ object GiftCodeRepository {
                     note = "Code listé par un site tiers, sans validation officielle.")
             ).forEach { add(it) }
         }
-        return GiftCodeSnapshot(entries = entries)
+        // Apply only explicit published expiry dates even to the offline
+        // starter catalog; a stale cached status must not outlive its date.
+        return GiftCodeSnapshot(entries = applyPublishedExpiryDates(entries, LocalDate.now()))
     }
 
     suspend fun refresh(previous: GiftCodeSnapshot): GiftCodeSnapshot {
