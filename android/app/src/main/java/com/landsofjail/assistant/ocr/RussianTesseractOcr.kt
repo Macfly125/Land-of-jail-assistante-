@@ -41,16 +41,16 @@ internal object RussianTesseractOcr {
                         val boxes = mutableListOf<OcrTextBox>()
                         iterator.begin()
                         do {
-                            val word = iterator.getUTF8Text(TessBaseAPI.PageIteratorLevel.RIL_WORD)
+                            val word = iterator.getUTF8Text(TessBaseAPI.PageIteratorLevel.RIL_TEXTLINE)
                                 ?.trim().orEmpty()
-                            val confidence = iterator.confidence(TessBaseAPI.PageIteratorLevel.RIL_WORD)
-                            val rect: Rect = iterator.getBoundingRect(TessBaseAPI.PageIteratorLevel.RIL_WORD)
+                            val confidence = iterator.confidence(TessBaseAPI.PageIteratorLevel.RIL_TEXTLINE)
+                            val rect: Rect = iterator.getBoundingRect(TessBaseAPI.PageIteratorLevel.RIL_TEXTLINE)
                             if (word.isNotEmpty() && confidence >= MIN_WORD_CONFIDENCE &&
                                 rect.width() > 0 && rect.height() > 0
                             ) {
                                 boxes += OcrTextBox(word, rect.left, rect.top, rect.right, rect.bottom)
                             }
-                        } while (iterator.next(TessBaseAPI.PageIteratorLevel.RIL_WORD))
+                        } while (iterator.next(TessBaseAPI.PageIteratorLevel.RIL_TEXTLINE))
                         boxes
                     } finally {
                         iterator.delete()
