@@ -1610,6 +1610,19 @@ Level 12"""
     }
 
     @Test
+    fun mapsFrenchPhantomCatNameToCanonicalRobotIdentity() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Chat Fantôme\\nNiv. 100"
+        )
+
+        val robot = result.robots.single()
+        assertEquals("Phantom Cat", robot.nom)
+        assertEquals("phantom_cat", robot.id)
+        assertEquals("100", robot.niveau)
+        assertEquals("Shooter", com.landsofjail.assistant.model.RobotCatalog.find("Chat Fantôme")?.troopType)
+    }
+
+    @Test
     fun recognizesHeroEquipmentUpgradeScreensInSupportedLanguages() {
         val samples = listOf(
             """Hero Equipment
