@@ -702,10 +702,17 @@ object LandsOfJailOcrParser {
                     val contextLimit = minOf(lines.size, index + 12)
                     val boundaryScanEnd = minOf(lines.size, index + 12)
                     val nextRobotIndex = (index + 1 until boundaryScanEnd).firstOrNull { candidateIndex ->
-                        val candidateText = lines.drop(candidateIndex).take(2).joinToString(" ")
-                        val normalizedCandidate = " ${normalizeHeroText(candidateText)} "
+                        val candidateLine = normalizeHeroText(lines[candidateIndex])
+                        val followingLine = normalizeHeroText(lines.getOrNull(candidateIndex + 1).orEmpty())
                         knownRobotNames.any { candidateName ->
-                            normalizedCandidate.contains(" ${normalizeHeroText(candidateName)} ")
+                            val normalizedName = normalizeHeroText(candidateName)
+                            val nameParts = normalizedName.split(" ").filter { it.isNotBlank() }
+                            val fullNameOnLine = " ${candidateLine} ".contains(" ${normalizedName} ")
+                            val splitNameOnLines = nameParts.size >= 2 &&
+                                candidateLine.trimEnd().endsWith(nameParts.first()) &&
+                                (followingLine.trimStart() == nameParts.drop(1).joinToString(" ") ||
+                                    followingLine.trimStart().startsWith("${nameParts.drop(1).joinToString(" ")} "))
+                            fullNameOnLine || splitNameOnLines
                         }
                     }
                     val nextBuildingPanelIndex = (index + 1 until boundaryScanEnd).firstOrNull { candidateIndex ->
