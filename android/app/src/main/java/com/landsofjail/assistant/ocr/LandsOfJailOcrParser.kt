@@ -687,19 +687,12 @@ object LandsOfJailOcrParser {
                         .find(context)?.groupValues?.get(1)
                     val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
-                    // Sur Phantom Cat, la puissance est le grand entier groupé
-                    // juste sous le niveau et avant le libellé Pilote / Compétences du cœur.
-                    val badgePowerLinePattern = Regex("""[0-9]{1,3}(?:[ .][0-9]{3}){2,3}""")
-                    val pilotOrCoreLabel = Regex("""(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur)""", RegexOption.IGNORE_CASE)
-                    val nearbyLines = lines.drop(index).take(6)
-                    val levelLineIndex = nearbyLines.indexOfFirst {
-                        Regex("""(?:niv\.?|niveau|level)\s*[:：]?\s*[0-9]{1,3}""", RegexOption.IGNORE_CASE).containsMatchIn(it)
-                    }
-                    val adjacentBadgePower = nearbyLines.getOrNull(levelLineIndex + 1)?.trim().orEmpty()
-                    val followingRobotLabel = nearbyLines.getOrNull(levelLineIndex + 2).orEmpty()
-                    val badgePowerText = adjacentBadgePower.takeIf {
-                        levelLineIndex >= 0 && badgePowerLinePattern.matches(it) && pilotOrCoreLabel.containsMatchIn(followingRobotLabel)
-                    }.orEmpty()
+                    // La puissance du badge précède directement Pilote ou Compétences du cœur.
+                    // On la lit dans le contexte aplati pour rester robuste aux retours OCR.
+                    val badgePowerText = Regex(
+                        """([0-9]{1,3}(?:[ .][0-9]{3}){2,3})\\s+(?=(?:pilote|comp[ée]tences?\\s+du\\s+c[œo]ur))""",
+                        RegexOption.IGNORE_CASE
+                    ).find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     val resolvedPowerText = powerText.ifBlank { badgePowerText }
                     val bonusText = Regex("""(?:bonus|buff|boost|bonus troop|troop bonus|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
