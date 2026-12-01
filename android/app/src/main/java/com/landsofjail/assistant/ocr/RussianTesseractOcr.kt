@@ -8,7 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
-import java.io.FileOutputStream
+
 
 /**
  * Russian Cyrillic fallback. The traineddata file is optional at build time:
