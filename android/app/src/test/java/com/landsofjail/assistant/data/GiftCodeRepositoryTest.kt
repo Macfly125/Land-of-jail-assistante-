@@ -280,4 +280,44 @@ class GiftCodeRepositoryTest {
         assertTrue(parsed.getValue("OLD2026A").second.contains("expired codes"))
     }
 
+
+    @Test
+    fun communityMentionsNeverPromoteAnUnverifiedCodeToConfirmedOrActive() {
+        val first = GiftCodeRepository.mergeSourceCandidate(
+            null, "NEWCODE2026", "Pocket Gamer", "01/12/2026", looksExpired = false
+        )
+        assertEquals("UNVERIFIED", first.status)
+        assertTrue(first.expiresAt.isBlank())
+
+        val second = GiftCodeRepository.mergeSourceCandidate(
+            first, "NEWCODE2026", "GuideLOJ", "01/12/2026", looksExpired = false
+        )
+        val third = GiftCodeRepository.mergeSourceCandidate(
+            second, "NEWCODE2026", "LOJ XLab", "01/12/2026", looksExpired = false
+        )
+
+        assertEquals("UNVERIFIED", third.status)
+        assertTrue(third.source.contains("Pocket Gamer"))
+        assertTrue(third.source.contains("GuideLOJ"))
+        assertTrue(third.source.contains("LOJ XLab"))
+        assertTrue(third.expiresAt.isBlank())
+        assertFalse(third.status in setOf("CONFIRMED", "ACTIVE", "OFFICIAL"))
+    }
+
+    @Test
+    fun anExpiredSectionWithoutAnExplicitDateCannotInventAnExpiry() {
+        val candidate = GiftCodeRepository.mergeSourceCandidate(
+            null, "OLDLISTED2026", "GuideLOJ", "01/12/2026", looksExpired = true
+        )
+        assertEquals("NEEDS_REVIEW", candidate.status)
+        assertTrue(candidate.expiresAt.isBlank())
+
+        val repeated = GiftCodeRepository.mergeSourceCandidate(
+            candidate, "OLDLISTED2026", "Pocket Gamer", "01/12/2026", looksExpired = true
+        )
+        assertEquals("NEEDS_REVIEW", repeated.status)
+        assertTrue(repeated.expiresAt.isBlank())
+        assertFalse(repeated.status == "EXPIRED")
+    }
+
 }
