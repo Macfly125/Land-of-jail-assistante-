@@ -431,7 +431,7 @@ object LandsOfJailOcrParser {
         // lignes et les frontières Unicode de la regex générique peuvent manquer
         // le libellé complet. On garde une détection littérale normalisée en secours.
         val frenchWardenBuildingLabelRegex = Regex(
-            """bureau\\s+du\\s+directeur""",
+            """bureau\s+du\s+directeur""",
             RegexOption.IGNORE_CASE
         )
         // Le laboratoire Forticlad possède son propre niveau : il ne doit jamais
