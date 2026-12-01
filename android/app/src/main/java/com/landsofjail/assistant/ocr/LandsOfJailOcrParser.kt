@@ -687,11 +687,15 @@ object LandsOfJailOcrParser {
                         .find(context)?.groupValues?.get(1)
                     val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
-                    val bonusMatches = Regex(
-                        """(?:bonus|buff|boost|bonus troop|troop bonus|ATQ\s+des\s+tireurs|D[ÉE]F\s+des\s+tireurs|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""",
+                    val shooterBonusMatches = Regex(
+                        """(ATQ\s+des\s+tireurs|D[ÉE]F\s+des\s+tireurs)\s*([+＋-]?\s*[0-9]+\s*%)""",
+                        RegexOption.IGNORE_CASE
+                    ).findAll(context).map { it.groupValues[1] + " " + it.groupValues[2] }.toList()
+                    val genericBonusMatches = Regex(
+                        """(?:bonus|buff|boost|bonus troop|troop bonus|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""",
                         RegexOption.IGNORE_CASE
                     ).findAll(context).map { it.groupValues[1].trim() }.toList()
-                    val bonusText = bonusMatches.distinct().joinToString(" ; ")
+                    val bonusText = (shooterBonusMatches + genericBonusMatches).distinct().joinToString(" ; ")
                     // Les libellés Pilote et Compétences du cœur sont spécifiques
                     // à la fiche robot française : conserver leurs niveaux séparément.
                     val pilotAndCoreSkills = Regex(
