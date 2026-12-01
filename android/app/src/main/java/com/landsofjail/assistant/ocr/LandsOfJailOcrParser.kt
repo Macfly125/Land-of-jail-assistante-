@@ -427,6 +427,13 @@ object LandsOfJailOcrParser {
             wardenBuildingNames,
             RegexOption.IGNORE_CASE
         )
+        // Variante française explicite : certains OCR découpent le titre en deux
+        // lignes et les frontières Unicode de la regex générique peuvent manquer
+        // le libellé complet. On garde une détection littérale normalisée en secours.
+        val frenchWardenBuildingLabelRegex = Regex(
+            """bureau\\s+du\\s+directeur""",
+            RegexOption.IGNORE_CASE
+        )
         // Le laboratoire Forticlad possède son propre niveau : il ne doit jamais
         // être enregistré comme niveau du QG / Bureau du directeur.
         val forticladLabNames =
@@ -550,7 +557,10 @@ object LandsOfJailOcrParser {
                         wardenLevel = "Niv. ${match.groupValues.drop(1).firstOrNull { it.isNotBlank() }.orEmpty()}"
                     }
                 }
-                if (wardenLevel == null && wardenBuildingLabelRegex.containsMatchIn(line)) {
+                if (wardenLevel == null &&
+                    (wardenBuildingLabelRegex.containsMatchIn(line) ||
+                        frenchWardenBuildingLabelRegex.containsMatchIn(line))
+                ) {
                     val followingLine = lines.getOrNull(index + 1).orEmpty()
                     explicitBuildingLevelRegex.find(followingLine)?.groupValues?.get(1)?.let { level ->
                         wardenLevel = "Niv. $level"
