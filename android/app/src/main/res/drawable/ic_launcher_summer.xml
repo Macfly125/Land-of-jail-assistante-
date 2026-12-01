@@ -12,7 +12,7 @@
     <path android:fillColor="#17263A" android:pathData="M47,61L54,57L61,61L58,69L54,72L50,69Z"/>
     <path android:fillColor="#F4F0E8" android:pathData="M54,72L61,68L66,74L60,82L54,88L48,82L42,74L47,68Z"/>
     <path android:fillColor="#D6A64B" android:pathData="M23,33L17,18L34,27L29,30Z M85,33L91,18L74,27L79,30Z"/>
-    <!-- Soleil doré et reflets d'été -->
-    <path android:fillColor="#FFC83D" android:pathData="M54,5L58,14L68,10L67,21L78,22L72,31L81,38L70,42L72,53L61,50L54,59L47,50L36,53L38,42L27,38L36,31L30,22L41,21L40,10L50,14Z"/>
-    <path android:fillColor="#17263A" android:pathData="M54,20A16,16 0,1 0,54 52A16,16 0,1 0,54 20Z"/>
+    <!-- Petit soleil d'été en médaillon, placé hors du visage du loup -->
+    <path android:fillColor="#FFC83D" android:pathData="M88,67L91,74L98,76L92,81L94,89L87,85L81,90L82,82L75,78L83,75Z"/>
+    <path android:fillColor="#17263A" android:pathData="M87,74A6,6 0,1 0,87 86A6,6 0,1 0,87 74Z"/>
 </vector>
