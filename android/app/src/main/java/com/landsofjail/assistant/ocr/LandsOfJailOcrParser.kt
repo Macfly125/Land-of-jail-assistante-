@@ -471,6 +471,26 @@ object LandsOfJailOcrParser {
                     box to level
                 }
             }
+            val allBuildingTitleBoxes = detectedBuildingAliases.flatMap { (_, regex) ->
+                textBoxes.filter { regex.containsMatchIn(it.text) }
+            }
+            fun associationScore(titleBox: OcrTextBox, levelBox: OcrTextBox): Float? {
+                val titleCenterX = (titleBox.left + titleBox.right) / 2f
+                val titleCenterY = (titleBox.top + titleBox.bottom) / 2f
+                val levelCenterX = (levelBox.left + levelBox.right) / 2f
+                val levelCenterY = (levelBox.top + levelBox.bottom) / 2f
+                val verticalGap = levelBox.top - titleBox.bottom
+                val horizontalDistance = kotlin.math.abs(levelCenterX - titleCenterX)
+                val maxVerticalGap = maxOf(140f, imageHeight * 0.12f)
+                val maxHorizontalDistance = maxOf(
+                    90f,
+                    (titleBox.right - titleBox.left + levelBox.right - levelBox.left) * 0.65f
+                )
+                if (levelCenterY <= titleCenterY || verticalGap < -12 ||
+                    verticalGap > maxVerticalGap || horizontalDistance > maxHorizontalDistance
+                ) return null
+                return verticalGap + horizontalDistance * 1.25f
+            }
             detectedBuildingAliases.forEach { (buildingId, buildingRegex) ->
                 val titleBoxes = textBoxes.filter { buildingRegex.containsMatchIn(it.text) }
                 titleBoxes.forEach { titleBox ->
@@ -481,20 +501,17 @@ object LandsOfJailOcrParser {
                         .asSequence()
                         .filter { (levelBox, _) -> levelBox != titleBox }
                         .mapNotNull { (levelBox, value) ->
-                            val levelCenterX = (levelBox.left + levelBox.right) / 2f
-                            val levelCenterY = (levelBox.top + levelBox.bottom) / 2f
-                            val verticalGap = levelBox.top - titleBox.bottom
-                            val horizontalDistance = kotlin.math.abs(levelCenterX - titleCenterX)
-                            val maxVerticalGap = maxOf(140f, imageHeight * 0.12f)
-                            val maxHorizontalDistance = maxOf(
-                                90f,
-                                (titleBox.right - titleBox.left + levelBox.right - levelBox.left) * 0.65f
-                            )
-                            if (levelCenterY <= titleCenterY || verticalGap < -12 ||
-                                verticalGap > maxVerticalGap || horizontalDistance > maxHorizontalDistance
-                            ) null else {
-                                (verticalGap + horizontalDistance * 1.25f) to value
-                            }
+                            val score = associationScore(titleBox, levelBox) ?: return@mapNotNull null
+                            val nearestTitles = allBuildingTitleBoxes.mapNotNull { candidateTitle ->
+                                associationScore(candidateTitle, levelBox)?.let { candidateTitle to it }
+                            }.sortedBy { it.second }
+                            val nearest = nearestTitles.firstOrNull() ?: return@mapNotNull null
+                            val secondNearestScore = nearestTitles.getOrNull(1)?.second
+                            // Si deux titres sont à distance quasi identique, le niveau est ambigu :
+                            // ne l'attribuer arbitrairement à aucun des deux bâtiments.
+                            if (nearest.first != titleBox ||
+                                (secondNearestScore != null && secondNearestScore - nearest.second < 8f)
+                            ) null else score to value
                         }
                         .minByOrNull { it.first }
                         ?.second
