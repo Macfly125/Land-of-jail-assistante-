@@ -2342,6 +2342,25 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun refusesBuildingLevelWhenTwoPanelsAreEquallyCloseToItsCoordinates() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Kitchen\\nLevel 6\\nWarehouse",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 40, 100, 150, 140),
+                OcrTextBox("Level 6", 150, 152, 210, 185),
+                OcrTextBox("Warehouse", 210, 100, 320, 140)
+            ),
+            imageWidth = 1000,
+            imageHeight = 800
+        )
+
+        assertTrue(
+            "Un niveau placé à égale distance de deux bâtiments doit rester non attribué",
+            result.buildingLevels.isEmpty()
+        )
+    }
+
+    @Test
     fun doesNotAssignBuildingLevelFromAnotherPanelWhenCoordinatesAreFarApart() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "Kitchen\nLevel 6\nWarehouse",
