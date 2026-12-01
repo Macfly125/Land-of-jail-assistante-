@@ -1,0 +1,57 @@
+package com.landsofjail.assistant.ocr
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RobotOcrBoundaryTest {
+    @Test
+    fun extractsEachRobotStatsOnlyFromItsOwnCard() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Phantom Cat
+            Level 90
+            Power: 125000
+            ATK shooters +76%
+            Pilot niv. 5
+            Compétences du cœur niv. 3
+            Ranger
+            Level 60
+            Power: 80000
+            """.trimIndent()
+        )
+
+        val phantom = result.robots.first { it.nom == "Phantom Cat" }
+        val ranger = result.robots.first { it.nom == "Ranger" }
+
+        assertEquals("90", phantom.niveau)
+        assertEquals("125000", phantom.puissance)
+        assertTrue(phantom.bonus.contains("ATK shooters +76%"))
+        assertTrue(phantom.competences.contains("Pilot niv. 5"))
+        assertTrue(phantom.competences.contains("Compétences du cœur niv. 3"))
+
+        assertEquals("60", ranger.niveau)
+        assertEquals("80000", ranger.puissance)
+    }
+
+    @Test
+    fun doesNotBorrowTheFollowingRobotLevelOrPowerWhenCurrentCardHasNoStats() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Phantom Cat
+            Bonus: troop support
+            Ranger
+            Level 60
+            Power: 80000
+            """.trimIndent()
+        )
+
+        val phantom = result.robots.first { it.nom == "Phantom Cat" }
+        val ranger = result.robots.first { it.nom == "Ranger" }
+
+        assertTrue(phantom.niveau.isBlank())
+        assertTrue(phantom.puissance.isBlank())
+        assertEquals("60", ranger.niveau)
+        assertEquals("80000", ranger.puissance)
+    }
+}
