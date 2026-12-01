@@ -179,7 +179,7 @@ jobs:
           retention-days: 30
 
       - name: Publier un lien APK direct (sans archive ni Split APK Installer)
-        if: steps.signing.outputs.available == 'true'
+        if: steps.signing.outputs.available == 'true' && github.ref == 'refs/heads/main'
         uses: actions/github-script@v7
         with:
           script: |
@@ -197,16 +197,30 @@ jobs:
               })).data;
             }
             for (const asset of release.assets) {
-              if (asset.name === 'app-release.apk') {
+              if (['app-release.apk', 'app-update.json'].includes(asset.name)) {
                 await github.rest.repos.deleteReleaseAsset({ owner, repo, asset_id: asset.id });
               }
             }
+            const versionCode = Number(process.env.GITHUB_RUN_NUMBER);
+            const versionName = `1.1.${versionCode}`;
+            const updateManifest = {
+              versionCode,
+              versionName,
+              releaseNotes: 'Améliorations de l’application et corrections de stabilité.',
+              downloadUrl: `https://github.com/${owner}/${repo}/releases/download/${tag}/app-release.apk`
+            };
+            fs.writeFileSync('app-update.json', JSON.stringify(updateManifest, null, 2));
             await github.rest.repos.uploadReleaseAsset({
               owner, repo, release_id: release.id, name: 'app-release.apk',
               data: fs.readFileSync('android/app/build/outputs/apk/release/app-release.apk'),
               headers: { 'content-type': 'application/vnd.android.package-archive' }
             });
-            core.info(`APK direct publié : ${release.html_url}`);
+            await github.rest.repos.uploadReleaseAsset({
+              owner, repo, release_id: release.id, name: 'app-update.json',
+              data: fs.readFileSync('app-update.json'),
+              headers: { 'content-type': 'application/json' }
+            });
+            core.info(`APK et manifeste de mise à jour publiés : ${release.html_url}`);
 
       - name: Compiler APK debug (tests uniquement)
         if: steps.signing.outputs.available != 'true'

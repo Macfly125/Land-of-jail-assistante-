@@ -60,6 +60,7 @@ import com.landsofjail.assistant.model.*
 import com.landsofjail.assistant.ocr.LandsOfJailOcrParser
 import com.landsofjail.assistant.service.GameForegroundMonitorService
 import com.landsofjail.assistant.service.UsageStatsDetector
+import com.landsofjail.assistant.update.AppUpdateChecker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -2366,6 +2367,13 @@ fun LandsOfJailAssistantApp(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    var availableAppUpdate by remember { mutableStateOf<com.landsofjail.assistant.update.AppUpdateInfo?>(null) }
+    LaunchedEffect(Unit) {
+        availableAppUpdate = withContext(Dispatchers.IO) {
+            AppUpdateChecker.check(context)
+        }
+    }
+
     var currentLang by remember(context) {
         mutableStateOf(
             runCatching {
@@ -4148,6 +4156,75 @@ fun LandsOfJailAssistantApp(
         )
     }
         }
+
+    availableAppUpdate?.let { update ->
+        val updateTitle = when (currentLang) {
+            AppLanguage.FR -> "Mise à jour disponible"
+            AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "Update available"
+            AppLanguage.DE -> "Update verfügbar"
+            AppLanguage.TR -> "Güncelleme mevcut"
+            AppLanguage.RU -> "Доступно обновление"
+            AppLanguage.ZH -> "发现新版本"
+            AppLanguage.IT -> "Aggiornamento disponibile"
+        }
+        val updateDescription = when (currentLang) {
+            AppLanguage.FR -> "Une nouvelle version (${update.versionName}) est disponible.\n\n${update.releaseNotes}\n\nLe téléchargement ne commencera que si tu l'acceptes. Après le téléchargement, Android te demandera de confirmer l'installation."
+            AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "A new version (${update.versionName}) is available.\n\n${update.releaseNotes}\n\nThe download starts only if you accept. Android will ask you to confirm installation after downloading."
+            AppLanguage.DE -> "Eine neue Version (${update.versionName}) ist verfügbar.\n\n${update.releaseNotes}\n\nDer Download startet erst nach deiner Zustimmung. Android fragt dich anschließend nach der Installationsbestätigung."
+            AppLanguage.TR -> "Yeni bir sürüm (${update.versionName}) mevcut.\n\n${update.releaseNotes}\n\nİndirme yalnızca onayından sonra başlar. İndirdikten sonra Android kurulumu onaylamanı ister."
+            AppLanguage.RU -> "Доступна новая версия (${update.versionName}).\n\n${update.releaseNotes}\n\nЗагрузка начнётся только после вашего согласия. После загрузки Android попросит подтвердить установку."
+            AppLanguage.ZH -> "发现新版本（${update.versionName}）。\n\n${update.releaseNotes}\n\n只有你确认后才会开始下载。下载完成后，Android 会要求你确认安装。"
+            AppLanguage.IT -> "È disponibile una nuova versione (${update.versionName}).\n\n${update.releaseNotes}\n\nIl download inizierà solo dopo la tua conferma. Al termine, Android ti chiederà di confermare l'installazione."
+        }
+        AlertDialog(
+            onDismissRequest = { availableAppUpdate = null },
+            title = { Text(updateTitle) },
+            text = { Text(updateDescription) },
+            confirmButton = {
+                TextButton(onClick = {
+                    availableAppUpdate = null
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl)))
+                    }.onFailure {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                when (currentLang) {
+                                    AppLanguage.FR -> "Impossible d'ouvrir le téléchargement."
+                                    AppLanguage.RU -> "Не удалось открыть загрузку."
+                                    AppLanguage.IT -> "Impossibile aprire il download."
+                                    else -> "Could not open the download."
+                                }
+                            )
+                        }
+                    }
+                }) {
+                    Text(when (currentLang) {
+                        AppLanguage.FR -> "Accepter et télécharger"
+                        AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "Accept and download"
+                        AppLanguage.DE -> "Akzeptieren und herunterladen"
+                        AppLanguage.TR -> "Kabul et ve indir"
+                        AppLanguage.RU -> "Принять и скачать"
+                        AppLanguage.ZH -> "接受并下载"
+                        AppLanguage.IT -> "Accetta e scarica"
+                    })
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { availableAppUpdate = null }) {
+                    Text(when (currentLang) {
+                        AppLanguage.FR -> "Plus tard"
+                        AppLanguage.EN, AppLanguage.JA, AppLanguage.KO -> "Later"
+                        AppLanguage.DE -> "Später"
+                        AppLanguage.TR -> "Daha sonra"
+                        AppLanguage.RU -> "Позже"
+                        AppLanguage.ZH -> "稍后"
+                        AppLanguage.IT -> "Più tardi"
+                    })
+                }
+            }
+        )
+    }
+
 }
 
 @Composable
