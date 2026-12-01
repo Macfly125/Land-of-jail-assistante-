@@ -2520,7 +2520,7 @@ Potential Coil x 8"""
         }
 
         val russianMultiPanel = LandsOfJailOcrParser.parseLocalOcrText(
-            "Кухня\\nУровень 9\\nОфис начальника\\nУровень 21"
+            "Кухня\nУровень 9\nОфис начальника\nУровень 21"
         )
         assertEquals("Le niveau de la cuisine ne doit pas remplacer celui du QG",
             "Niv. 21", russianMultiPanel.power?.niveauPrisonOuQG)
