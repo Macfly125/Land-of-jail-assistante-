@@ -264,4 +264,49 @@ class CaptureRestoreInstrumentedTest {
         }
     }
 
+
+    @Test
+    fun progressionProfileDataStoreRoundTripsAndIsolatesProfiles() = runBlocking {
+        val firstId = "roundtrip-player-one-${System.nanoTime()}"
+        val secondId = "roundtrip-player-two-${System.nanoTime()}"
+        val firstProfile = ProgressionPlayerProfile(
+            profileId = firstId,
+            objectives = listOf(
+                com.landsofjail.assistant.model.ProgressionObjective(
+                    "main-goal", com.landsofjail.assistant.model.ProgressionDomain.BUILDING,
+                    "warden_office", 24, true, 10L
+                )
+            ),
+            resourceStocks = listOf(
+                PlayerResourceStock("wood", 8_500L, true, 20L),
+                PlayerResourceStock("steel", 1_200L, false, 21L)
+            ),
+            updatedAtEpochMillis = 30L
+        )
+        val secondProfile = ProgressionPlayerProfile(
+            profileId = secondId,
+            resourceStocks = listOf(PlayerResourceStock("food", 77L, true, 40L))
+        )
+
+        try {
+            ProgressionProfileStore(context, firstId).save(firstProfile)
+            ProgressionProfileStore(context, secondId).save(secondProfile)
+
+            // Construct fresh store instances to verify persistence across store recreation.
+            val restoredFirst = ProgressionProfileStore(context, firstId).load()
+            val restoredSecond = ProgressionProfileStore(context, secondId).load()
+
+            assertEquals(firstProfile, restoredFirst)
+            assertEquals(secondProfile, restoredSecond)
+            assertEquals(8_500L, restoredFirst.confirmedStock("wood"))
+            assertNull(restoredFirst.confirmedStock("food"))
+            assertEquals(77L, restoredSecond.confirmedStock("food"))
+            assertNull(restoredSecond.confirmedStock("wood"))
+        } finally {
+            // Unique IDs keep this instrumentation test isolated from player data.
+            context.getSharedPreferences("progression_profile_$firstId", Context.MODE_PRIVATE).edit().clear().commit()
+            context.getSharedPreferences("progression_profile_$secondId", Context.MODE_PRIVATE).edit().clear().commit()
+        }
+    }
+
 }
