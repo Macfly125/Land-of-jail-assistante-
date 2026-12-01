@@ -685,8 +685,16 @@ object LandsOfJailOcrParser {
                     val context = lines.subList(index, maxOf(index + 1, minOf(contextEnd, contextLimit))).joinToString(" ")
                     val level = Regex("""(?:lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*[:：]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)
-                    val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
+                    val labelledPowerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
+                    // Sur la fiche Phantom Cat, la puissance est le grand entier groupé
+                    // placé immédiatement sous le niveau du robot et avant Pilote.
+                    // Cette fenêtre évite de prendre les trois statistiques d'arrestation.
+                    val badgePowerText = Regex(
+                        """(?:niv\.?|niveau|level)\s*[:：]?\s*[0-9]{1,3}\s+([0-9]{1,3}(?:[ .][0-9]{3}){2,3})(?=\s+(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur))""",
+                        RegexOption.IGNORE_CASE
+                    ).find(context)?.groupValues?.get(1)?.trim().orEmpty()
+                    val powerText = labelledPowerText.ifBlank { badgePowerText }
                     val shooterBonusMatches = Regex(
                         """(ATQ\s+des\s+tireurs|D[ÉE]F\s+des\s+tireurs)\s*([+＋-]?\s*[0-9]+\s*%)""",
                         RegexOption.IGNORE_CASE
