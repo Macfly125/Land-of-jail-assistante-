@@ -1,3 +1,6 @@
+import java.net.URL
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -117,7 +120,7 @@ val downloadRussianTessdata by tasks.registering {
         target.parentFile.mkdirs()
         if (!target.isFile || target.length() != 3_861_738L) {
             val temporary = target.resolveSibling(target.name + ".download")
-            val url = java.net.URL(
+            val url = URL(
                 "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/rus.traineddata"
             )
             val connection = url.openConnection()
@@ -129,7 +132,7 @@ val downloadRussianTessdata by tasks.registering {
             check(temporary.renameTo(target)) { "Unable to install generated Russian OCR asset" }
         }
         val bytes = target.readBytes()
-        val digest = java.security.MessageDigest.getInstance("SHA-1")
+        val digest = MessageDigest.getInstance("SHA-1")
         digest.update("blob ${bytes.size}\u0000".toByteArray(Charsets.UTF_8))
         val gitBlobSha1 = digest.digest(bytes).joinToString("") { "%02x".format(it) }
         check(bytes.size == 3_861_738 && gitBlobSha1 == "b146cb2263acbc6383f8e92ea0ce759537687bb8") {
