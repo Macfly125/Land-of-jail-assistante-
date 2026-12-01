@@ -691,10 +691,10 @@ object LandsOfJailOcrParser {
                     // placé immédiatement sous le niveau du robot et avant Pilote.
                     // Cette fenêtre évite de prendre les trois statistiques d'arrestation.
                     val badgePowerLinePattern = Regex("""[0-9]{1,3}(?:[ .][0-9]{3}){2,3}""")
-                    val pilotOrCoreLabel = Regex("""(?:pilote|comp[ée]tences?\\s+du\\s+c[œo]ur)""", RegexOption.IGNORE_CASE)
+                    val pilotOrCoreLabel = Regex("""(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur)""", RegexOption.IGNORE_CASE)
                     val nearbyLines = lines.drop(index).take(6)
                     val levelLineIndex = nearbyLines.indexOfFirst {
-                        Regex("""(?:niv\\.?|niveau|level)\\s*[:：]?\\s*[0-9]{1,3}""", RegexOption.IGNORE_CASE).containsMatchIn(it)
+                        Regex("""(?:niv\\.?|niveau|level)\s*[:：]?\s*[0-9]{1,3}""", RegexOption.IGNORE_CASE).containsMatchIn(it)
                     }
                     val adjacentBadgePower = nearbyLines.getOrNull(levelLineIndex + 1)?.trim().orEmpty()
                     val followingRobotLabel = nearbyLines.getOrNull(levelLineIndex + 2).orEmpty()
@@ -755,7 +755,7 @@ object LandsOfJailOcrParser {
                         normalizedEquipmentLine == normalizedAlias ||
                             Regex(
                                 "^" + Regex.escape(normalizedAlias) +
-                                    "\\s+(?:\\d{1,3}|(?:lv\\.?|level|niv\\.?|niveau|stufe|seviye|уровень|等级|livello)\\s*[:+]?\\s*\\d{1,3})$",
+                                    "\s+(?:\\d{1,3}|(?:lv\\.?|level|niv\\.?|niveau|stufe|seviye|уровень|等级|livello)\s*[:+]?\s*\\d{1,3})$",
                                 RegexOption.IGNORE_CASE
                             ).matches(normalizedEquipmentLine)
                     }) continue
@@ -1171,10 +1171,10 @@ object LandsOfJailOcrParser {
         val numberRegex = Regex("(?:[0-9]{1,3}(?:[ ,][0-9]{3})+|[0-9]+(?:[.,][0-9]+)?)(?:mio|mrd|тыс\\.?|млн\\.?|млрд\\.?|万|亿|만|억|[kmbKMB])?")
         val normalizedBoxes = textBoxes.filter { it.text.isNotBlank() && it.right > it.left && it.bottom > it.top }
         val objectsHeader = normalizedBoxes.firstOrNull {
-            Regex("total\\s+des\\s+objets|total\\s+items|totale\\s+oggetti|gesamt\\s+gegenstände|toplam\\s+öğe|всего\\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("total\s+des\s+objets|total\s+items|totale\s+oggetti|gesamt\s+gegenstände|toplam\s+öğe|всего\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
         }
         val totalsHeader = normalizedBoxes.firstOrNull {
-            Regex("ressources\\s+totales|total\\s+resources|risorse\\s+totali|gesamte\\s+ressourcen|toplam\\s+kaynak|всего\\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
+            Regex("ressources\s+totales|total\s+resources|risorse\s+totali|gesamte\s+ressourcen|toplam\s+kaynak|всего\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(it.text)
         }
 
         // La géométrie des boîtes est prioritaire : chaque quantité est affectée
@@ -1191,7 +1191,7 @@ object LandsOfJailOcrParser {
             val result = mutableListOf<ResourceStatsRow>()
                 val labelBoxes = normalizedBoxes.mapNotNull { box ->
                     val entry = labels.firstOrNull { (label, _) ->
-                        Regex("^" + Regex.escape(label) + "(?:\\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(box.text.trim())
+                        Regex("^" + Regex.escape(label) + "(?:\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(box.text.trim())
                     } ?: return@mapNotNull null
                     box to entry
                 }
@@ -1225,8 +1225,8 @@ object LandsOfJailOcrParser {
         // Le fallback textuel reste réservé aux appels sans aucune coordonnée.
         if (textBoxes.isNotEmpty()) return emptyList()
 
-        val hasObjectsHeader = Regex("total\\s+des\\s+objets|total\\s+items|totale\\s+oggetti|gesamt\\s+gegenstände|toplam\\s+öğe|всего\\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
-        val hasResourcesHeader = Regex("ressources\\s+totales|total\\s+resources|risorse\\s+totali|gesamte\\s+ressourcen|toplam\\s+kaynak|всего\\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        val hasObjectsHeader = Regex("total\s+des\s+objets|total\s+items|totale\s+oggetti|gesamt\s+gegenstände|toplam\s+öğe|всего\s+предметов|物品总数", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
+        val hasResourcesHeader = Regex("ressources\s+totales|total\s+resources|risorse\s+totali|gesamte\s+ressourcen|toplam\s+kaynak|всего\s+ресурсов|资源总量", RegexOption.IGNORE_CASE).containsMatchIn(rawText)
         if (!hasObjectsHeader || !hasResourcesHeader) return emptyList()
         val result = mutableListOf<ResourceStatsRow>()
         rawText.lines().forEach { rawLine ->
@@ -1261,7 +1261,7 @@ object LandsOfJailOcrParser {
 
     private fun matchesHeroName(canonicalName: String, line: String): Boolean {
         val normalizedLine = " ${normalizeHeroText(line)} "
-        val words = normalizedLine.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        val words = normalizedLine.trim().split(Regex("\s+")).filter { it.isNotBlank() }
 
         // Les alias/traductions doivent correspondre exactement : les comparer
         // de façon approximative crée des collisions (ex. « Berry » / « Terry »).
@@ -1273,7 +1273,7 @@ object LandsOfJailOcrParser {
 
         // La tolérance OCR ne s'applique qu'au nom canonique, jamais aux alias.
         val target = normalizeHeroText(canonicalName)
-        val targetWords = target.split(Regex("\\s+")).filter { it.isNotBlank() }
+        val targetWords = target.split(Regex("\s+")).filter { it.isNotBlank() }
         return if (targetWords.size > 1) {
             targetWords.all { expected ->
                 words.any { actual ->
@@ -1329,7 +1329,7 @@ object LandsOfJailOcrParser {
         }
         val spacedNumber = (if (suffix != null) original.dropLast(suffix.length) else original).trimEnd()
         if (spacedNumber.any(Char::isWhitespace)) {
-            val groups = spacedNumber.trim().split(Regex("\\s+"))
+            val groups = spacedNumber.trim().split(Regex("\s+"))
             val validFirstGroup = groups.firstOrNull()?.matches(Regex("[0-9]{1,3}")) == true
             val followingGroups = groups.drop(1)
             val validFollowingGroups = followingGroups.isNotEmpty() &&
@@ -1339,7 +1339,7 @@ object LandsOfJailOcrParser {
                 }
             if (!validFirstGroup || !validFollowingGroups) return null
         }
-        val cleaned = original.replace(Regex("\\s+"), "")
+        val cleaned = original.replace(Regex("\s+"), "")
         val rawNumber = if (suffix != null) cleaned.dropLast(suffix.length) else cleaned
         if (rawNumber.isEmpty() || !Regex("[0-9.,]+").matches(rawNumber)) return null
 
