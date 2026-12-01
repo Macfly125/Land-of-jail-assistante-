@@ -303,6 +303,24 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun extractsRussianResourceLabelsWithoutInventingStandaloneGold() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Еда: 12 500\\nДерево: 8 200\\nСталь: 4 100\\nБензин: 2 300\\nАлмазы: 750\\nНаличные: 90\\nКарта золотая: 3\\nВыносливость: 45"
+        )
+
+        val values = result.resources.associate { it.nom to it.quantiteNumerique }
+        assertEquals(7, values.size)
+        assertEquals(12_500.0, values["Nourriture (Food)"] ?: Double.NaN, 0.1)
+        assertEquals(8_200.0, values["Bois (Wood)"] ?: Double.NaN, 0.1)
+        assertEquals(4_100.0, values["Acier (Steel)"] ?: Double.NaN, 0.1)
+        assertEquals(2_300.0, values["Essence (Gasoline)"] ?: Double.NaN, 0.1)
+        assertEquals(750.0, values["Diamants (Gems)"] ?: Double.NaN, 0.1)
+        assertEquals(90.0, values["Argent liquide (Cash)"] ?: Double.NaN, 0.1)
+        assertEquals(45.0, values["Endurance (Stamina)"] ?: Double.NaN, 0.1)
+        assertFalse("Le mot or seul ne doit pas créer une ressource", values.containsKey("Or (Gold)"))
+    }
+
+    @Test
     fun reconstructsSplitVipLabelAndLevelFromAdjacentOcrBoxes() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "9,054,696\nVIP\n4",
