@@ -687,12 +687,23 @@ object LandsOfJailOcrParser {
                         .find(context)?.groupValues?.get(1)
                     val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|atk|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
-                    val bonusText = Regex("""(?:bonus|buff|boost|bonus troop|troop bonus|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""", RegexOption.IGNORE_CASE)
-                        .find(context)?.groupValues?.get(1)?.trim().orEmpty()
+                    val bonusMatches = Regex(
+                        """(?:bonus|buff|boost|bonus troop|troop bonus|ATQ\s+des\s+tireurs|D[ÉE]F\s+des\s+tireurs|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""",
+                        RegexOption.IGNORE_CASE
+                    ).findAll(context).map { it.groupValues[1].trim() }.toList()
+                    val bonusText = bonusMatches.distinct().joinToString(" ; ")
+                    // Les libellés Pilote et Compétences du cœur sont spécifiques
+                    // à la fiche robot française : conserver leurs niveaux séparément.
+                    val pilotAndCoreSkills = Regex(
+                        """(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur)\s*[:：]?\s*(?:niv\.?\s*)?[0-9]{1,3}""",
+                        RegexOption.IGNORE_CASE
+                    ).findAll(context).map { it.value.trim() }.toList()
                     // Les compétences contiennent souvent des virgules : ne pas tronquer
                     // au premier séparateur. Arrêter seulement devant un autre champ identifié.
-                    val skillText = Regex("""(?:skills|skill|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
+                    val genericSkill = Regex("""(?:skills|skill|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
+                    val skillText = (pilotAndCoreSkills + genericSkill.takeIf { it.isNotBlank() }.orEmpty())
+                        .distinct().joinToString(" ; ")
                     val hasDetails = level != null || powerText.isNotBlank() || bonusText.isNotBlank() || skillText.isNotBlank()
                     robots.add(RobotRecord(
                         id = canonicalRobotKey.replace(' ', '_'),
