@@ -667,8 +667,8 @@ object LandsOfJailOcrParser {
                     // lorsque plusieurs fiches sont visibles dans le même écran.
                     // La carte robot peut contenir plusieurs lignes descriptives avant ses statistiques.
                     // On cherche les frontières sur une fenêtre plus large, puis on borne le contexte
-                    // à huit lignes maximum pour ne jamais aspirer tout le reste de l'écran.
-                    val contextLimit = minOf(lines.size, index + 8)
+                    // à dix lignes maximum pour ne jamais aspirer tout le reste de l'écran.
+                    val contextLimit = minOf(lines.size, index + 10)
                     val boundaryScanEnd = minOf(lines.size, index + 12)
                     val nextRobotIndex = (index + 1 until boundaryScanEnd).firstOrNull { candidateIndex ->
                         val candidateText = lines.drop(candidateIndex).take(2).joinToString(" ")
