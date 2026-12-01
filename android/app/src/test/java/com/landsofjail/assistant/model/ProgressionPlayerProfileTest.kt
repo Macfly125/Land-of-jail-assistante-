@@ -36,7 +36,11 @@ class ProgressionPlayerProfileTest {
                 PlayerResourceStock("wood", 500L, true, 300L),
                 PlayerResourceStock("steel", 200L, false, 310L)
             ),
-            updatedAtEpochMillis = 400L
+            updatedAtEpochMillis = 400L,
+            forticladBuildingId = "shooter_barracks",
+            forticladCurrentLevel = 4,
+            forticladTargetLevel = 7,
+            forticladCompletedStages = 3
         )
 
         val restored = ProgressionProfileCodec.decodeOrDefault(
