@@ -3099,15 +3099,21 @@ fun LandsOfJailAssistantApp(
         lifecycleOwner.lifecycleScope.launch {
             val added = uris.mapIndexedNotNull { index, sourceUri ->
                 val copied = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val queueDir = File(context.filesDir, "queued_captures").apply { mkdirs() }
-                        val target = File(queueDir, "capture-${UUID.randomUUID()}.jpg")
+                    val queueDir = File(context.filesDir, "queued_captures").apply { mkdirs() }
+                    val target = File(queueDir, "capture-${UUID.randomUUID()}.jpg")
+                    try {
                         context.contentResolver.openInputStream(sourceUri)?.use { input ->
                             FileOutputStream(target).use { output -> input.copyTo(output) }
                         } ?: throw IllegalStateException("Impossible de lire la capture sélectionnée")
                         if (target.length() <= 0L) throw IllegalStateException("La capture est vide")
                         target
-                    }.getOrNull()
+                    } catch (cancelled: CancellationException) {
+                        target.delete()
+                        throw cancelled
+                    } catch (_: Throwable) {
+                        target.delete()
+                        null
+                    }
                 }
                 copied?.let { file ->
                     AndroidQueuedUri(
@@ -3162,12 +3168,18 @@ fun LandsOfJailAssistantApp(
                 analysisQueue = analysisQueue.map {
                     if (it.id == nextItem.id) it.copy(status = "analyzing", progress = 15) else it
                 }
-                val result = runCatching {
-                    analyzeSingleUriInternal(nextItem.uri) { pct ->
-                        analysisQueue = analysisQueue.map {
-                            if (it.id == nextItem.id) it.copy(progress = pct) else it
+                val result = try {
+                    Result.success(
+                        analyzeSingleUriInternal(nextItem.uri) { pct ->
+                            analysisQueue = analysisQueue.map {
+                                if (it.id == nextItem.id) it.copy(progress = pct) else it
+                            }
                         }
-                    }
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Throwable) {
+                    Result.failure(error)
                 }
                 result.onSuccess { analysis ->
                     mergeNewAnalysis(analysis)
