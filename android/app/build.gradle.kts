@@ -150,7 +150,7 @@ val downloadRussianTessdata by tasks.registering {
         }
         val licenseBytes = license.readBytes()
         val licenseDigest = java.security.MessageDigest.getInstance("SHA-1")
-        licenseDigest.update("blob ${licenseBytes.size}\\u0000".toByteArray(Charsets.UTF_8))
+        licenseDigest.update("blob ${licenseBytes.size}\u0000".toByteArray(Charsets.UTF_8))
         val licenseGitBlobSha1 = licenseDigest.digest(licenseBytes).joinToString("") { "%02x".format(it) }
         check(licenseBytes.size == 11_358 && licenseGitBlobSha1 == "d645695673349e3947e8e5ae42332d0ac3164cd7") {
             "Russian OCR model license failed pinned Git blob integrity verification"
