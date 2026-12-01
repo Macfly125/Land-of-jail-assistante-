@@ -660,7 +660,9 @@ object LandsOfJailOcrParser {
                 val robotNameMatchesCurrentOrSplitLine =
                     normalizedCurrentLine.contains(" $normalizedRobot ") ||
                         (!currentLineAlreadyNamesARobot && normalizedLine.contains(" $normalizedRobot "))
-                if (robotNameMatchesCurrentOrSplitLine && seenRobotKeys.add(normalizedRobot)) {
+                val canonicalRobotName = RobotCatalog.find(robotName)?.name ?: robotName
+                val canonicalRobotKey = normalizeHeroText(canonicalRobotName)
+                if (robotNameMatchesCurrentOrSplitLine && seenRobotKeys.add(canonicalRobotKey)) {
                     // Ne pas emprunter le niveau ou les statistiques du robot suivant
                     // lorsque plusieurs fiches sont visibles dans le même écran.
                     // La carte robot peut contenir plusieurs lignes descriptives avant ses statistiques.
@@ -693,8 +695,8 @@ object LandsOfJailOcrParser {
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     val hasDetails = level != null || powerText.isNotBlank() || bonusText.isNotBlank() || skillText.isNotBlank()
                     robots.add(RobotRecord(
-                        id = normalizedRobot.replace(' ', '_'),
-                        nom = robotName,
+                        id = canonicalRobotKey.replace(' ', '_'),
+                        nom = canonicalRobotName,
                         niveau = level.orEmpty(),
                         bonus = bonusText,
                         competences = skillText,
