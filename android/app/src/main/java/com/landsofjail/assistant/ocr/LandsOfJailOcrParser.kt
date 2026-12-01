@@ -690,7 +690,7 @@ object LandsOfJailOcrParser {
                     // La puissance du badge précède directement Pilote ou Compétences du cœur.
                     // On la lit dans le contexte aplati pour rester robuste aux retours OCR.
                     val badgePowerText = Regex(
-                        """([0-9]{1,3}(?:[ .][0-9]{3}){2,3})\\s+(?=(?:pilote|comp[ée]tences?\\s+du\\s+c[œo]ur))""",
+                        """([0-9]{1,3}(?:[ .][0-9]{3}){2,3})\s+(?=(?:pilote|comp[ée]tences?\s+du\s+c[œo]ur))""",
                         RegexOption.IGNORE_CASE
                     ).find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     val resolvedPowerText = powerText.ifBlank { badgePowerText }
