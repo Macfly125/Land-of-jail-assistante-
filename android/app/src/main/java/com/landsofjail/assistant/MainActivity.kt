@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SeasonalLauncherIcon.refresh(this)
         enableEdgeToEdge()
         handleShareIntent(intent)
         ScreenCaptureConsentActivity.restorePendingCapture(applicationContext)
@@ -61,6 +62,11 @@ class MainActivity : ComponentActivity() {
                 onConsumeCapturedScreen = { ScreenCaptureConsentActivity.consumeCapture(applicationContext) }
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        SeasonalLauncherIcon.refresh(this)
     }
 
     override fun onStart() {
