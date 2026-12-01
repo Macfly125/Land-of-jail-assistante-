@@ -44,7 +44,11 @@ data class ProgressionPlayerProfile(
     val objectives: List<ProgressionObjective> = emptyList(),
     val levels: List<ProgressionLevelRecord> = emptyList(),
     val resourceStocks: List<PlayerResourceStock> = emptyList(),
-    val updatedAtEpochMillis: Long = 0L
+    val updatedAtEpochMillis: Long = 0L,
+    val forticladBuildingId: String = "wardens_office",
+    val forticladCurrentLevel: Int = 0,
+    val forticladTargetLevel: Int = 1,
+    val forticladCompletedStages: Int = 0
 ) {
     init {
         require(profileId.isNotBlank())
