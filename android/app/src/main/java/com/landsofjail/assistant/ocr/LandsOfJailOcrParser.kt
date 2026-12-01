@@ -495,8 +495,6 @@ object LandsOfJailOcrParser {
                 val titleBoxes = textBoxes.filter { buildingRegex.containsMatchIn(it.text) }
                 titleBoxes.forEach { titleBox ->
                     val sameBoxLevel = explicitBuildingLevelRegex.find(titleBox.text)?.groupValues?.get(1)
-                    val titleCenterX = (titleBox.left + titleBox.right) / 2f
-                    val titleCenterY = (titleBox.top + titleBox.bottom) / 2f
                     val level = sameBoxLevel ?: levelBoxes
                         .asSequence()
                         .filter { (levelBox, _) -> levelBox != titleBox }
