@@ -617,6 +617,12 @@ private fun ProgressionCatalogGoalCard(
 private fun ForticladPlannerCard(language: AppLanguage, profileId: String, inventory: ForticladInventory, onInventoryChange: (ForticladInventory) -> Unit) {
     var forticladStock by remember(profileId) { mutableStateOf(inventory.forticladCores.toString()) }
     var advancedStock by remember(profileId) { mutableStateOf(inventory.advancedCores.toString()) }
+    LaunchedEffect(profileId, inventory) {
+        val savedForticlad = inventory.forticladCores.toString()
+        val savedAdvanced = inventory.advancedCores.toString()
+        if (forticladStock != savedForticlad) forticladStock = savedForticlad
+        if (advancedStock != savedAdvanced) advancedStock = savedAdvanced
+    }
     var buildingId by remember(profileId) { mutableStateOf("wardens_office") }
     var currentLevel by remember(profileId) { mutableStateOf(0) }
     var targetLevel by remember(profileId) { mutableStateOf(1) }
