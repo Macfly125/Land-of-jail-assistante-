@@ -1970,6 +1970,24 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun extractsFrenchWardenOfficeLevelInCommonGameLayouts() {
+        val samples = listOf(
+            "Bureau du directeur\\nNiveau 18" to "Niv. 18",
+            "Bureau du directeur\\nNiv. 19" to "Niv. 19",
+            "Bureau du directeur Niveau 20" to "Niv. 20",
+            "Niveau 21 Bureau du directeur" to "Niv. 21",
+            "QG Niveau 22" to "Niv. 22",
+            "QG 23" to "Niv. 23"
+        )
+
+        samples.forEach { (sample, expected) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            assertEquals("Le niveau du QG/Bureau du directeur doit être extrait : $sample",
+                expected, result.power?.niveauPrisonOuQG)
+        }
+    }
+
+    @Test
     fun doesNotMistakeWardenCapacityForItsLevel() {
         val samples = listOf(
             "Warden Office 40/40\nPower: 12,345",
