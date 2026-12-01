@@ -300,8 +300,6 @@ class LandsOfJailOcrParserTest {
         assertEquals(3.0, values["Carte en or (Gold Card)"] ?: Double.NaN, 0.1)
         assertEquals(45.0, values["Endurance (Stamina)"] ?: Double.NaN, 0.1)
         assertEquals(1200.0, values["EXP d'équipement (Equipment EXP)"] ?: Double.NaN, 0.1)
-        assertEquals(650.0, values["XP de héros (Hero XP)"] ?: Double.NaN, 0.1)
-        assertEquals(1200.0, values["EXP d'équipement (Equipment EXP)"] ?: Double.NaN, 0.1)
     }
 
     @Test
@@ -320,6 +318,8 @@ class LandsOfJailOcrParserTest {
         assertEquals(90.0, values["Argent liquide (Cash)"] ?: Double.NaN, 0.1)
         assertEquals(3.0, values["Carte en or (Gold Card)"] ?: Double.NaN, 0.1)
         assertEquals(45.0, values["Endurance (Stamina)"] ?: Double.NaN, 0.1)
+        assertEquals(1200.0, values["EXP d'équipement (Equipment EXP)"] ?: Double.NaN, 0.1)
+        assertEquals(650.0, values["XP de héros (Hero XP)"] ?: Double.NaN, 0.1)
         assertFalse("Le mot or seul ne doit pas créer une ressource", values.containsKey("Or (Gold)"))
     }
 
