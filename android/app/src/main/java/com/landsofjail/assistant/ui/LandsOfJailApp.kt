@@ -5278,6 +5278,29 @@ private fun RobotsProfileSection(
                         if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                         if (robot.bonus.isNotBlank()) Text("Bonus : ${robot.bonus}", style = MaterialTheme.typography.bodySmall)
                         if (robot.competences.isNotBlank()) Text("Compétences : ${robot.competences}", style = MaterialTheme.typography.bodySmall)
+                        val missingRobotFields = buildList {
+                            if (robot.niveau.isBlank()) add(localizedUiText(language, "niveau", "level", "Stufe", "seviye", "уровень", "等级", "livello"))
+                            if (robot.rarete.isBlank()) add(localizedUiText(language, "rareté", "rarity", "Seltenheit", "nadirlik", "редкость", "稀有度", "rarità"))
+                            if (robot.puissance.isBlank()) add(localizedUiText(language, "puissance", "power", "Kampfkraft", "güç", "мощь", "战力", "potenza"))
+                            if (robot.bonus.isBlank()) add(localizedUiText(language, "bonus", "bonuses", "Boni", "bonuslar", "бонусы", "加成", "bonus"))
+                            if (robot.competences.isBlank()) add(localizedUiText(language, "compétences", "skills", "Fähigkeiten", "beceriler", "навыки", "技能", "abilità"))
+                        }
+                        if (missingRobotFields.isNotEmpty()) {
+                            Text(
+                                localizedUiText(
+                                    language,
+                                    "À compléter : ${missingRobotFields.joinToString(" · ")}",
+                                    "Missing: ${missingRobotFields.joinToString(" · ")}",
+                                    "Fehlt: ${missingRobotFields.joinToString(" · ")}",
+                                    "Eksik: ${missingRobotFields.joinToString(" · ")}",
+                                    "Не заполнено: ${missingRobotFields.joinToString(" · ")}",
+                                    "待补充：${missingRobotFields.joinToString(" · ")}",
+                                    "Da completare: ${missingRobotFields.joinToString(" · ")}"
+                                ),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                         RobotCatalog.find(robot.nom)?.let { reference ->
                             val referenceDetails = listOfNotNull(
                                 reference.troopType.takeIf { it.isNotBlank() },
