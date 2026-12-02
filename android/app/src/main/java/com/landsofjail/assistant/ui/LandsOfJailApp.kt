@@ -3328,10 +3328,18 @@ fun LandsOfJailAssistantApp(
         )
     }
     val seasonLabel = when (seasonMonth) {
-        12, 1, 2 -> "❄ HIVER"
-        3, 4, 5 -> "🌿 PRINTEMPS"
-        6, 7, 8 -> "☀ ÉTÉ"
-        else -> "🍂 AUTOMNE"
+        12, 1, 2 -> "❄ " + localizedUiText(
+            currentLang, "HIVER", "WINTER", "WINTER", "KIŞ", "ЗИМА", "冬季", "INVERNO", "冬", "겨울"
+        )
+        3, 4, 5 -> "🌿 " + localizedUiText(
+            currentLang, "PRINTEMPS", "SPRING", "FRÜHLING", "İLKBAHAR", "ВЕСНА", "春季", "PRIMAVERA", "春", "봄"
+        )
+        6, 7, 8 -> "☀ " + localizedUiText(
+            currentLang, "ÉTÉ", "SUMMER", "SOMMER", "YAZ", "ЛЕТО", "夏季", "ESTATE", "夏", "여름"
+        )
+        else -> "🍂 " + localizedUiText(
+            currentLang, "AUTOMNE", "AUTUMN", "HERBST", "SONBAHAR", "ОСЕНЬ", "秋季", "AUTUNNO", "秋", "가을"
+        )
     }
 
     MaterialTheme(
