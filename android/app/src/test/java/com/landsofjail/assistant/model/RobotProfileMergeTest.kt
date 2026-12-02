@@ -170,4 +170,49 @@ class RobotProfileMergeTest {
         assertEquals("", ranger.portraitUri)
     }
 
+    @Test
+    fun robotPortraitsRemainIsolatedBetweenPlayerProfileSnapshots() {
+        val firstSnapshot = LocalGameProfileSnapshot(
+            robots = listOf(
+                RobotRecord(
+                    id = "phantom",
+                    nom = "Phantom Cat",
+                    portraitUri = "content://gallery/phantom-cat"
+                )
+            )
+        )
+        val secondSnapshot = LocalGameProfileSnapshot(
+            robots = listOf(
+                RobotRecord(
+                    id = "ranger",
+                    nom = "Ranger",
+                    portraitUri = "content://gallery/ranger"
+                )
+            )
+        )
+        val profiles = listOf(
+            LocalGameAccountProfile(
+                id = "player-one",
+                name = "Player One",
+                stateJson = Json.encodeToString(firstSnapshot)
+            ),
+            LocalGameAccountProfile(
+                id = "player-two",
+                name = "Player Two",
+                stateJson = Json.encodeToString(secondSnapshot)
+            )
+        )
+
+        val restoredFirst = Json.decodeFromString<LocalGameProfileSnapshot>(profiles[0].stateJson)
+        val restoredSecond = Json.decodeFromString<LocalGameProfileSnapshot>(profiles[1].stateJson)
+        val firstAfterRobotDeletion = restoredFirst.copy(
+            robots = restoredFirst.robots.filterNot { it.id == "phantom" }
+        )
+
+        assertEquals("content://gallery/phantom-cat", restoredFirst.robots.single().portraitUri)
+        assertEquals("content://gallery/ranger", restoredSecond.robots.single().portraitUri)
+        assertTrue(firstAfterRobotDeletion.robots.isEmpty())
+        assertEquals("content://gallery/ranger", restoredSecond.robots.single().portraitUri)
+    }
+
 }
