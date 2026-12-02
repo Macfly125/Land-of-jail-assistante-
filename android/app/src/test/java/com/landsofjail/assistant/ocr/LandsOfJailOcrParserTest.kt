@@ -581,6 +581,27 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun keepsSideBySideBuildingLevelsAttachedToTheirOwnCards() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Kitchen\\nLevel 12\\nWarehouse\\nLevel 8",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 100, 100, 220, 140),
+                OcrTextBox("Level 12", 110, 160, 200, 190),
+                OcrTextBox("Warehouse", 500, 100, 650, 140),
+                OcrTextBox("Level 8", 520, 160, 600, 190)
+            ),
+            imageWidth = 800,
+            imageHeight = 1000
+        )
+
+        val levels = result.buildingLevels.associate { it.id to it.niveau }
+        assertEquals("Niv. 12", levels["kitchen"])
+        assertEquals("Niv. 8", levels["warehouse"])
+        assertNull("Les niveaux de bâtiments ne doivent pas devenir le niveau du QG",
+            result.power?.niveauPrisonOuQG)
+    }
+
+    @Test
     fun doesNotTreatPrisonerTextAsTheHeadquartersBuildingName() {
         val result = LandsOfJailOcrParser.parseLocalOcrText("Prisoner Lv. 6")
 
