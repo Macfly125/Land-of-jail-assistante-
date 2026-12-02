@@ -644,6 +644,12 @@ object RobotCatalog {
 }
 
 
+
+/** Removes only the selected robot record; all other profile records stay untouched. */
+fun removeRobotRecordById(robots: List<RobotRecord>, robotId: String): List<RobotRecord> =
+    robots.filterNot { it.id == robotId }
+
+
 /**
  * Identité stable d'un robot pour la fusion des captures et des fiches personnelles.
  * Les alias connus du catalogue partagent une clé canonique ; les noms inconnus
