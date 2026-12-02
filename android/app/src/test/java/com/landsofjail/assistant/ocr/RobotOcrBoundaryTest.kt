@@ -553,4 +553,67 @@ class RobotOcrBoundaryTest {
         }
     }
 
+
+
+    @Test
+    fun recognizesPilotAndCoreSkillLevelsAcrossAllSupportedGameLanguages() {
+        val localizedSkills = listOf(
+            "Pilote Niv.5" to "Compétences du cœur Niv.3",
+            "Pilot Level 5" to "Core Skills Level 3",
+            "Pilot Stufe 5" to "Kernfähigkeiten Stufe 3",
+            "Pilot Seviye 5" to "Çekirdek Beceriler Seviye 3",
+            "Пилот Уровень 5" to "Навыки ядра Уровень 3",
+            "飞行员等级5" to "核心技能等级3",
+            "パイロット レベル5" to "コアスキル レベル3",
+            "조종사 레벨5" to "코어 스킬 레벨3",
+            "Pilota Livello 5" to "Abilità del nucleo Livello 3"
+        )
+
+        localizedSkills.forEach { (pilotLine, coreLine) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                Level 42
+                $pilotLine
+                $coreLine
+                Ranger
+                Level 30
+                """.trimIndent()
+            )
+            val phantom = result.robots.firstOrNull { it.nom == "Phantom Cat" }
+            val ranger = result.robots.firstOrNull { it.nom == "Ranger" }
+            assertTrue("Robot missing for: $pilotLine / $coreLine", phantom != null)
+            assertTrue("Pilot level missing: $pilotLine; got: ${phantom?.competences}", phantom?.competences?.contains(pilotLine) == true)
+            assertTrue("Core skill level missing: $coreLine; got: ${phantom?.competences}", phantom?.competences?.contains(coreLine) == true)
+            assertTrue("Pilot skill leaked to Ranger: $pilotLine", ranger?.competences.isNullOrBlank())
+        }
+    }
+
+    @Test
+    fun recognizesLocalizedLockedCoreSkillLabels() {
+        val lockedLabels = listOf(
+            "Compétences du cœur Verrouillé",
+            "Core Skills Locked",
+            "Kernfähigkeiten Gesperrt",
+            "Çekirdek Beceriler Kilitli",
+            "Навыки ядра Заблокировано",
+            "核心技能锁定",
+            "コアスキル ロック中",
+            "코어 스킬 잠김",
+            "Abilità del nucleo Locked"
+        )
+
+        lockedLabels.forEach { label ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Bastion
+                Level 10
+                $label
+                """.trimIndent()
+            )
+            val robot = result.robots.firstOrNull { it.nom == "Bastion" }
+            assertTrue("Locked core skill not detected: $label; got: ${robot?.competences}", robot?.competences?.contains("Compétences du cœur verrouillées") == true)
+        }
+    }
+
 }
