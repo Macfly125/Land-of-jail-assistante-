@@ -2802,6 +2802,28 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun doesNotAttachBuildingLevelWhenItIsTooFarBelowItsTitle() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Kitchen\\nLevel 6",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 50, 100, 190, 140),
+                OcrTextBox("Level 6", 60, 400, 150, 435)
+            ),
+            imageWidth = 800,
+            imageHeight = 1000
+        )
+
+        assertTrue(
+            "Un niveau trop éloigné verticalement ne doit pas être associé au bâtiment",
+            result.buildingLevels.isEmpty()
+        )
+        assertNull(
+            "Un niveau éloigné ne doit pas devenir celui du QG",
+            result.power?.niveauPrisonOuQG
+        )
+    }
+
+    @Test
     fun doesNotAttachBuildingLevelLocatedAboveItsTitle() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "Level 6\nKitchen",
