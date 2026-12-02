@@ -1,0 +1,101 @@
+package com.landsofjail.assistant.model
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RobotProfileMergeTest {
+    @Test
+    fun uncertainCaptureCannotOverwritePreviouslyReliableRobotValues() {
+        val saved = RobotRecord(
+            id = "saved",
+            nom = "Phantom Cat",
+            niveau = "90",
+            rarete = "Legendary",
+            puissance = "125000",
+            source = "ocr_local"
+        )
+        val uncertainCapture = RobotRecord(
+            nom = "Phantom Cat",
+            niveau = "30",
+            rarete = "Epic",
+            puissance = "80000",
+            champsIncertains = listOf("niveau", "rarete", "puissance"),
+            incertain = true,
+            source = "ocr_local"
+        )
+
+        val merged = mergeRobotProfileRecords(listOf(saved), listOf(uncertainCapture)).single()
+
+        assertEquals("90", merged.niveau)
+        assertEquals("Legendary", merged.rarete)
+        assertEquals("125000", merged.puissance)
+    }
+
+    @Test
+    fun reliableCaptureCanCompleteFieldsMissingFromExistingRobot() {
+        val saved = RobotRecord(
+            id = "saved",
+            nom = "Ranger",
+            niveau = "60",
+            source = "ocr_local"
+        )
+        val reliableCapture = RobotRecord(
+            nom = "Ranger",
+            niveau = "60",
+            rarete = "Epic",
+            puissance = "80000",
+            source = "ocr_local"
+        )
+
+        val merged = mergeRobotProfileRecords(listOf(saved), listOf(reliableCapture)).single()
+
+        assertEquals("60", merged.niveau)
+        assertEquals("Epic", merged.rarete)
+        assertEquals("80000", merged.puissance)
+        assertFalse(merged.incertain)
+    }
+
+    @Test
+    fun manualRobotValuesArePreservedWhenCaptureProvidesDifferentValues() {
+        val manuallyValidated = RobotRecord(
+            id = "manual",
+            nom = "Hercules α",
+            niveau = "75",
+            puissance = "150000",
+            source = "saisie_manuel"
+        )
+        val capture = RobotRecord(
+            nom = "Hercules Alpha",
+            niveau = "60",
+            puissance = "120000",
+            source = "ocr_local"
+        )
+
+        val merged = mergeRobotProfileRecords(listOf(manuallyValidated), listOf(capture)).single()
+
+        assertEquals("Hercules α", merged.nom)
+        assertEquals("75", merged.niveau)
+        assertEquals("150000", merged.puissance)
+        assertEquals("saisie_manuel", merged.source)
+    }
+
+    @Test
+    fun uncertainCaptureIsMarkedWhenNoReliableValueExists() {
+        val capture = RobotRecord(
+            nom = "Dauntless",
+            niveau = "3O",
+            champsIncertains = listOf("niveau"),
+            incertain = true,
+            raisonIncertitude = "OCR ambigu",
+            source = "ocr_local"
+        )
+
+        val merged = mergeRobotProfileRecords(emptyList(), listOf(capture)).single()
+
+        assertTrue(merged.incertain)
+        assertTrue(merged.champsIncertains.contains("niveau"))
+        assertEquals("OCR ambigu", merged.raisonIncertitude)
+    }
+}
