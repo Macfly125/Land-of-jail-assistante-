@@ -2732,4 +2732,5 @@ Potential Coil x 8"""
         assertEquals("Les cinq compteurs restent visibles comme données à confirmer",
             values, hudCounters.map { it.valeurObservee })
     }
-\n}\n
+
+}
