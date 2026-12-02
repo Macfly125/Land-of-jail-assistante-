@@ -2386,6 +2386,25 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun associatesBuildingLevelsByCoordinatesWhenOcrTextOrderIsReversed() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Warehouse\\nLevel 12\\nKitchen\\nLevel 6",
+            textBoxes = listOf(
+                // L'ordre des lignes OCR est inversé par rapport à la disposition visuelle.
+                OcrTextBox("Kitchen", 40, 100, 190, 140),
+                OcrTextBox("Level 6", 55, 152, 125, 185),
+                OcrTextBox("Warehouse", 540, 100, 760, 140),
+                OcrTextBox("Level 12", 555, 152, 635, 185)
+            ),
+            imageWidth = 1000,
+            imageHeight = 800
+        )
+
+        assertEquals("Niv. 6", result.buildingLevels.single { it.id == "kitchen" }.niveau)
+        assertEquals("Niv. 12", result.buildingLevels.single { it.id == "warehouse" }.niveau)
+    }
+
+    @Test
     fun refusesBuildingLevelWhenTwoPanelsHaveNearlyEqualCoordinateScores() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "Kitchen\nLevel 6\nWarehouse",
