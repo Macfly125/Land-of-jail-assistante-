@@ -75,4 +75,32 @@ class RobotOcrBoundaryTest {
         assertEquals("60", ranger.niveau)
         assertEquals("80000", ranger.puissance)
     }
+    @Test
+    fun recognizesRobotNameSplitAcrossTwoOcrLinesWithoutBorrowingNextCard() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Phantom
+            Cat
+            Rarity: Legendary
+            Level 90
+            Power: 125000
+            Ranger
+            Rarity: Epic
+            Level 60
+            Power: 80000
+            """.trimIndent()
+        )
+
+        val phantom = result.robots.first { it.nom == "Phantom Cat" }
+        val ranger = result.robots.first { it.nom == "Ranger" }
+
+        assertEquals(1, result.robots.count { it.nom == "Phantom Cat" })
+        assertEquals("Legendary", phantom.rarete)
+        assertEquals("90", phantom.niveau)
+        assertEquals("125000", phantom.puissance)
+        assertEquals("Epic", ranger.rarete)
+        assertEquals("60", ranger.niveau)
+        assertEquals("80000", ranger.puissance)
+    }
+
 }
