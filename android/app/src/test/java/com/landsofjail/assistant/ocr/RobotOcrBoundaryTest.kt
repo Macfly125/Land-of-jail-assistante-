@@ -304,4 +304,21 @@ class RobotOcrBoundaryTest {
         assertEquals("robot-custom", findRobotIdentityMatch(robots, "  CAFÉ Robot  ")?.id)
     }
 
+    @Test
+    fun robotCardDoesNotBorrowLevelOrPowerFromFollowingBuildingPanel() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Phantom Cat
+            Bonus: troop support
+            Robot Center
+            Level 30
+            Power: 70000
+            """.trimIndent()
+        )
+
+        val phantom = result.robots.first { it.nom == "Phantom Cat" }
+        assertTrue(phantom.niveau.isBlank())
+        assertTrue(phantom.puissance.isBlank())
+    }
+
 }
