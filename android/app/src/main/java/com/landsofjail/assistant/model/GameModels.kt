@@ -598,7 +598,8 @@ data class RobotRecord(
     val incertain: Boolean = false,
     val raisonIncertitude: String? = null,
     val source: String = "saisie_manuel",
-    val updatedAtIso: String = ""
+    val updatedAtIso: String = "",
+    val portraitUri: String = ""
 )
 
 /** Référentiel communautaire extrait des guides Robots fournis le 26/11/2026.
