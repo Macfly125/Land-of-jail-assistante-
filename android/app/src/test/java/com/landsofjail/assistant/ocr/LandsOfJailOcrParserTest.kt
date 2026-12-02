@@ -2194,9 +2194,9 @@ Potential Coil x 8"""
 
 
     @Test
-    fun robotGuideCatalogContainsTwelveRobotsAndGroundedRecommendations() {
+    fun robotGuideCatalogContainsFourteenRobotsAndGroundedRecommendations() {
         val catalog = com.landsofjail.assistant.model.RobotCatalog.entries
-        assertEquals(12, catalog.size)
+        assertEquals(14, catalog.size)
         assertEquals("Shooter", com.landsofjail.assistant.model.RobotCatalog.find("Phantom Cat")?.troopType)
         assertEquals("90–100", com.landsofjail.assistant.model.RobotCatalog.find("Musashimaru")?.recommendedLevel)
         assertEquals("Bomber", com.landsofjail.assistant.model.RobotCatalog.find("Bastion")?.troopType)
