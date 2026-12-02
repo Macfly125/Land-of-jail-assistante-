@@ -232,4 +232,35 @@ class RobotProfileMergeTest {
         assertEquals("content://gallery/other-phantom", secondProfileRobots.single().portraitUri)
     }
 
+
+    @Test
+    fun aliasCapturePreservesManuallyValidatedRobotValuesAndPortrait() {
+        val saved = RobotRecord(
+            id = "hercules-manual",
+            nom = "Hercules α",
+            niveau = "75",
+            rarete = "Legendary",
+            puissance = "150000",
+            portraitUri = "content://gallery/hercules",
+            source = "saisie_manuel"
+        )
+        val capture = RobotRecord(
+            nom = "Hercules Alpha",
+            niveau = "60",
+            rarete = "Epic",
+            puissance = "120000",
+            source = "ocr_local"
+        )
+
+        val merged = mergeRobotProfileRecords(listOf(saved), listOf(capture)).single()
+
+        assertEquals(1, mergeRobotProfileRecords(listOf(saved), listOf(capture)).size)
+        assertEquals("Hercules α", merged.nom)
+        assertEquals("75", merged.niveau)
+        assertEquals("Legendary", merged.rarete)
+        assertEquals("150000", merged.puissance)
+        assertEquals("content://gallery/hercules", merged.portraitUri)
+        assertEquals("saisie_manuel", merged.source)
+    }
+
 }
