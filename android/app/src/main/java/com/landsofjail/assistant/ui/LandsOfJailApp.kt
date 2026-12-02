@@ -5990,6 +5990,29 @@ private fun ResourcesScreen(
                                 if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                                 if (robot.bonus.isNotBlank()) Text(localizedUiText(currentLang, "Bonus : ${robot.bonus}", "Bonus: ${robot.bonus}", "Bonus: ${robot.bonus}", "Bonus: ${robot.bonus}", "Бонус: ${robot.bonus}", "加成：${robot.bonus}", "Bonus: ${robot.bonus}"), style = MaterialTheme.typography.bodySmall)
                                 if (robot.competences.isNotBlank()) Text(localizedUiText(currentLang, "Compétences : ${robot.competences}", "Skills: ${robot.competences}", "Fähigkeiten: ${robot.competences}", "Beceriler: ${robot.competences}", "Навыки: ${robot.competences}", "技能：${robot.competences}", "Abilità: ${robot.competences}"), style = MaterialTheme.typography.bodySmall)
+                                val missingRobotFields = buildList {
+                                    if (robot.niveau.isBlank()) add(localizedUiText(currentLang, "niveau", "level", "Stufe", "seviye", "уровень", "等级", "livello"))
+                                    if (robot.rarete.isBlank()) add(localizedUiText(currentLang, "rareté", "rarity", "Seltenheit", "nadirlik", "редкость", "稀有度", "rarità"))
+                                    if (robot.puissance.isBlank()) add(localizedUiText(currentLang, "puissance", "power", "Kampfkraft", "güç", "мощь", "战力", "potenza"))
+                                    if (robot.bonus.isBlank()) add(localizedUiText(currentLang, "bonus", "bonuses", "Boni", "bonuslar", "бонусы", "加成", "bonus"))
+                                    if (robot.competences.isBlank()) add(localizedUiText(currentLang, "compétences", "skills", "Fähigkeiten", "beceriler", "навыки", "技能", "abilità"))
+                                }
+                                if (missingRobotFields.isNotEmpty()) {
+                                    Text(
+                                        localizedUiText(
+                                            currentLang,
+                                            "À compléter : ${missingRobotFields.joinToString(" · ")}",
+                                            "Missing: ${missingRobotFields.joinToString(" · ")}",
+                                            "Fehlt: ${missingRobotFields.joinToString(" · ")}",
+                                            "Eksik: ${missingRobotFields.joinToString(" · ")}",
+                                            "Не заполнено: ${missingRobotFields.joinToString(" · ")}",
+                                            "待补充：${missingRobotFields.joinToString(" · ")}",
+                                            "Da completare: ${missingRobotFields.joinToString(" · ")}"
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
                                 if (robot.incertain) {
                                     Text(
                                         robot.raisonIncertitude?.takeIf { it.isNotBlank() }?.let { localizedUiText(currentLang, "Nom du robot reconnu, niveau non lu explicitement", "Robot name recognized; level not read explicitly", "Robotername erkannt; Stufe nicht eindeutig gelesen", "Robot adı tanındı; seviye açıkça okunamadı", "Название робота распознано, уровень не прочитан", "已识别机器人名称，但未明确读取等级", "Nome del robot riconosciuto; livello non letto esplicitamente") } ?: localizedUiText(currentLang, "Données détectées à vérifier sur l’écran du jeu.", "Detected data must be checked against the game screen.", "Erkannte Daten müssen im Spiel überprüft werden.", "Algılanan veriler oyun ekranında doğrulanmalı.", "Распознанные данные нужно проверить по экрану игры.", "识别的数据需要与游戏画面核对。", "I dati rilevati devono essere verificati sulla schermata del gioco."),
