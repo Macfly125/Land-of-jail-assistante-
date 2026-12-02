@@ -371,4 +371,64 @@ class RobotOcrBoundaryTest {
         }
     }
 
+
+    @Test
+    fun extractsRobotBonusesAndSeparatedSkillLevelsFromRealProfileLayouts() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Bastion
+            Niv.10
+            Power: 316800
+            Pilote
+            Niv.1
+            Compétences du cœur
+            Verrouillé
+            ATQ des bombardiers +11 %
+            DÉF des bombardiers +11 %
+            Ranger
+            Niv.25
+            Power: 4063200
+            Pilote
+            Niv.2
+            Compétences du cœur
+            Niv.2
+            ATQ des tireurs +19 %
+            DÉF des tireurs +19 %
+            Infercore
+            Niv.90
+            Power: 4666800
+            Pilote
+            Niv.9
+            Compétences du cœur
+            Niv.1
+            ATQ des bombardiers +65 %
+            ATQ des tireurs +65 %
+            """.trimIndent()
+        )
+
+        val bastion = result.robots.first { it.nom == "Bastion" }
+        val ranger = result.robots.first { it.nom == "Ranger" }
+        val infercore = result.robots.first { it.nom == "Infercore" }
+
+        assertEquals("10", bastion.niveau)
+        assertEquals("316800", bastion.puissance)
+        assertTrue(bastion.bonus.contains("ATQ des bombardiers +11 %"))
+        assertTrue(bastion.bonus.contains("DÉF des bombardiers +11 %"))
+        assertTrue(bastion.competences.contains("Pilote Niv.1"))
+
+        assertEquals("25", ranger.niveau)
+        assertEquals("4063200", ranger.puissance)
+        assertTrue(ranger.bonus.contains("ATQ des tireurs +19 %"))
+        assertTrue(ranger.bonus.contains("DÉF des tireurs +19 %"))
+        assertTrue(ranger.competences.contains("Pilote Niv.2"))
+        assertTrue(ranger.competences.contains("Compétences du cœur Niv.2"))
+
+        assertEquals("90", infercore.niveau)
+        assertEquals("4666800", infercore.puissance)
+        assertTrue(infercore.bonus.contains("ATQ des bombardiers +65 %"))
+        assertTrue(infercore.bonus.contains("ATQ des tireurs +65 %"))
+        assertTrue(infercore.competences.contains("Pilote Niv.9"))
+        assertTrue(infercore.competences.contains("Compétences du cœur Niv.1"))
+    }
+
 }
