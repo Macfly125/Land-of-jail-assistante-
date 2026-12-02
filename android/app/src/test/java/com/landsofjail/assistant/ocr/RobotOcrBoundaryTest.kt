@@ -196,4 +196,40 @@ class RobotOcrBoundaryTest {
         }
     }
 
+
+    @Test
+    fun localizedRobotBonusesAndSkillsNeverLeakIntoTheFollowingCard() {
+        val localizedLabels = listOf(
+            "Bonus" to "Skills",
+            "Boni" to "Fähigkeiten",
+            "Bonuslar" to "Beceriler",
+            "Бонус" to "Навыки",
+            "加成" to "技能",
+            "ボーナス" to "スキル",
+            "보너스" to "스킬",
+            "Bonus" to "Abilità"
+        )
+
+        localizedLabels.forEach { (bonusLabel, skillLabel) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                Level 42
+                $bonusLabel: ATK shooters +76%
+                $skillLabel: Pilot skill level 5
+                Ranger
+                Level 30
+                """.trimIndent()
+            )
+            val phantom = result.robots.firstOrNull { it.nom == "Phantom Cat" }
+            val ranger = result.robots.firstOrNull { it.nom == "Ranger" }
+            assertTrue("Phantom Cat missing for labels: $bonusLabel / $skillLabel", phantom != null)
+            assertTrue("Ranger missing for labels: $bonusLabel / $skillLabel", ranger != null)
+            assertTrue("Phantom Cat bonus missing for $bonusLabel", phantom?.bonus?.contains("ATK shooters +76%") == true)
+            assertTrue("Phantom Cat skill missing for $skillLabel", phantom?.competences?.contains("Pilot skill level 5") == true)
+            assertTrue("Bonus leaked to Ranger for $bonusLabel", ranger?.bonus.isNullOrBlank())
+            assertTrue("Skill leaked to Ranger for $skillLabel", ranger?.competences.isNullOrBlank())
+        }
+    }
+
 }
