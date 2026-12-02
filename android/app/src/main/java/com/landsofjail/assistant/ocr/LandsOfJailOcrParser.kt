@@ -412,7 +412,7 @@ object LandsOfJailOcrParser {
         val wardenBuildingNames =
             """(?:\bwarden(?:['’]s)?\s*office\b|\bdirector(?:['’]s)?\s*office\b|\bbureau\s*du\s*directeur\b|\bbüro\s+des\s+direktors\b|\bmüdür(?:ün)?\s+ofisi\b|\bофис\s+начальника\b|典狱长办公室|\bufficio\s+del\s+direttore\b|\bprison\b|\bqg\b|\bhq\b)"""
         val buildingLevelLabels =
-            """(?:niv(?:eau)?|lv|lvl|level|livello|stufe|seviye|уровень|等级|レベル|레벨)"""
+            """(?:niv(?:eau)?|lv|lvl|level|livello|stufe|seviye|ур\.?|уровень|等级|レベル|레벨)"""
         val wardenRegex = Regex(
             """(?:(?:$wardenBuildingNames)\s*$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})|\b([0-9]{1,2})\s+(?:$wardenBuildingNames)\b|\b$buildingLevelLabels\.?\s*[:：#-]?\s*([0-9]{1,2})\s+(?:$wardenBuildingNames)\b|\b(?:hq|qg)\s+([0-9]{1,2})\b)""",
             RegexOption.IGNORE_CASE
@@ -722,7 +722,7 @@ object LandsOfJailOcrParser {
                     val contextEnd = listOfNotNull(nextRobotIndex, nextBuildingPanelIndex).minOrNull() ?: contextLimit
                     val contextLines = lines.subList(index, maxOf(index + 1, minOf(contextEnd, contextLimit)))
                     val context = contextLines.joinToString(" ")
-                    val level = Regex("""(?:lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*[:：]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
+                    val level = Regex("""(?:lv\.?|level|niv\.?|niveau|livello|stufe|seviye|ур\.?|уровень|等级|レベル|레벨)\s*[:：]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)
                     val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
@@ -763,17 +763,17 @@ object LandsOfJailOcrParser {
                         .joinToString(" | ")
                     // Les compétences contiennent souvent des virgules : ne pas tronquer
                     // au premier séparateur. Arrêter seulement devant un autre champ identifié.
-                    val genericSkillText = Regex("""(?:skills|skill|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
+                    val genericSkillText = Regex("""(?:skills|skill|comp[ée]tence|comp[ée]tences|abilità|abilita|fähigkeit|fähigkeiten|faehigkeit|faehigkeiten|core|beceri|beceriler|навык|навыки|技能|スキル|技術|스킬|기술)\s*[:：]?\s*(.{3,180}?)(?=\s+(?:bonus|buff|boost|power|puissance|potenza|kampfkraft|atk|attack|güç|мощь|сила|战力|戦力|전투力|전투력|lv\.?|level|niv\.?|niveau|livello|stufe|seviye|ур\.?|уровень|等级|レベル|레벨|skill|skills|comp[ée]tence|comp[ée]tences)\s*[:：]|[;。]|$)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     // Les robots français affichent parfois deux compétences nommées séparément.
                     // Les conserver toutes les deux sans avaler la puissance ni les bonus.
                     val pilotSkillText = Regex(
-                        """(?:pilote|pilota|pilot|пилот|飞行员|驾驶员|パイロット|조종사)\s*(?:(?:niv\.?|niveau|level|lv\.?|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""",
+                        """(?:pilote|pilota|pilot|пилот|飞行员|驾驶员|パイロット|조종사)\s*(?:(?:niv\.?|niveau|level|lv\.?|livello|stufe|seviye|ур\.?|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""",
                         RegexOption.IGNORE_CASE
                     ).findAll(context).joinToString(" | ") { it.value.trim() }
                     val coreSkillLabel = """(?:comp[ée]tences?\s+du\s+c[œo]ur|core\s+skills?|kernfähigkeiten|çekirdek\s+beceriler|навыки\s+ядра|核心技能|コアスキル|코어\s*스킬|abilità\s+del\s+nucleo)"""
                     val coreSkillText = listOf(
-                        Regex("""$coreSkillLabel\s*(?:(?:niv\.?|niveau|level|lv\.?|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""", RegexOption.IGNORE_CASE)
+                        Regex("""$coreSkillLabel\s*(?:(?:niv\.?|niveau|level|lv\.?|livello|stufe|seviye|ур\.?|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""", RegexOption.IGNORE_CASE)
                             .findAll(context).map { it.value.trim() }.toList(),
                         Regex("""$coreSkillLabel\s*(?:verrouill[ée]e?s?|locked|gesperrt|kilitli|заблокировано|锁定|ロック中|잠김|bloccata|bloccato|bloccate|bloccati)""", RegexOption.IGNORE_CASE)
                             .findAll(context).map { "Compétences du cœur verrouillées" }.toList()
@@ -815,12 +815,12 @@ object LandsOfJailOcrParser {
                         normalizedEquipmentLine == normalizedAlias ||
                             Regex(
                                 "^" + Regex.escape(normalizedAlias) +
-                                    "\\s+(?:\\d{1,3}|(?:lv\\.?|level|niv\\.?|niveau|stufe|seviye|уровень|等级|livello)\\s*[:+]?\\s*\\d{1,3})$",
+                                    "\\s+(?:\\d{1,3}|(?:lv\\.?|level|niv\\.?|niveau|stufe|seviye|ур\.?|уровень|等级|livello)\\s*[:+]?\\s*\\d{1,3})$",
                                 RegexOption.IGNORE_CASE
                             ).matches(normalizedEquipmentLine)
                     }) continue
                 val context = lines.subList(index, minOf(lines.size, index + 4)).joinToString(" ")
-                val level = Regex("""(?:lv\.?|level|niv\.?|niveau|stufe|seviye|уровень|等级|livello)\s*[:+]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
+                val level = Regex("""(?:lv\.?|level|niv\.?|niveau|stufe|seviye|ур\.?|уровень|等级|livello)\s*[:+]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
                     .find(context)?.groupValues?.get(1)
                     ?: Regex("""(?:^|\s)\+([0-9]{1,3})(?:\s|$)""").find(context)?.groupValues?.get(1).orEmpty()
                 val quality = Regex("""\b(legendary|mythic|epic|rare|common|légendaire|épique|legendär|episch|selten|efsanevi|destansı|nadir|легендарный|эпический|редкий|обычный|传奇|神话|史诗|稀有|leggendario|mitico|epico|raro|comune)\b""", RegexOption.IGNORE_CASE)
