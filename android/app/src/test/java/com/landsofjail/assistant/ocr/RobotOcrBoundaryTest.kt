@@ -431,4 +431,32 @@ class RobotOcrBoundaryTest {
         assertTrue(infercore.competences.contains("Compétences du cœur Niv.1"))
     }
 
+
+    @Test
+    fun robotPowerBadgeIgnoresGreenUpgradeValueBeforePilotLabel() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Bastion
+            Niv.10
+            316 800+11 520
+            Pilote
+            Niv.1
+            Ranger
+            Niv.25
+            4 063 200+11 520
+            Pilote
+            Niv.2
+            Infercore
+            Niv.90
+            4 666 800
+            Pilote
+            Niv.9
+            """.trimIndent()
+        )
+
+        assertEquals("316 800", result.robots.first { it.nom == "Bastion" }.puissance)
+        assertEquals("4 063 200", result.robots.first { it.nom == "Ranger" }.puissance)
+        assertEquals("4 666 800", result.robots.first { it.nom == "Infercore" }.puissance)
+    }
+
 }
