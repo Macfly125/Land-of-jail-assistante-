@@ -2386,6 +2386,30 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun refusesBuildingLevelWhenTwoPanelsHaveNearlyEqualCoordinateScores() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Kitchen\\nLevel 6\\nWarehouse",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 40, 100, 150, 140),
+                // Centre à 168 : scores des deux titres espacés de moins de 8 points.
+                OcrTextBox("Level 6", 133, 152, 203, 185),
+                OcrTextBox("Warehouse", 180, 100, 290, 140)
+            ),
+            imageWidth = 1000,
+            imageHeight = 800
+        )
+
+        assertTrue(
+            "Un écart de score inférieur au seuil doit rester ambigu",
+            result.buildingLevels.isEmpty()
+        )
+        assertNull(
+            "Un niveau de bâtiment ambigu ne doit pas devenir celui du QG",
+            result.power?.niveauPrisonOuQG
+        )
+    }
+
+    @Test
     fun refusesBuildingLevelWhenTwoPanelsAreEquallyCloseToItsCoordinates() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "Kitchen\nLevel 6\nWarehouse",
