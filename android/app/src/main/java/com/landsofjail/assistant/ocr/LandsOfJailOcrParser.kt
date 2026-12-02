@@ -725,6 +725,12 @@ object LandsOfJailOcrParser {
                         .find(context)?.groupValues?.get(1)
                     val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
+                    // La rareté n'est enregistrée que si son libellé est explicite
+                    // dans la fiche de ce robot. Aucun rang n'est déduit du catalogue.
+                    val rarityText = Regex(
+                        """(?:rarity|rarete|rarété|seltenheit|nadirlik|редкость|稀有度|レアリティ|희귀도|rarità)\s*[:：]?\s*([\p{L}\p{N}][\p{L}\p{N} +_-]{0,23})""",
+                        RegexOption.IGNORE_CASE
+                    ).find(context)?.groupValues?.get(1)?.trim()?.trimEnd('.', ',', ';', ':').orEmpty()
                     // La puissance du badge précède directement Pilote ou Compétences du cœur.
                     // On la lit dans le contexte aplati pour rester robuste aux retours OCR.
                     val badgePowerText = Regex(
@@ -760,6 +766,7 @@ object LandsOfJailOcrParser {
                         id = canonicalRobotKey.replace(' ', '_'),
                         nom = canonicalRobotName,
                         niveau = level.orEmpty(),
+                        rarete = rarityText,
                         bonus = bonusText,
                         competences = skillText,
                         puissance = resolvedPowerText,
