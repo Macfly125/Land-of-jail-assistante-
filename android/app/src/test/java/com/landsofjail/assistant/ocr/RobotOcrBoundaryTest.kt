@@ -6,6 +6,27 @@ import org.junit.Test
 
 class RobotOcrBoundaryTest {
     @Test
+    fun readsOnlyExplicitRobotRarityFromItsOwnCard() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Phantom Cat
+            Rarity: Legendary
+            Level 90
+            Ranger
+            Rarity: Epic
+            Level 60
+            """.trimIndent()
+        )
+
+        val phantom = result.robots.first { it.nom == "Phantom Cat" }
+        val ranger = result.robots.first { it.nom == "Ranger" }
+
+        assertEquals("Legendary", phantom.rarete)
+        assertEquals("Epic", ranger.rarete)
+    }
+
+
+    @Test
     fun extractsEachRobotStatsOnlyFromItsOwnCard() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             """
