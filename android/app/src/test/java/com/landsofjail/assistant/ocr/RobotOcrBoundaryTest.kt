@@ -232,4 +232,26 @@ class RobotOcrBoundaryTest {
         }
     }
 
+
+    @Test
+    fun robotAliasesResolveToOneCanonicalIdentityWithoutDuplicateCards() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Hercules Alpha
+            Level 60
+            Chat Fantôme
+            Level 90
+            Hercules α
+            Level 70
+            Phantom Cat
+            Level 100
+            """.trimIndent()
+        )
+
+        assertEquals(1, result.robots.count { it.nom == "Hercules α" })
+        assertEquals(1, result.robots.count { it.nom == "Phantom Cat" })
+        assertEquals("60", result.robots.first { it.nom == "Hercules α" }.niveau)
+        assertEquals("90", result.robots.first { it.nom == "Phantom Cat" }.niveau)
+    }
+
 }
