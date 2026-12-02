@@ -562,7 +562,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun forticladLevelNeverBecomesHeadquartersLevelWhenWardenLabelIsMissing() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Power: 8.6M\\nForticlad Lab\\nLevel 6"
+            "Power: 8.6M\nForticlad Lab\nLevel 6"
         )
 
         assertEquals(8_600_000L, result.power?.puissanceTotaleNumerique)
