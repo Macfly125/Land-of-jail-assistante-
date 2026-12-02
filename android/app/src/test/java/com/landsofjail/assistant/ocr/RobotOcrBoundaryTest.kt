@@ -166,4 +166,34 @@ class RobotOcrBoundaryTest {
         }
     }
 
+
+    @Test
+    fun readsRobotBonusesAndSkillsWithLocalizedLabels() {
+        val localizedLabels = listOf(
+            Triple("Bonus", "Skills", "ATK shooters +76%"),
+            Triple("Boni", "Fähigkeiten", "ATK shooters +76%"),
+            Triple("Bonuslar", "Beceriler", "ATK shooters +76%"),
+            Triple("Бонус", "Навыки", "ATK shooters +76%"),
+            Triple("加成", "技能", "ATK shooters +76%"),
+            Triple("ボーナス", "スキル", "ATK shooters +76%"),
+            Triple("보너스", "스킬", "ATK shooters +76%"),
+            Triple("Bonus", "Abilità", "ATK shooters +76%")
+        )
+
+        localizedLabels.forEach { (bonusLabel, skillLabel, bonusValue) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                Level 42
+                $bonusLabel: $bonusValue
+                $skillLabel: Pilot skill level 5
+                """.trimIndent()
+            )
+            val robot = result.robots.firstOrNull { it.nom == "Phantom Cat" }
+            assertTrue("Robot not detected for labels: $bonusLabel / $skillLabel", robot != null)
+            assertTrue("Bonus missing for label: $bonusLabel; got: ${robot?.bonus}", robot?.bonus?.contains(bonusValue) == true)
+            assertTrue("Skill missing for label: $skillLabel; got: ${robot?.competences}", robot?.competences?.contains("Pilot skill level 5") == true)
+        }
+    }
+
 }
