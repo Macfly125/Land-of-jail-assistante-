@@ -775,7 +775,7 @@ object LandsOfJailOcrParser {
                     val coreSkillText = listOf(
                         Regex("""$coreSkillLabel\s*(?:(?:niv\.?|niveau|level|lv\.?|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""", RegexOption.IGNORE_CASE)
                             .findAll(context).map { it.value.trim() }.toList(),
-                        Regex("""$coreSkillLabel\s*(?:verrouill[ée]e?s?|locked|gesperrt|kilitli|заблокировано|锁定|ロック中|잠김)""", RegexOption.IGNORE_CASE)
+                        Regex("""$coreSkillLabel\s*(?:verrouill[ée]e?s?|locked|gesperrt|kilitli|заблокировано|锁定|ロック中|잠김|bloccata|bloccato|bloccate|bloccati)""", RegexOption.IGNORE_CASE)
                             .findAll(context).map { "Compétences du cœur verrouillées" }.toList()
                     ).flatten().distinct().joinToString(" | ")
                     val skillText = listOf(pilotSkillText, coreSkillText)
