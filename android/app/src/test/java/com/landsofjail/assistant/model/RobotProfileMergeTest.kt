@@ -215,4 +215,21 @@ class RobotProfileMergeTest {
         assertEquals("content://gallery/ranger", restoredSecond.robots.single().portraitUri)
     }
 
+    @Test
+    fun removeRobotRecordByIdOnlyRemovesTheSelectedRobot() {
+        val firstProfileRobots = listOf(
+            RobotRecord(id = "phantom", nom = "Phantom Cat", portraitUri = "content://gallery/phantom"),
+            RobotRecord(id = "ranger", nom = "Ranger", portraitUri = "content://gallery/ranger")
+        )
+        val secondProfileRobots = listOf(
+            RobotRecord(id = "phantom", nom = "Phantom Cat", portraitUri = "content://gallery/other-phantom")
+        )
+
+        val firstAfterDeletion = removeRobotRecordById(firstProfileRobots, "phantom")
+
+        assertEquals(listOf("Ranger"), firstAfterDeletion.map { it.nom })
+        assertEquals("content://gallery/ranger", firstAfterDeletion.single().portraitUri)
+        assertEquals("content://gallery/other-phantom", secondProfileRobots.single().portraitUri)
+    }
+
 }
