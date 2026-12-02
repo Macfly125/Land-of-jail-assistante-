@@ -84,6 +84,9 @@ class RobotOcrBoundaryTest {
             Rarity: Legendary
             Level 90
             Power: 125000
+            ATK shooters +76%
+            Pilote niv. 5
+            Compétences du cœur niv. 3
             Ranger
             Rarity: Epic
             Level 60
@@ -98,7 +101,12 @@ class RobotOcrBoundaryTest {
         assertEquals("Legendary", phantom.rarete)
         assertEquals("90", phantom.niveau)
         assertEquals("125000", phantom.puissance)
+        assertTrue(phantom.bonus.contains("ATK shooters +76%"))
+        assertTrue(phantom.competences.contains("Pilote niv. 5"))
+        assertTrue(phantom.competences.contains("Compétences du cœur niv. 3"))
         assertEquals("Epic", ranger.rarete)
+        assertTrue(ranger.bonus.isBlank())
+        assertTrue(ranger.competences.isBlank())
         assertEquals("60", ranger.niveau)
         assertEquals("80000", ranger.puissance)
     }
