@@ -254,4 +254,16 @@ class RobotOcrBoundaryTest {
         assertEquals("90", result.robots.first { it.nom == "Phantom Cat" }.niveau)
     }
 
+
+    @Test
+    fun unknownRobotNamesNormalizeSpacingAndCaseWithoutMergingDifferentRobots() {
+        assertEquals(
+            canonicalRobotIdentity("Custom Robot"),
+            canonicalRobotIdentity("  custom   robot  ")
+        )
+        assertTrue(
+            canonicalRobotIdentity("Robot X") != canonicalRobotIdentity("Robot XY")
+        )
+    }
+
 }
