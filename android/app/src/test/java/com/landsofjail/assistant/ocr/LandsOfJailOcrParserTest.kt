@@ -2804,7 +2804,7 @@ Potential Coil x 8"""
     @Test
     fun doesNotAttachBuildingLevelLocatedAboveItsTitle() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Level 6\\nKitchen",
+            rawText = "Level 6\nKitchen",
             textBoxes = listOf(
                 OcrTextBox("Level 6", 70, 120, 140, 155),
                 OcrTextBox("Kitchen", 50, 220, 190, 260)
