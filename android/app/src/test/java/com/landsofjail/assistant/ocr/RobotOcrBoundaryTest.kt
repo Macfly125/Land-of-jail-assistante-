@@ -134,4 +134,36 @@ class RobotOcrBoundaryTest {
         }
     }
 
+
+    @Test
+    fun readsRobotRarityLevelAndPowerWithLocalizedLabels() {
+        val localizedCards = listOf(
+            Triple("Rarete", "Niveau", "Puissance"),
+            Triple("Seltenheit", "Stufe", "Kampfkraft"),
+            Triple("Nadirlik", "Seviye", "Güç"),
+            Triple("Редкость", "Уровень", "Мощь"),
+            Triple("稀有度", "等级", "战力"),
+            Triple("レアリティ", "レベル", "戦力"),
+            Triple("희귀도", "레벨", "전투력"),
+            Triple("Rarità", "Livello", "Potenza"),
+            Triple("Rarity", "Level", "Power")
+        )
+
+        localizedCards.forEach { (rarityLabel, levelLabel, powerLabel) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                $rarityLabel: Legendary
+                $levelLabel: 42
+                $powerLabel: 123456
+                """.trimIndent()
+            )
+            val robot = result.robots.firstOrNull { it.nom == "Phantom Cat" }
+            assertTrue("Robot not detected for labels: $rarityLabel / $levelLabel / $powerLabel", robot != null)
+            assertEquals("Legendary", robot?.rarete)
+            assertEquals("42", robot?.niveau)
+            assertEquals("123456", robot?.puissance)
+        }
+    }
+
 }
