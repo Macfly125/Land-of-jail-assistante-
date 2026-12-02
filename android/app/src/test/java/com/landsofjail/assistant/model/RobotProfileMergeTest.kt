@@ -3,6 +3,9 @@ package com.landsofjail.assistant.model
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Test
 
 class RobotProfileMergeTest {
@@ -120,4 +123,28 @@ class RobotProfileMergeTest {
         assertEquals("content://gallery/robot-portrait", merged.portraitUri)
         assertEquals("90", merged.niveau)
     }
+
+    @Test
+    fun robotPortraitUriSurvivesProfileJsonRoundTrip() {
+        val robot = RobotRecord(
+            nom = "Phantom Cat",
+            portraitUri = "content://gallery/robot-portrait"
+        )
+
+        val json = Json.encodeToString(robot)
+        val restored = Json.decodeFromString<RobotRecord>(json)
+
+        assertEquals(robot.portraitUri, restored.portraitUri)
+    }
+
+    @Test
+    fun legacyRobotJsonWithoutPortraitUriRemainsReadable() {
+        val restored = Json.decodeFromString<RobotRecord>(
+            """{"nom":"Phantom Cat","niveau":"90","source":"ocr_local"}"""
+        )
+
+        assertEquals("Phantom Cat", restored.nom)
+        assertEquals("", restored.portraitUri)
+    }
+
 }
