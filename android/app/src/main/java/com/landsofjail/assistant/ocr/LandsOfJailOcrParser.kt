@@ -720,7 +720,8 @@ object LandsOfJailOcrParser {
                     }
                     // Ne jamais emprunter un niveau de bâtiment ou les détails du robot suivant.
                     val contextEnd = listOfNotNull(nextRobotIndex, nextBuildingPanelIndex).minOrNull() ?: contextLimit
-                    val context = lines.subList(index, maxOf(index + 1, minOf(contextEnd, contextLimit))).joinToString(" ")
+                    val contextLines = lines.subList(index, maxOf(index + 1, minOf(contextEnd, contextLimit)))
+                    val context = contextLines.joinToString(" ")
                     val level = Regex("""(?:lv\.?|level|niv\.?|niveau|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*[:：]?\s*([0-9]{1,3})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)
                     val powerText = Regex("""(?:power|puissance|potenza|kampfkraft|güç|мощь|сила|战力|戦力|전투력)\s*[:：]?\s*([0-9]+(?:[.,][0-9]+)?\s*%?)""", RegexOption.IGNORE_CASE)
@@ -728,9 +729,9 @@ object LandsOfJailOcrParser {
                     // La rareté n'est enregistrée que si son libellé est explicite
                     // dans la fiche de ce robot. Aucun rang n'est déduit du catalogue.
                     val rarityText = Regex(
-                        """(?:rarity|rarete|rarété|seltenheit|nadirlik|редкость|稀有度|レアリティ|희귀도|rarità)\s*[:：]?\s*([\p{L}\p{N}][\p{L}\p{N} +_-]{0,23})""",
+                        """(?:rarity|rarete|rarété|seltenheit|nadirlik|редкость|稀有稀|レアリティ|희귀도|rarità)\\s*[:：]?\\s*([\\p{L}\\p{N}][\\p{L}\\p{N} +_-]{0,23})""",
                         RegexOption.IGNORE_CASE
-                    ).find(context)?.groupValues?.get(1)?.trim()?.trimEnd('.', ',', ';', ':').orEmpty()
+                    ).find(contextLines.joinToString("\\n"))?.groupValues?.get(1)?.trim()?.trimEnd('.', ',', ';', ':').orEmpty()
                     // La puissance du badge précède directement Pilote ou Compétences du cœur.
                     // On la lit dans le contexte aplati pour rester robuste aux retours OCR.
                     val badgePowerText = Regex(
