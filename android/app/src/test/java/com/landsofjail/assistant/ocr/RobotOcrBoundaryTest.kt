@@ -298,6 +298,31 @@ class RobotOcrBoundaryTest {
 
 
     @Test
+    fun confirmedPortraitDoesNotCreateDuplicateWhenOcrAlreadyReadRobotName() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Hercules Alpha
+            Level 60
+            """.trimIndent(),
+            visualRobotMatches = listOf(
+                RobotPortraitMatch(
+                    robotId = "hercules-alpha",
+                    displayName = "Hercules α",
+                    similarity = 1f,
+                    runnerUpSimilarity = null,
+                    isConfirmed = true,
+                    reason = "portrait_correspondance_confirmee"
+                )
+            )
+        )
+
+        val hercules = result.robots.filter { canonicalRobotIdentity(it.nom) == canonicalRobotIdentity("Hercules α") }
+        assertEquals(1, hercules.size)
+        assertEquals("60", hercules.single().niveau)
+        assertEquals("ocr_local", hercules.single().source)
+    }
+
+    @Test
     fun robotAliasesResolveToOneCanonicalIdentityWithoutDuplicateCards() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             """
