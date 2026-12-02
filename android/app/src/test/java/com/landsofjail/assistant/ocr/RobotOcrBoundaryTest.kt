@@ -415,6 +415,7 @@ class RobotOcrBoundaryTest {
         assertTrue(bastion.bonus.contains("ATQ des bombardiers +11 %"))
         assertTrue(bastion.bonus.contains("DÉF des bombardiers +11 %"))
         assertTrue(bastion.competences.contains("Pilote Niv.1"))
+        assertTrue(bastion.competences.contains("Compétences du cœur verrouillées"))
 
         assertEquals("25", ranger.niveau)
         assertEquals("4063200", ranger.puissance)
