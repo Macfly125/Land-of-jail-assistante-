@@ -5986,7 +5986,7 @@ private fun ResourcesScreen(
                                         }
                                     }
                                 }
-                                val meta = listOf(robot.niveau.takeIf { it.isNotBlank() }?.let { localizedUiText(currentLang, "Niv. $it", "Lv. $it", "Stufe $it", "Sv. $it", "Ур. $it", "等级 $it", "Liv. $it") }, robot.rarete, robot.puissance.takeIf { it.isNotBlank() }?.let { localizedUiText(currentLang, "Puissance $it", "Power $it", "Macht $it", "Güç $it", "Мощь $it", "战力 $it", "Potenza $it") }).filterNotNull()
+                                val meta = listOf(robot.rarete, robot.puissance.takeIf { it.isNotBlank() }?.let { localizedUiText(currentLang, "Puissance $it", "Power $it", "Macht $it", "Güç $it", "Мощь $it", "战力 $it", "Potenza $it") }).filterNotNull()
                                 if (meta.isNotEmpty()) Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                                 if (robot.bonus.isNotBlank()) Text(localizedUiText(currentLang, "Bonus : ${robot.bonus}", "Bonus: ${robot.bonus}", "Bonus: ${robot.bonus}", "Bonus: ${robot.bonus}", "Бонус: ${robot.bonus}", "加成：${robot.bonus}", "Bonus: ${robot.bonus}"), style = MaterialTheme.typography.bodySmall)
                                 if (robot.competences.isNotBlank()) Text(localizedUiText(currentLang, "Compétences : ${robot.competences}", "Skills: ${robot.competences}", "Fähigkeiten: ${robot.competences}", "Beceriler: ${robot.competences}", "Навыки: ${robot.competences}", "技能：${robot.competences}", "Abilità: ${robot.competences}"), style = MaterialTheme.typography.bodySmall)
