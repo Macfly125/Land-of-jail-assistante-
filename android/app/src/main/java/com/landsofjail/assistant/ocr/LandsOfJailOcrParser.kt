@@ -768,12 +768,12 @@ object LandsOfJailOcrParser {
                     // Les robots français affichent parfois deux compétences nommées séparément.
                     // Les conserver toutes les deux sans avaler la puissance ni les bonus.
                     val pilotSkillText = Regex(
-                        """(?:pilote|pilota|pilot|пилот|飞行员|驾驶员|パイロット|조종사)\s*(?:(?:niv\.?|niveau|level|lv\.?|stufe|seviye|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""",
+                        """(?:pilote|pilota|pilot|пилот|飞行员|驾驶员|パイロット|조종사)\s*(?:(?:niv\.?|niveau|level|lv\.?|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""",
                         RegexOption.IGNORE_CASE
                     ).findAll(context).joinToString(" | ") { it.value.trim() }
                     val coreSkillLabel = """(?:comp[ée]tences?\s+du\s+c[œo]ur|core\s+skills?|kernfähigkeiten|çekirdek\s+beceriler|навыки\s+ядра|核心技能|コアスキル|코어\s*스킬|abilità\s+del\s+nucleo)"""
                     val coreSkillText = listOf(
-                        Regex("""$coreSkillLabel\s*(?:(?:niv\.?|niveau|level|lv\.?|stufe|seviye|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""", RegexOption.IGNORE_CASE)
+                        Regex("""$coreSkillLabel\s*(?:(?:niv\.?|niveau|level|lv\.?|livello|stufe|seviye|уровень|等级|レベル|레벨)\s*)?[:：]?\s*\d{1,3}""", RegexOption.IGNORE_CASE)
                             .findAll(context).map { it.value.trim() }.toList(),
                         Regex("""$coreSkillLabel\s*(?:verrouill[ée]e?s?|locked|gesperrt|kilitli|заблокировано|锁定|ロック中|잠김)""", RegexOption.IGNORE_CASE)
                             .findAll(context).map { "Compétences du cœur verrouillées" }.toList()
