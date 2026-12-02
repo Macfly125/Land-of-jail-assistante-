@@ -111,4 +111,25 @@ class RobotOcrBoundaryTest {
         assertEquals("80000", ranger.puissance)
     }
 
+
+    @Test
+    fun recognizesEveryRobotCurrentlyListedInTheRobotCatalog() {
+        RobotCatalog.entries.forEach { catalogRobot ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                ${catalogRobot.name}
+                Level 42
+                Power: 123456
+                """.trimIndent()
+            )
+
+            val detected = result.robots.firstOrNull {
+                canonicalRobotIdentity(it.nom) == canonicalRobotIdentity(catalogRobot.name)
+            }
+            assertTrue("Robot not recognized by OCR: ${catalogRobot.name}", detected != null)
+            assertEquals("42", detected?.niveau)
+            assertEquals("123456", detected?.puissance)
+        }
+    }
+
 }
