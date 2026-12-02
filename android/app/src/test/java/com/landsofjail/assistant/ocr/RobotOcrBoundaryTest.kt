@@ -321,4 +321,23 @@ class RobotOcrBoundaryTest {
         assertTrue(phantom.puissance.isBlank())
     }
 
+
+    @Test
+    fun robotCardDoesNotBorrowBonusOrSkillsFromFollowingBuildingPanel() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Phantom Cat
+            Robot Center
+            Level 30
+            Power: 70000
+            ATK shooters +76%
+            Pilot skill level 5
+            """.trimIndent()
+        )
+
+        val phantom = result.robots.first { it.nom == "Phantom Cat" }
+        assertTrue(phantom.bonus.isBlank())
+        assertTrue(phantom.competences.isBlank())
+    }
+
 }
