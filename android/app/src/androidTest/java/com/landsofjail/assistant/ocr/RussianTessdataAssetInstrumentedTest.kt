@@ -103,4 +103,31 @@ class RussianTessdataAssetInstrumentedTest {
         }
     }
 
+
+    @Test
+    fun detailedRecognitionPipelineIncludesOfflineRussianFallback() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val bitmap = Bitmap.createBitmap(1200, 220, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(Color.WHITE)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.BLACK
+                textSize = 76f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            }
+            canvas.drawText("Герой Альянс Магазин", 24f, 130f, paint)
+
+            val recognition = LandsOfJailOcrParser.recognizeBitmapDetailed(bitmap, context)
+            val cyrillic = recognition.boxes.joinToString(" ") { it.text }.lowercase()
+
+            assertTrue(
+                "Le pipeline OCR complet doit inclure le résultat Tesseract russe hors ligne : $cyrillic",
+                listOf("герой", "альянс", "магазин").any(cyrillic::contains)
+            )
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
 }
