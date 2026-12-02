@@ -766,4 +766,4 @@ class RobotOcrBoundaryTest {
         assertTrue(ranger.bonus.isBlank())
         assertTrue(ranger.competences.isBlank())
     }
-\n}\n
+}
