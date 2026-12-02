@@ -486,4 +486,35 @@ class RobotOcrBoundaryTest {
         assertTrue(infercore.bonus.contains("DÉF des tireurs +65 %"))
     }
 
+
+    @Test
+    fun recognizesRobotTroopBonusesAcrossAllSupportedGameLanguages() {
+        val localizedBonuses = listOf(
+            "ATQ des tireurs +12 %" to "DÉF des bombardiers +13 %",
+            "ATTACK shooters +12 %" to "DEF bombers +13 %",
+            "ANGRIFF Schützen +12 %" to "VERTEIDIGUNG Bombers +13 %",
+            "SALDIRI nişancılar +12 %" to "SAVUNMA bombardıman uçakları +13 %",
+            "АТАКА стрелки +12 %" to "ЗАЩИТА бомбардировщики +13 %",
+            "攻击射手 +12 %" to "防御轰炸机 +13 %",
+            "攻撃 射手 +12 %" to "防御 爆撃機 +13 %",
+            "공격 사수 +12 %" to "방어 폭격기 +13 %",
+            "ATTACCO tiratori +12 %" to "DIFESA bombardieri +13 %"
+        )
+
+        localizedBonuses.forEach { (attackLine, defenseLine) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                Level 42
+                $attackLine
+                $defenseLine
+                """.trimIndent()
+            )
+            val robot = result.robots.firstOrNull { it.nom == "Phantom Cat" }
+            assertTrue("Robot missing for: $attackLine", robot != null)
+            assertTrue("Attack bonus missing: $attackLine; got: ${robot?.bonus}", robot?.bonus?.contains(attackLine) == true)
+            assertTrue("Defense bonus missing: $defenseLine; got: ${robot?.bonus}", robot?.bonus?.contains(defenseLine) == true)
+        }
+    }
+
 }
