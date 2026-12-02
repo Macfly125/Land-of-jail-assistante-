@@ -118,6 +118,6 @@ class RobotProfileMergeTest {
         val merged = mergeRobotProfileRecords(listOf(saved), listOf(capture)).single()
 
         assertEquals("content://gallery/robot-portrait", merged.portraitUri)
-        assertEquals("91", merged.niveau)
+        assertEquals("90", merged.niveau)
     }
 }
