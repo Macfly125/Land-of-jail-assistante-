@@ -107,6 +107,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         SeasonalLauncherIcon.refresh(this)
+        val pendingDownloadId = AppUpdateDownload.pendingDownloadId(this)
+        if (pendingDownloadId > 0L) {
+            runCatching {
+                AppUpdateDownload.installDownloadedApk(this, pendingDownloadId)
+            }
+        }
     }
 
     override fun onStart() {
