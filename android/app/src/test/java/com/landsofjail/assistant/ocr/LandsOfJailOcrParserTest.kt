@@ -551,7 +551,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun attachesHeadquartersAndForticladLevelsWhenOcrReadsThemAfterPower() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Power: 8.6M\\nWarden's Office\\nLevel 18\\nForticlad Lab\\nLevel 6"
+            "Power: 8.6M\nWarden's Office\nLevel 18\nForticlad Lab\nLevel 6"
         )
 
         assertEquals(8_600_000L, result.power?.puissanceTotaleNumerique)
