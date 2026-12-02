@@ -561,6 +561,24 @@ class RobotOcrBoundaryTest {
     }
 
 
+
+    @Test
+    fun recognizesValiantAndScorpioAsSeparateRobotCards() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Valiant
+            Level 12
+            Scorpio
+            Level 8
+            """.trimIndent()
+        )
+
+        assertEquals(listOf("Valiant", "Scorpio"), result.robots.map { it.nom })
+        assertEquals("12", result.robots.first { it.nom == "Valiant" }.niveau)
+        assertEquals("8", result.robots.first { it.nom == "Scorpio" }.niveau)
+    }
+
+
     @Test
     fun capturesAllFourTroopBonusCombinationsWithoutDroppingDefenseLines() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
