@@ -583,7 +583,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun keepsSideBySideBuildingLevelsAttachedToTheirOwnCards() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Kitchen\\nLevel 12\\nWarehouse\\nLevel 8",
+            "Kitchen\nLevel 12\nWarehouse\nLevel 8",
             textBoxes = listOf(
                 OcrTextBox("Kitchen", 100, 100, 220, 140),
                 OcrTextBox("Level 12", 110, 160, 200, 190),
