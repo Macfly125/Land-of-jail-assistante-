@@ -82,6 +82,7 @@ fun mergeRobotProfileRecords(
                 candidate.raisonIncertitude ?: previous.raisonIncertitude
             } else null,
             source = if (keepManual) previous.source else candidate.source,
+            portraitUri = previous.portraitUri.ifBlank { candidate.portraitUri },
             updatedAtIso = Instant.now().toString()
         )
     }
