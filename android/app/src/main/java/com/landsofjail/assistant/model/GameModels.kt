@@ -634,6 +634,9 @@ object RobotCatalog {
             "Every troop: +40% DEF, +35% lethality, +50% Tactical DMG, +230% more on rounds not multiple of 3",
             "Enemy ATK −10%, 2 h"),
         RobotGuideEntry("Dauntless", "Shooter")
+        // Présents dans le catalogue communautaire, mais sans classe ni données de progression confirmées.
+        RobotGuideEntry("Valiant", ""),
+        RobotGuideEntry("Scorpio", "")
     )
 
     fun find(name: String): RobotGuideEntry? = entries.firstOrNull {
