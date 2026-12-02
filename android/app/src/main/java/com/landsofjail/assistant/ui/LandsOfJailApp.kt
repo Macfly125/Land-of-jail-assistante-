@@ -5298,6 +5298,7 @@ private fun RobotsProfileSection(
                                     robotFormError = null
                                     robotName = ""; robotLevel = ""; robotRarity = ""
                                     robotPower = ""; robotBonus = ""; robotSkills = ""
+                                    robotPortraitUri = null
                                 }
                             }) {
                                 Text(resourceUiText(language, "remove"))
@@ -5448,7 +5449,7 @@ private fun RobotsProfileSection(
                         editingRobotId = null
                         robotFormError = null
                         robotName = ""; robotLevel = ""; robotRarity = ""
-                        robotPower = ""; robotBonus = ""; robotSkills = ""; robotPortraitUri = ""
+                        robotPower = ""; robotBonus = ""; robotSkills = ""; robotPortraitUri = null
                     }) {
                         Text(localizedUiText(language, "Annuler la modification", "Cancel editing", "Bearbeitung abbrechen", "Düzenlemeyi iptal et", "Отменить редактирование", "取消编辑", "Annulla modifica"))
                     }
