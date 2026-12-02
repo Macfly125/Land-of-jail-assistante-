@@ -3327,19 +3327,57 @@ fun LandsOfJailAssistantApp(
             Color(0xFFD0B4A5), Color(0xFF56382B), Color(0xFF20130F)
         )
     }
+    val seasonName = when (seasonMonth) {
+        12, 1, 2 -> when (currentLang) {
+            AppLanguage.FR -> "HIVER"
+            AppLanguage.EN -> "WINTER"
+            AppLanguage.DE -> "WINTER"
+            AppLanguage.TR -> "KIŞ"
+            AppLanguage.RU -> "ЗИМА"
+            AppLanguage.ZH -> "冬季"
+            AppLanguage.IT -> "INVERNO"
+            AppLanguage.JA -> "冬"
+            AppLanguage.KO -> "겨울"
+        }
+        3, 4, 5 -> when (currentLang) {
+            AppLanguage.FR -> "PRINTEMPS"
+            AppLanguage.EN -> "SPRING"
+            AppLanguage.DE -> "FRÜHLING"
+            AppLanguage.TR -> "İLKBAHAR"
+            AppLanguage.RU -> "ВЕСНА"
+            AppLanguage.ZH -> "春季"
+            AppLanguage.IT -> "PRIMAVERA"
+            AppLanguage.JA -> "春"
+            AppLanguage.KO -> "봄"
+        }
+        6, 7, 8 -> when (currentLang) {
+            AppLanguage.FR -> "ÉTÉ"
+            AppLanguage.EN -> "SUMMER"
+            AppLanguage.DE -> "SOMMER"
+            AppLanguage.TR -> "YAZ"
+            AppLanguage.RU -> "ЛЕТО"
+            AppLanguage.ZH -> "夏季"
+            AppLanguage.IT -> "ESTATE"
+            AppLanguage.JA -> "夏"
+            AppLanguage.KO -> "여름"
+        }
+        else -> when (currentLang) {
+            AppLanguage.FR -> "AUTOMNE"
+            AppLanguage.EN -> "AUTUMN"
+            AppLanguage.DE -> "HERBST"
+            AppLanguage.TR -> "SONBAHAR"
+            AppLanguage.RU -> "ОСЕНЬ"
+            AppLanguage.ZH -> "秋季"
+            AppLanguage.IT -> "AUTUNNO"
+            AppLanguage.JA -> "秋"
+            AppLanguage.KO -> "가을"
+        }
+    }
     val seasonLabel = when (seasonMonth) {
-        12, 1, 2 -> "❄ " + localizedUiText(
-            currentLang, "HIVER", "WINTER", "WINTER", "KIŞ", "ЗИМА", "冬季", "INVERNO", "冬", "겨울"
-        )
-        3, 4, 5 -> "🌿 " + localizedUiText(
-            currentLang, "PRINTEMPS", "SPRING", "FRÜHLING", "İLKBAHAR", "ВЕСНА", "春季", "PRIMAVERA", "春", "봄"
-        )
-        6, 7, 8 -> "☀ " + localizedUiText(
-            currentLang, "ÉTÉ", "SUMMER", "SOMMER", "YAZ", "ЛЕТО", "夏季", "ESTATE", "夏", "여름"
-        )
-        else -> "🍂 " + localizedUiText(
-            currentLang, "AUTOMNE", "AUTUMN", "HERBST", "SONBAHAR", "ОСЕНЬ", "秋季", "AUTUNNO", "秋", "가을"
-        )
+        12, 1, 2 -> "❄ $seasonName"
+        3, 4, 5 -> "🌿 $seasonName"
+        6, 7, 8 -> "☀ $seasonName"
+        else -> "🍂 $seasonName"
     }
 
     MaterialTheme(
