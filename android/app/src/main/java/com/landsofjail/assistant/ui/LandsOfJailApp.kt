@@ -5211,6 +5211,14 @@ private fun RobotsProfileSection(
     var robotPower by remember(profileId) { mutableStateOf("") }
     var robotBonus by remember(profileId) { mutableStateOf("") }
     var robotSkills by remember(profileId) { mutableStateOf("") }
+    var robotPortraitUri by remember(profileId) { mutableStateOf("") }
+    val context = LocalContext.current
+    val robotPortraitPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            robotPortraitUri = uri.toString()
+        }
+    }
     var editingRobotId by remember(profileId) { mutableStateOf<String?>(null) }
     var robotFormError by remember(profileId) { mutableStateOf<String?>(null) }
 
@@ -5230,6 +5238,17 @@ private fun RobotsProfileSection(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        TextButton(onClick = { robotPortraitPicker.launch(arrayOf("image/*")) }) {
+            Text(localizedUiText(language, "Choisir un portrait depuis la galerie", "Choose a portrait from gallery", "Porträt aus Galerie wählen", "Galeriden portre seç", "Выбрать портрет из галереи", "从图库选择头像", "Scegli un ritratto dalla galleria"))
+        }
+        if (robotPortraitUri.isNotBlank()) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AsyncImage(model = Uri.parse(robotPortraitUri), contentDescription = robotName.ifBlank { "Robot" }, modifier = Modifier.size(48.dp), contentScale = ContentScale.Crop)
+                TextButton(onClick = { robotPortraitUri = "" }) {
+                    Text(localizedUiText(language, "Retirer le portrait", "Remove portrait", "Porträt entfernen", "Portreyi kaldır", "Удалить портрет", "移除头像", "Rimuovi ritratto"))
+                }
+            }
+        }
         val capturedRobots = robots.filter { it.source != "saisie_manuel" }
         val manuallyAddedRobots = robots.filter { it.source == "saisie_manuel" }
         if (robots.isEmpty()) {
@@ -5245,7 +5264,16 @@ private fun RobotsProfileSection(
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("🤖", fontSize = 28.sp)
+                            if (robot.portraitUri.isNotBlank()) {
+                                AsyncImage(
+                                    model = Uri.parse(robot.portraitUri),
+                                    contentDescription = robot.nom,
+                                    modifier = Modifier.size(56.dp),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Text("🤖", fontSize = 28.sp)
+                            }
                             Column(Modifier.weight(1f)) {
                                 Text(robot.nom, fontWeight = FontWeight.SemiBold)
                                 if (robot.niveau.isNotBlank()) Text("Niv. ${robot.niveau}", style = MaterialTheme.typography.bodySmall)
@@ -5259,6 +5287,7 @@ private fun RobotsProfileSection(
                                 robotPower = robot.puissance
                                 robotBonus = robot.bonus
                                 robotSkills = robot.competences
+                                robotPortraitUri = robot.portraitUri
                             }) {
                                 Text(localizedUiText(language, "Modifier", "Edit", "Bearbeiten", "Düzenle", "Изменить", "编辑", "Modifica"))
                             }
@@ -5397,7 +5426,8 @@ private fun RobotsProfileSection(
                             incertain = remaining.isNotEmpty(),
                             raisonIncertitude = if (remaining.isNotEmpty()) "Certains champs du robot restent à vérifier." else null,
                             source = "saisie_manuel",
-                            updatedAtIso = now
+                            updatedAtIso = now,
+                            portraitUri = robotPortraitUri.ifBlank { previous?.portraitUri.orEmpty() }
                         )
                         onSaveRobots(robots.filterNot {
                             it.id == previous?.id || it.nom.equals(normalizedName, ignoreCase = true)
@@ -5405,7 +5435,7 @@ private fun RobotsProfileSection(
                         editingRobotId = null
                         robotFormError = null
                         robotName = ""; robotLevel = ""; robotRarity = ""
-                        robotPower = ""; robotBonus = ""; robotSkills = ""
+                        robotPower = ""; robotBonus = ""; robotSkills = ""; robotPortraitUri = ""
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -5418,7 +5448,7 @@ private fun RobotsProfileSection(
                         editingRobotId = null
                         robotFormError = null
                         robotName = ""; robotLevel = ""; robotRarity = ""
-                        robotPower = ""; robotBonus = ""; robotSkills = ""
+                        robotPower = ""; robotBonus = ""; robotSkills = ""; robotPortraitUri = ""
                     }) {
                         Text(localizedUiText(language, "Annuler la modification", "Cancel editing", "Bearbeitung abbrechen", "Düzenlemeyi iptal et", "Отменить редактирование", "取消编辑", "Annulla modifica"))
                     }
