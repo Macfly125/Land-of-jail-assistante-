@@ -1,6 +1,8 @@
 package com.landsofjail.assistant.ocr
 
 import com.landsofjail.assistant.model.RobotCatalog
+import com.landsofjail.assistant.model.RobotRecord
+import com.landsofjail.assistant.model.findRobotIdentityMatch
 import com.landsofjail.assistant.model.canonicalRobotIdentity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -264,6 +266,19 @@ class RobotOcrBoundaryTest {
         assertTrue(
             canonicalRobotIdentity("Robot X") != canonicalRobotIdentity("Robot XY")
         )
+    }
+
+
+    @Test
+    fun robotIdentityLookupMatchesExactCanonicalNameAndCanExcludeEditedRecord() {
+        val robots = listOf(
+            RobotRecord(id = "robot-1", nom = "Hercules α"),
+            RobotRecord(id = "robot-2", nom = "Robot XY")
+        )
+
+        assertEquals("robot-1", findRobotIdentityMatch(robots, "Hercules Alpha")?.id)
+        assertEquals(null, findRobotIdentityMatch(robots, "Hercules Alpha", excludingId = "robot-1"))
+        assertEquals(null, findRobotIdentityMatch(robots, "Robot X"))
     }
 
 }
