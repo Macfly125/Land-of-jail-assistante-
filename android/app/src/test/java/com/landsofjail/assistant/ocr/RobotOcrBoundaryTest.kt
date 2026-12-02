@@ -281,4 +281,27 @@ class RobotOcrBoundaryTest {
         assertEquals(null, findRobotIdentityMatch(robots, "Robot X"))
     }
 
+
+    @Test
+    fun blankRobotNamesNeverMatchBlankInventoryEntries() {
+        val robots = listOf(
+            RobotRecord(id = "robot-empty", nom = ""),
+            RobotRecord(id = "robot-known", nom = "Hercules α")
+        )
+
+        assertEquals(null, findRobotIdentityMatch(robots, ""))
+        assertEquals(null, findRobotIdentityMatch(robots, "   "))
+        assertEquals(null, findRobotIdentityMatch(robots, ""))
+    }
+
+    @Test
+    fun robotIdentityLookupNormalizesUnicodeAccentsAndWhitespace() {
+        val robots = listOf(
+            RobotRecord(id = "robot-custom", nom = "Café   Robot")
+        )
+
+        assertEquals("robot-custom", findRobotIdentityMatch(robots, "Cafe Robot")?.id)
+        assertEquals("robot-custom", findRobotIdentityMatch(robots, "  CAFÉ Robot  ")?.id)
+    }
+
 }
