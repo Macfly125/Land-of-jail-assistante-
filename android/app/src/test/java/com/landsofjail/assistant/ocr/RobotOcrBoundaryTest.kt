@@ -460,4 +460,30 @@ class RobotOcrBoundaryTest {
         assertEquals("4 666 800", result.robots.first { it.nom == "Infercore" }.puissance)
     }
 
+
+    @Test
+    fun capturesAllFourTroopBonusCombinationsWithoutDroppingDefenseLines() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Infercore
+            Niv.90
+            Power: 4666800
+            Pilote
+            Niv.9
+            Compétences du cœur
+            Niv.1
+            ATQ des bombardiers +65 %
+            DÉF des bombardiers +65 %
+            ATQ des tireurs +65 %
+            DÉF des tireurs +65 %
+            """.trimIndent()
+        )
+
+        val infercore = result.robots.first { it.nom == "Infercore" }
+        assertTrue(infercore.bonus.contains("ATQ des bombardiers +65 %"))
+        assertTrue(infercore.bonus.contains("DÉF des bombardiers +65 %"))
+        assertTrue(infercore.bonus.contains("ATQ des tireurs +65 %"))
+        assertTrue(infercore.bonus.contains("DÉF des tireurs +65 %"))
+    }
+
 }
