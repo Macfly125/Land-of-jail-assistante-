@@ -2801,4 +2801,26 @@ Potential Coil x 8"""
             values, hudCounters.map { it.valeurObservee })
     }
 
+    @Test
+    fun doesNotAttachBuildingLevelLocatedAboveItsTitle() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Level 6\\nKitchen",
+            textBoxes = listOf(
+                OcrTextBox("Level 6", 70, 120, 140, 155),
+                OcrTextBox("Kitchen", 50, 220, 190, 260)
+            ),
+            imageWidth = 800,
+            imageHeight = 1000
+        )
+
+        assertTrue(
+            "Un niveau situé au-dessus du titre ne doit pas être attribué à ce bâtiment",
+            result.buildingLevels.isEmpty()
+        )
+        assertNull(
+            "Un niveau de bâtiment mal associé ne doit pas devenir celui du QG",
+            result.power?.niveauPrisonOuQG
+        )
+    }
+
 }
