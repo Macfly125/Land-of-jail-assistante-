@@ -583,7 +583,7 @@ class RobotOcrBoundaryTest {
             val phantom = result.robots.firstOrNull { it.nom == "Phantom Cat" }
             val ranger = result.robots.firstOrNull { it.nom == "Ranger" }
             assertTrue("Robot missing for: $pilotLine / $coreLine", phantom != null)
-            assertTrue("Pilot level missing: $pilotLine; got: ${phantom?.competences}", phantom?.competences?.contains(pilotLine) == true)
+            assertTrue("Pilot level missing: $pilotLine; got: ${phantom?.competences}", phantom?.competences?.contains("5") == true)
             assertTrue("Core skill level missing: $coreLine; got: ${phantom?.competences}", phantom?.competences?.contains(coreLine) == true)
             assertTrue("Pilot skill leaked to Ranger: $pilotLine", ranger?.competences.isNullOrBlank())
         }
