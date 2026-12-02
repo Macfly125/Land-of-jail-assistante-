@@ -5211,7 +5211,7 @@ private fun RobotsProfileSection(
     var robotPower by remember(profileId) { mutableStateOf("") }
     var robotBonus by remember(profileId) { mutableStateOf("") }
     var robotSkills by remember(profileId) { mutableStateOf("") }
-    var robotPortraitUri by remember(profileId) { mutableStateOf("") }
+    var robotPortraitUri by remember(profileId) { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val robotPortraitPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -5241,9 +5241,9 @@ private fun RobotsProfileSection(
         TextButton(onClick = { robotPortraitPicker.launch(arrayOf("image/*")) }) {
             Text(localizedUiText(language, "Choisir un portrait depuis la galerie", "Choose a portrait from gallery", "Porträt aus Galerie wählen", "Galeriden portre seç", "Выбрать портрет из галереи", "从图库选择头像", "Scegli un ritratto dalla galleria"))
         }
-        if (robotPortraitUri.isNotBlank()) {
+        if (!robotPortraitUri.isNullOrBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AsyncImage(model = Uri.parse(robotPortraitUri), contentDescription = robotName.ifBlank { "Robot" }, modifier = Modifier.size(48.dp), contentScale = ContentScale.Crop)
+                AsyncImage(model = Uri.parse(robotPortraitUri.orEmpty()), contentDescription = robotName.ifBlank { "Robot" }, modifier = Modifier.size(48.dp), contentScale = ContentScale.Crop)
                 TextButton(onClick = { robotPortraitUri = "" }) {
                     Text(localizedUiText(language, "Retirer le portrait", "Remove portrait", "Porträt entfernen", "Portreyi kaldır", "Удалить портрет", "移除头像", "Rimuovi ritratto"))
                 }
@@ -5427,7 +5427,7 @@ private fun RobotsProfileSection(
                             raisonIncertitude = if (remaining.isNotEmpty()) "Certains champs du robot restent à vérifier." else null,
                             source = "saisie_manuel",
                             updatedAtIso = now,
-                            portraitUri = robotPortraitUri.ifBlank { previous?.portraitUri.orEmpty() }
+                            portraitUri = robotPortraitUri ?: previous?.portraitUri.orEmpty()
                         )
                         onSaveRobots(robots.filterNot {
                             it.id == previous?.id || it.nom.equals(normalizedName, ignoreCase = true)
@@ -5435,7 +5435,7 @@ private fun RobotsProfileSection(
                         editingRobotId = null
                         robotFormError = null
                         robotName = ""; robotLevel = ""; robotRarity = ""
-                        robotPower = ""; robotBonus = ""; robotSkills = ""; robotPortraitUri = ""
+                        robotPower = ""; robotBonus = ""; robotSkills = ""; robotPortraitUri = null
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
