@@ -340,4 +340,35 @@ class RobotOcrBoundaryTest {
         assertTrue(phantom.competences.isBlank())
     }
 
+
+    @Test
+    fun robotCardDoesNotBorrowAnyStatsFromKnownLocalizedBuildingPanelTitles() {
+        val buildingTitles = listOf(
+            "Laboratory", "Laboratoire", "Kitchen", "Küche", "Cuisine",
+            "Warehouse", "Entrepôt", "Barracks", "Caserne",
+            "Medical Station", "Infirmary", "Command Center",
+            "Gate", "Warden's Office", "Bureau du directeur",
+            "Yard", "Cell", "Comms", "Robot Center"
+        )
+
+        buildingTitles.forEach { buildingTitle ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                $buildingTitle
+                Level 30
+                Power: 70000
+                ATK shooters +76%
+                Pilot skill level 5
+                """.trimIndent()
+            )
+            val phantom = result.robots.first { it.nom == "Phantom Cat" }
+
+            assertTrue("Level leaked from building: $buildingTitle", phantom.niveau.isBlank())
+            assertTrue("Power leaked from building: $buildingTitle", phantom.puissance.isBlank())
+            assertTrue("Bonus leaked from building: $buildingTitle", phantom.bonus.isBlank())
+            assertTrue("Skill leaked from building: $buildingTitle", phantom.competences.isBlank())
+        }
+    }
+
 }
