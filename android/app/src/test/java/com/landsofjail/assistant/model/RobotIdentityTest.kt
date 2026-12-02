@@ -35,6 +35,24 @@ class RobotIdentityTest {
         assertNull(findRobotIdentityMatch(listOf(hercules, ranger), "Pluto"))
     }
 
+
+    @Test
+    fun ValiantAndScorpioKeepDistinctCanonicalIdentities() {
+        assertEquals("valiant", canonicalRobotIdentity(" Valiant "))
+        assertEquals("scorpio", canonicalRobotIdentity("SCORPIO"))
+        org.junit.Assert.assertNotEquals(
+            canonicalRobotIdentity("Valiant"),
+            canonicalRobotIdentity("Scorpio")
+        )
+
+        val robots = listOf(
+            RobotRecord(id = "valiant-1", nom = "Valiant"),
+            RobotRecord(id = "scorpio-1", nom = "Scorpio")
+        )
+        assertEquals("valiant-1", findRobotIdentityMatch(robots, "VALIANT")?.id)
+        assertEquals("scorpio-1", findRobotIdentityMatch(robots, " scorpio ")?.id)
+    }
+
     @Test
     fun editingRobotCanExcludeItsOwnIdentity() {
         val hercules = RobotRecord(id = "robot-1", nom = "Hercules α")
