@@ -734,4 +734,36 @@ class RobotOcrBoundaryTest {
         }
     }
 
-}
+
+    @Test
+    fun readsRussianCyrillicRobotProfileFieldsWithoutBorrowingOtherCards() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            """
+            Phantom Cat
+            Редкость: Легендарный
+            Уровень: 42
+            Мощь: 123456
+            Бонус: АТАКА стрелки +76%
+            Пилот ур. 5
+            Навыки ядра ур. 3
+            Ranger
+            Уровень: 30
+            Мощь: 80000
+            """.trimIndent()
+        )
+
+        val phantom = result.robots.first { it.nom == "Phantom Cat" }
+        val ranger = result.robots.first { it.nom == "Ranger" }
+
+        assertEquals("Легендарный", phantom.rarete)
+        assertEquals("42", phantom.niveau)
+        assertEquals("123456", phantom.puissance)
+        assertTrue(phantom.bonus.contains("АТАКА стрелки +76%"))
+        assertTrue(phantom.competences.contains("Пилот ур. 5"))
+        assertTrue(phantom.competences.contains("Навыки ядра ур. 3"))
+        assertEquals("30", ranger.niveau)
+        assertEquals("80000", ranger.puissance)
+        assertTrue(ranger.bonus.isBlank())
+        assertTrue(ranger.competences.isBlank())
+    }
+\n}\n
