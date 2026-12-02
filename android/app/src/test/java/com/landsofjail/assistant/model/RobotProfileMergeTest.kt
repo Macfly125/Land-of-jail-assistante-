@@ -98,4 +98,26 @@ class RobotProfileMergeTest {
         assertTrue(merged.champsIncertains.contains("niveau"))
         assertEquals("OCR ambigu", merged.raisonIncertitude)
     }
+
+    @Test
+    fun ocrMergePreservesUserSelectedRobotPortrait() {
+        val saved = RobotRecord(
+            id = "saved",
+            nom = "Phantom Cat",
+            niveau = "90",
+            portraitUri = "content://gallery/robot-portrait",
+            source = "saisie_manuel"
+        )
+        val capture = RobotRecord(
+            nom = "Phantom Cat",
+            niveau = "91",
+            puissance = "125000",
+            source = "ocr_local"
+        )
+
+        val merged = mergeRobotProfileRecords(listOf(saved), listOf(capture)).single()
+
+        assertEquals("content://gallery/robot-portrait", merged.portraitUri)
+        assertEquals("91", merged.niveau)
+    }
 }
