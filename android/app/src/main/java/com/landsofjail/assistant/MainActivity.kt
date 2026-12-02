@@ -1,11 +1,15 @@
 package com.landsofjail.assistant
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +22,7 @@ import androidx.core.content.ContextCompat
 import com.landsofjail.assistant.capture.ScreenCaptureConsentActivity
 import com.landsofjail.assistant.data.GeminiAssistantRepository
 import com.landsofjail.assistant.ui.LandsOfJailAssistantApp
+import com.landsofjail.assistant.update.AppUpdateDownload
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
@@ -28,6 +33,26 @@ class MainActivity : ComponentActivity() {
     }
 
     private var pendingSharedUri by mutableStateOf<Uri?>(null)
+    private var updateReceiverRegistered = false
+
+    private val updateDownloadReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != AppUpdateDownload.ACTION_DOWNLOAD_COMPLETE) return
+            val completedId = intent.getLongExtra(AppUpdateDownload.EXTRA_DOWNLOAD_ID, -1L)
+            if (completedId != AppUpdateDownload.pendingDownloadId(this@MainActivity)) return
+
+            val openedInstaller = runCatching {
+                AppUpdateDownload.installDownloadedApk(this@MainActivity, completedId)
+            }.getOrDefault(false)
+            if (!openedInstaller) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Téléchargement de la mise à jour impossible. Tu peux réessayer depuis la prochaine proposition.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
 
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -36,6 +61,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SeasonalLauncherIcon.refresh(this)
+        ContextCompat.registerReceiver(
+            this,
+            updateDownloadReceiver,
+            IntentFilter(AppUpdateDownload.ACTION_DOWNLOAD_COMPLETE),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        updateReceiverRegistered = true
         enableEdgeToEdge()
         handleShareIntent(intent)
         ScreenCaptureConsentActivity.restorePendingCapture(applicationContext)
@@ -62,6 +94,14 @@ class MainActivity : ComponentActivity() {
                 onConsumeCapturedScreen = { ScreenCaptureConsentActivity.consumeCapture(applicationContext) }
             )
         }
+    }
+
+    override fun onDestroy() {
+        if (updateReceiverRegistered) {
+            unregisterReceiver(updateDownloadReceiver)
+            updateReceiverRegistered = false
+        }
+        super.onDestroy()
     }
 
     override fun onResume() {
