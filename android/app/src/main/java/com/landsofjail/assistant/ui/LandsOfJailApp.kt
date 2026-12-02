@@ -5990,7 +5990,8 @@ private fun ResourcesScreen(
                                             "Certains champs du robot restent à vérifier."
                                         } else null,
                                         source = "saisie_manuel",
-                                        updatedAtIso = now
+                                        updatedAtIso = now,
+                                        portraitUri = previous?.portraitUri.orEmpty()
                                     )
                                     onSaveRobots(robots.filterNot { canonicalRobotIdentity(it.nom) == robotIdentity } + updatedRobot)
                                     robotName = ""; robotLevel = ""; robotRarity = ""
@@ -6008,7 +6009,16 @@ private fun ResourcesScreen(
                         Card(modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text("🤖", fontSize = 28.sp)
+                                    if (robot.portraitUri.isNotBlank()) {
+                                        AsyncImage(
+                                            model = Uri.parse(robot.portraitUri),
+                                            contentDescription = robot.nom,
+                                            modifier = Modifier.size(56.dp),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Text("🤖", fontSize = 28.sp)
+                                    }
                                     Column(Modifier.weight(1f)) {
                                         Text(robot.nom, fontWeight = FontWeight.SemiBold)
                                         if (robot.niveau.isNotBlank()) {
