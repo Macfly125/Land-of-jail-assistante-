@@ -1,5 +1,7 @@
 package com.landsofjail.assistant.ocr
 
+import com.landsofjail.assistant.model.RobotCatalog
+import com.landsofjail.assistant.model.canonicalRobotIdentity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
