@@ -2845,4 +2845,32 @@ Potential Coil x 8"""
         )
     }
 
+
+    @Test
+    fun keepsHeadquartersAndNearbyBuildingLevelsSeparateWithOcrCoordinates() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Warden's Office\\nLevel 18\\nKitchen\\nLevel 6",
+            textBoxes = listOf(
+                OcrTextBox("Warden's Office", 40, 100, 220, 140),
+                OcrTextBox("Level 18", 55, 152, 125, 185),
+                OcrTextBox("Kitchen", 500, 100, 650, 140),
+                OcrTextBox("Level 6", 515, 152, 585, 185)
+            ),
+            imageWidth = 1000,
+            imageHeight = 800
+        )
+
+        assertEquals(
+            "Le niveau du QG doit rester lié à son propre panneau",
+            "Niv. 18",
+            result.power?.niveauPrisonOuQG
+        )
+        assertEquals(
+            "Le niveau de la cuisine doit rester indépendant du QG",
+            "Niv. 6",
+            result.buildingLevels.singleOrNull { it.id == "kitchen" }?.niveau
+        )
+    }
+
+
 }
