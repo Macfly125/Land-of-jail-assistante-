@@ -560,6 +560,18 @@ class LandsOfJailOcrParserTest {
     }
 
     @Test
+    fun forticladLevelNeverBecomesHeadquartersLevelWhenWardenLabelIsMissing() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Power: 8.6M\\nForticlad Lab\\nLevel 6"
+        )
+
+        assertEquals(8_600_000L, result.power?.puissanceTotaleNumerique)
+        assertNull("Le niveau du laboratoire ne doit pas être attribué au QG",
+            result.power?.niveauPrisonOuQG)
+        assertEquals("Niv. 6", result.power?.niveauLaboratoireForticlad)
+    }
+
+    @Test
     fun doesNotUseAnotherBuildingLevelAsHeadquartersLevel() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             "Level 12 Kitchen\nLevel 8 Warden's Office"
