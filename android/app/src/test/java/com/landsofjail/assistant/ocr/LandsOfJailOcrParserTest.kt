@@ -2388,7 +2388,7 @@ Potential Coil x 8"""
     @Test
     fun refusesBuildingLevelWhenTwoPanelsHaveNearlyEqualCoordinateScores() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Kitchen\\nLevel 6\\nWarehouse",
+            rawText = "Kitchen\nLevel 6\nWarehouse",
             textBoxes = listOf(
                 OcrTextBox("Kitchen", 40, 100, 150, 140),
                 // Centre à 168 : scores des deux titres espacés de moins de 8 points.
