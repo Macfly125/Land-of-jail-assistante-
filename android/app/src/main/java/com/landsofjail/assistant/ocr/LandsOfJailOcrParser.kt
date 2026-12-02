@@ -1206,6 +1206,13 @@ object LandsOfJailOcrParser {
             "Image capturée (aucun texte OCR lisible)"
         }
 
+        // Les lignes de niveau peuvent être reconnues après la ligne de puissance
+        // dans l'ordre OCR. Réconcilier les métadonnées une fois toute la capture lue.
+        power = power?.copy(
+            niveauPrisonOuQG = wardenLevel,
+            niveauLaboratoireForticlad = forticladLabLevel
+        )
+
         return LocalOcrExtraction(
             rawText = rawText,
             detectedCategory = detectedCategory,
