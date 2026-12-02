@@ -4176,7 +4176,22 @@ fun LandsOfJailAssistantApp(
                 TextButton(onClick = {
                     availableAppUpdate = null
                     runCatching {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl)))
+                        com.landsofjail.assistant.update.AppUpdateDownload.enqueue(context, update)
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                when (currentLang) {
+                                    AppLanguage.FR -> "Téléchargement de la mise à jour lancé."
+                                    AppLanguage.EN -> "Update download started."
+                                    AppLanguage.DE -> "Update-Download gestartet."
+                                    AppLanguage.TR -> "Güncelleme indirmesi başladı."
+                                    AppLanguage.RU -> "Загрузка обновления началась."
+                                    AppLanguage.ZH -> "已开始下载更新。"
+                                    AppLanguage.IT -> "Download dell'aggiornamento avviato."
+                                    AppLanguage.JA -> "アップデートのダウンロードを開始しました。"
+                                    AppLanguage.KO -> "업데이트 다운로드를 시작했습니다."
+                                }
+                            )
+                        }
                     }.onFailure {
                         scope.launch {
                             snackbarHostState.showSnackbar(
