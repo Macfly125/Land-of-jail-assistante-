@@ -138,6 +138,19 @@ class RobotOcrBoundaryTest {
 
 
     @Test
+    fun keepsValiantAndScorpioInCatalogWithoutInventingUnverifiedRobotData() {
+        listOf("Valiant", "Scorpio").forEach { name ->
+            val entry = RobotCatalog.find(name)
+            assertTrue("Missing catalog entry: $name", entry != null)
+            assertTrue("Unverified troop type must stay empty: $name", entry?.troopType.isNullOrBlank())
+            assertTrue("Unverified level must stay empty: $name", entry?.recommendedLevel.isNullOrBlank())
+            assertTrue("Unverified mode must stay empty: $name", entry?.mode.isNullOrBlank())
+            assertTrue("Unverified war skill must stay empty: $name", entry?.maxWarSkill.isNullOrBlank())
+            assertTrue("Unverified pilot skill must stay empty: $name", entry?.maxPilotSkill.isNullOrBlank())
+        }
+    }
+
+    @Test
     fun readsRobotRarityLevelAndPowerWithLocalizedLabels() {
         val localizedCards = listOf(
             Triple("Rarete", "Niveau", "Puissance"),
