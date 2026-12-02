@@ -17,14 +17,17 @@ internal object SeasonalLauncherIcon {
         "MainActivityAutumn"
     )
 
+    internal fun aliasForMonth(month: Int): String = when (month) {
+        12, 1, 2 -> "MainActivityWinter"
+        3, 4, 5 -> "MainActivitySpring"
+        6, 7, 8 -> "MainActivitySummer"
+        9, 10, 11 -> "MainActivityAutumn"
+        else -> throw IllegalArgumentException("Month must be between 1 and 12")
+    }
+
     fun refresh(context: Context) {
         val month = Calendar.getInstance().get(Calendar.MONTH) + 1
-        val activeAlias = when (month) {
-            12, 1, 2 -> "MainActivityWinter"
-            3, 4, 5 -> "MainActivitySpring"
-            6, 7, 8 -> "MainActivitySummer"
-            else -> "MainActivityAutumn"
-        }
+        val activeAlias = aliasForMonth(month)
         val packageManager = context.packageManager
         val activeComponent = ComponentName(context, "${context.packageName}.$activeAlias")
         packageManager.setComponentEnabledSetting(
