@@ -936,8 +936,11 @@ object LandsOfJailOcrParser {
             val robotId = portrait.robotId?.trim().orEmpty()
             val displayName = portrait.displayName?.trim().orEmpty()
             if (robotId.isBlank() || displayName.isBlank()) continue
-            val key = normalizeHeroText(robotId)
-            if (!seenRobotKeys.add(key)) continue
+            // seenRobotKeys is keyed by normalized display names from text OCR.
+            // Compare the portrait's display name using the same key so a confirmed
+            // portrait cannot create a duplicate card when OCR already read its name.
+            val key = normalizeHeroText(displayName)
+            if (key.isBlank() || !seenRobotKeys.add(key)) continue
             robots.add(
                 RobotRecord(
                     id = robotId,
