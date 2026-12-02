@@ -147,4 +147,27 @@ class RobotProfileMergeTest {
         assertEquals("", restored.portraitUri)
     }
 
+
+    @Test
+    fun portraitIsNeverTransferredToAnotherRobotDuringOcrMerge() {
+        val saved = RobotRecord(
+            id = "saved",
+            nom = "Phantom Cat",
+            portraitUri = "content://gallery/phantom-cat",
+            source = "saisie_manuel"
+        )
+        val capture = RobotRecord(
+            nom = "Ranger",
+            niveau = "60",
+            source = "ocr_local"
+        )
+
+        val merged = mergeRobotProfileRecords(listOf(saved), listOf(capture))
+        val phantom = merged.single { it.nom == "Phantom Cat" }
+        val ranger = merged.single { it.nom == "Ranger" }
+
+        assertEquals("content://gallery/phantom-cat", phantom.portraitUri)
+        assertEquals("", ranger.portraitUri)
+    }
+
 }
