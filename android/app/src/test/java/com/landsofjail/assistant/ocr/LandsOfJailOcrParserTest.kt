@@ -2694,4 +2694,42 @@ Potential Coil x 8"""
         assertEquals(values, hudCounters.map { it.valeurObservee })
     }
 
-}
+
+
+    @Test
+    fun russianHomeHudKeepsFiveResourceCountersSeparateFromVipPowerBadge() {
+        // Régression combinée de la capture RU-HOME-001 : cinq compteurs
+        // de ressources sur la rangée HUD et la puissance dans le badge bleu VIP.
+        val values = listOf("2.2B", "166.2M", "185.5M", "5.7M", "819.7K")
+        val boxes = values.mapIndexed { index, value ->
+            OcrTextBox(
+                value,
+                left = 145 + index * 105,
+                top = 130 + index % 2,
+                right = 225 + index * 105,
+                bottom = 165 + index % 2
+            )
+        } + listOf(
+            OcrTextBox("128,792", 515, 80, 637, 122),
+            OcrTextBox("509 256 511", 18, 166, 203, 215),
+            OcrTextBox("VIP8", 214, 166, 264, 215)
+        )
+
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = (values + listOf("128,792", "509 256 511", "VIP8")).joinToString("\\n"),
+            textBoxes = boxes,
+            imageWidth = 691,
+            imageHeight = 1536,
+            homePowerBadgeBackgroundConfirmed = true
+        )
+
+        assertEquals("La puissance doit venir du badge bleu confirmé", 509_256_511L,
+            result.power?.puissanceTotaleNumerique)
+        assertTrue("Les compteurs sans libellé ne doivent pas devenir des ressources",
+            result.resources.isEmpty())
+        val hudCounters = result.uncertainItems
+            .filter { it.champ.startsWith("Compteur HUD non identifié") }
+        assertEquals("Les cinq compteurs restent visibles comme données à confirmer",
+            values, hudCounters.map { it.valeurObservee })
+    }
+\n}\n
