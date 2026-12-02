@@ -753,8 +753,10 @@ object LandsOfJailOcrParser {
                     val labelledBonusText = Regex("""(?:bonus|buff|boost|bonus troop|troop bonus|бонус|加成|奖励|ボーナス|보너스)\s*[:：]?\s*([^,;。]{3,70})""", RegexOption.IGNORE_CASE)
                         .find(context)?.groupValues?.get(1)?.trim().orEmpty()
                     // Les bonus robot peuvent être affichés directement comme ATQ/DÉF des troupes.
-                    val shooterBonusLines = Regex("""(?:ATQ|ATK|ATTACK|DÉF|DEF|DEFENSE)\s+(?:des\s+)?(?:tireurs|shooters|bombardiers|bombers)\s*[+＋]?\s*\d+(?:[.,]\d+)?\s*%""", RegexOption.IGNORE_CASE)
-                        .findAll(context).joinToString(" | ") { it.value.trim() }
+                    val shooterBonusLines = Regex(
+                        """(?:ATQ|ATK|ATTACK|DÉF|DEF|DEFENSE|ANGRIFF|VERTEIDIGUNG|SALDIRI|SAVUNMA|АТАКА|ЗАЩИТА|攻击|防御|攻撃|공격|방어|ATTACCO|DIFESA)\s*(?:des\s+|der\s+|de\s+|для\s+)?(?:tireurs|shooters|bombardiers|bombers|schützen|nişancılar|bombardıman\s+uçakları|стрелки|бомбардировщики|射手|轰炸机|爆撃機|사수|폭격기|tiratori|bombardieri)\s*[+＋]?\s*\d+(?:[.,]\d+)?\s*%""",
+                        RegexOption.IGNORE_CASE
+                    ).findAll(context).joinToString(" | ") { it.value.trim() }
                     val bonusText = listOf(labelledBonusText, shooterBonusLines)
                         .filter { it.isNotBlank() }
                         .distinct()
