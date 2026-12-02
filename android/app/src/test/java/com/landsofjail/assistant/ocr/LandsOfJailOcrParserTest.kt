@@ -2388,7 +2388,7 @@ Potential Coil x 8"""
     @Test
     fun associatesBuildingLevelsByCoordinatesWhenOcrTextOrderIsReversed() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Warehouse\\nLevel 12\\nKitchen\\nLevel 6",
+            rawText = "Warehouse\nLevel 12\nKitchen\nLevel 6",
             textBoxes = listOf(
                 // L'ordre des lignes OCR est inversé par rapport à la disposition visuelle.
                 OcrTextBox("Kitchen", 40, 100, 190, 140),
