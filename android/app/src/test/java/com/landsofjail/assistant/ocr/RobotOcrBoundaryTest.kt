@@ -170,6 +170,37 @@ class RobotOcrBoundaryTest {
 
 
     @Test
+    fun preservesLocalizedRobotRarityValuesWithoutLeakingIntoNextCard() {
+        val localizedRarities = listOf(
+            "Legendär",
+            "Efsanevi",
+            "Легендарный",
+            "传奇",
+            "伝説",
+            "전설",
+            "Leggendario",
+            "Légendaire",
+            "Legendary"
+        )
+
+        localizedRarities.forEach { rarity ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                Rarity: $rarity
+                Ranger
+                Level 30
+                """.trimIndent()
+            )
+            val phantom = result.robots.firstOrNull { it.nom == "Phantom Cat" }
+            val ranger = result.robots.firstOrNull { it.nom == "Ranger" }
+
+            assertEquals("Localized rarity lost: $rarity", rarity, phantom?.rarete)
+            assertTrue("Rarity leaked into next card: $rarity", ranger?.rarete.isNullOrBlank())
+        }
+    }
+
+    @Test
     fun readsRobotBonusesAndSkillsWithLocalizedLabels() {
         val localizedLabels = listOf(
             Triple("Bonus", "Skills", "ATK shooters +76%"),
