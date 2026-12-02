@@ -767,8 +767,12 @@ object LandsOfJailOcrParser {
                     // Les conserver toutes les deux sans avaler la puissance ni les bonus.
                     val pilotSkillText = Regex("""pilote\s+niv\.?\s*\d+""", RegexOption.IGNORE_CASE)
                         .findAll(context).joinToString(" | ") { it.value.trim() }
-                    val coreSkillText = Regex("""comp[ée]tences?\s+du\s+c[œo]ur\s+niv\.?\s*\d+""", RegexOption.IGNORE_CASE)
-                        .findAll(context).joinToString(" | ") { it.value.trim() }
+                    val coreSkillText = listOf(
+                        Regex("""comp[ée]tences?\s+du\s+c[œo]ur\s+niv\.?\s*\d+""", RegexOption.IGNORE_CASE)
+                            .findAll(context).map { it.value.trim() }.toList(),
+                        Regex("""comp[ée]tences?\s+du\s+c[œo]ur\s+(?:verrouill[ée]e?s?|locked)""", RegexOption.IGNORE_CASE)
+                            .findAll(context).map { "Compétences du cœur verrouillées" }.toList()
+                    ).flatten().distinct().joinToString(" | ")
                     val skillText = listOf(pilotSkillText, coreSkillText)
                         .filter { it.isNotBlank() }
                         .joinToString(" | ")
