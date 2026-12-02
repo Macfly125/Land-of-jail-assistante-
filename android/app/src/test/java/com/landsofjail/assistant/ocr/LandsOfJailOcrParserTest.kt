@@ -2405,6 +2405,28 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun associatesThreeBuildingLevelsAcrossSeparateOcrPanels() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Kitchen\\nLevel 6\\nWarehouse\\nLevel 12\\nBarracks\\nLevel 10",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 30, 100, 170, 140),
+                OcrTextBox("Level 6", 45, 152, 115, 185),
+                OcrTextBox("Warehouse", 350, 100, 550, 140),
+                OcrTextBox("Level 12", 365, 152, 445, 185),
+                OcrTextBox("Barracks", 730, 100, 870, 140),
+                OcrTextBox("Level 10", 745, 152, 815, 185)
+            ),
+            imageWidth = 1000,
+            imageHeight = 800
+        )
+
+        assertEquals(3, result.buildingLevels.size)
+        assertEquals("Niv. 6", result.buildingLevels.single { it.id == "kitchen" }.niveau)
+        assertEquals("Niv. 12", result.buildingLevels.single { it.id == "warehouse" }.niveau)
+        assertEquals("Niv. 10", result.buildingLevels.single { it.id == "barracks" }.niveau)
+    }
+
+    @Test
     fun refusesBuildingLevelWhenTwoPanelsHaveNearlyEqualCoordinateScores() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "Kitchen\nLevel 6\nWarehouse",
