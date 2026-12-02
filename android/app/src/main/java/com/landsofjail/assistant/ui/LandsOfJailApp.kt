@@ -5960,7 +5960,7 @@ private fun ResourcesScreen(
                                     val now = Instant.now().toString()
                                     val normalizedName = robotName.trim()
                                     val robotIdentity = canonicalRobotIdentity(normalizedName)
-                                    val previous = robots.firstOrNull { canonicalRobotIdentity(it.nom) == robotIdentity }
+                                    val previous = findRobotIdentityMatch(robots, normalizedName)
                                     val fieldsToCheck = when {
                                         previous == null -> setOf("niveau", "rarete", "bonus", "competences", "puissance")
                                         previous.incertain && previous.champsIncertains.isEmpty() ->
