@@ -600,7 +600,7 @@ class RobotOcrBoundaryTest {
             "核心技能锁定",
             "コアスキル ロック中",
             "코어 스킬 잠김",
-            "Abilità del nucleo Locked"
+            "Abilità del nucleo Bloccata"
         )
 
         lockedLabels.forEach { label ->
