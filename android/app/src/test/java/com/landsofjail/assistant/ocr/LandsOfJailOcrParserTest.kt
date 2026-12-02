@@ -2849,7 +2849,7 @@ Potential Coil x 8"""
     @Test
     fun keepsHeadquartersAndNearbyBuildingLevelsSeparateWithOcrCoordinates() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Warden's Office\\nLevel 18\\nKitchen\\nLevel 6",
+            rawText = "Power: 8.6M\nWarden's Office\nLevel 18\nKitchen\nLevel 6",
             textBoxes = listOf(
                 OcrTextBox("Warden's Office", 40, 100, 220, 140),
                 OcrTextBox("Level 18", 55, 152, 125, 185),
