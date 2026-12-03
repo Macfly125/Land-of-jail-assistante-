@@ -3014,4 +3014,23 @@ Potential Coil x 8"""
     }
 
 
+    @Test
+    fun keepsRussianForticladLabLevelSeparateFromHeadquartersLevel() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Мощь: 8.6M\\nОфис начальника\\nУровень 18\\nЛаборатория Forticlad\\nУровень 6"
+        )
+
+        assertEquals(
+            "Le niveau du QG russe doit rester attaché au Bureau du directeur",
+            "Niv. 18",
+            result.power?.niveauPrisonOuQG
+        )
+        assertEquals(
+            "Le niveau du laboratoire Forticlad ne doit pas remplacer celui du QG",
+            "Niv. 6",
+            result.power?.niveauLaboratoireForticlad
+        )
+    }
+
+
 }
