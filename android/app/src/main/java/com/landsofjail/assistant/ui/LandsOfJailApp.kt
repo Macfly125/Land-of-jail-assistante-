@@ -361,29 +361,29 @@ private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, e
     static[fr]?.let { return it }
 
     val prefixes = listOf(
-        Triple("Impossible d'ouvrir ce profil : ", "Dieses Profil kann nicht geöffnet werden: ", "Bu profil açılamıyor: ", "无法打开此档案："),
-        Triple("Synchronisation interrompue : ", "Synchronisierung unterbrochen: ", "Senkronizasyon kesildi: ", "同步中断："),
-        Triple("Suppression impossible : ", "Löschen nicht möglich: ", "Silme başarısız: ", "无法删除："),
-        Triple("• Prochain objectif bâtiment : niveau ", "• Nächstes Gebäudeziel: Stufe ", "• Sonraki bina hedefi: seviye ", "• 下一个建筑目标：等级 "),
-        Triple("Prérequis : ", "Voraussetzungen: ", "Ön koşullar: ", "前置条件："),
-        Triple("• Données de prérequis manquantes pour le niveau ", "• Fehlende Voraussetzungdaten für Stufe ", "• Seviye için eksik ön koşul verileri ", "• 缺少该等级的前置条件数据："),
-        Triple("• Héros à compléter : ", "• Zu vervollständigende Helden: ", "• Tamamlanacak kahramanlar: ", "• 需要培养的英雄："),
-        Triple("Incertain : ", "Unsicher: ", "Belirsiz: ", "不确定："),
-        Triple("Bonus : ", "Bonus: ", "Bonus: ", "加成："),
-        Triple("Compétences : ", "Fähigkeiten: ", "Yetenekler: ", "技能："),
-        Triple("Manquants : ", "Fehlend: ", "Eksik: ", "缺少："),
-        Triple("Coût : ", "Kosten: ", "Maliyet: ", "消耗："),
-        Triple("Requis : ", "Benötigt: ", "Gerekli: ", "需要："),
-        Triple("Rôle : ", "Rolle: ", "Rol: ", "角色："),
-        Triple("Connecté avec : ", "Angemeldet als: ", "Bağlı hesap: ", "登录账号：")
+        listOf("Impossible d'ouvrir ce profil : ", "Dieses Profil kann nicht geöffnet werden: ", "Bu profil açılamıyor: ", "无法打开此档案："),
+        listOf("Synchronisation interrompue : ", "Synchronisierung unterbrochen: ", "Senkronizasyon kesildi: ", "同步中断："),
+        listOf("Suppression impossible : ", "Löschen nicht möglich: ", "Silme başarısız: ", "无法删除："),
+        listOf("• Prochain objectif bâtiment : niveau ", "• Nächstes Gebäudeziel: Stufe ", "• Sonraki bina hedefi: seviye ", "• 下一个建筑目标：等级 "),
+        listOf("Prérequis : ", "Voraussetzungen: ", "Ön koşullar: ", "前置条件："),
+        listOf("• Données de prérequis manquantes pour le niveau ", "• Fehlende Voraussetzungdaten für Stufe ", "• Seviye için eksik ön koşul verileri ", "• 缺少该等级的前置条件数据："),
+        listOf("• Héros à compléter : ", "• Zu vervollständigende Helden: ", "• Tamamlanacak kahramanlar: ", "• 需要培养的英雄："),
+        listOf("Incertain : ", "Unsicher: ", "Belirsiz: ", "不确定："),
+        listOf("Bonus : ", "Bonus: ", "Bonus: ", "加成："),
+        listOf("Compétences : ", "Fähigkeiten: ", "Yetenekler: ", "技能："),
+        listOf("Manquants : ", "Fehlend: ", "Eksik: ", "缺少："),
+        listOf("Coût : ", "Kosten: ", "Maliyet: ", "消耗："),
+        listOf("Requis : ", "Benötigt: ", "Gerekli: ", "需要："),
+        listOf("Rôle : ", "Rolle: ", "Rol: ", "角色："),
+        listOf("Connecté avec : ", "Angemeldet als: ", "Bağlı hesap: ", "登录账号：")
     )
-    prefixes.firstOrNull { fr.startsWith(it.first) }?.let {
+    prefixes.firstOrNull { fr.startsWith(it[0]) }?.let {
         val translatedPrefix = when {
-            german -> it.second
-            chinese -> it.fourth
-            else -> it.third
+            german -> it[1]
+            chinese -> it[3]
+            else -> it[2]
         }
-        return translatedPrefix + fr.removePrefix(it.first)
+        return translatedPrefix + fr.removePrefix(it[0])
     }
     return en
 }
