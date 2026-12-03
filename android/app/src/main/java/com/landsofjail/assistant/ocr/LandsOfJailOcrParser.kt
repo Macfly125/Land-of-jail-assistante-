@@ -716,7 +716,13 @@ object LandsOfJailOcrParser {
                         }
                     }
                     val nextBuildingPanelIndex = (index + 1 until boundaryScanEnd).firstOrNull { candidateIndex ->
-                        buildingPanelLabelRegex.containsMatchIn(lines[candidateIndex])
+                        // ML Kit peut découper un titre de bâtiment sur deux lignes OCR.
+                        // Tester aussi la paire adjacente évite que ses statistiques
+                        // soient absorbées par la fiche robot qui la précède.
+                        val currentBuildingLine = lines[candidateIndex]
+                        val followingBuildingLine = lines.getOrNull(candidateIndex + 1).orEmpty()
+                        buildingPanelLabelRegex.containsMatchIn(currentBuildingLine) ||
+                            buildingPanelLabelRegex.containsMatchIn("${currentBuildingLine} ${followingBuildingLine}")
                     }
                     // Ne jamais emprunter un niveau de bâtiment ou les détails du robot suivant.
                     val contextEnd = listOfNotNull(nextRobotIndex, nextBuildingPanelIndex).minOrNull() ?: contextLimit
