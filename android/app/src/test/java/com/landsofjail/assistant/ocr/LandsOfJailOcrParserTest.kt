@@ -176,7 +176,7 @@ class LandsOfJailOcrParserTest {
     @Test
     fun recognizesItalianPlayerProfilePowerWithPluralEliminazioniLabel() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "ID: 1046814571\\n504.5M\\nEliminazioni · 2M\\nAlleanza: YRo\\nServer: 311",
+            "ID: 1046814571\n504.5M\nEliminazioni · 2M\nAlleanza: YRo\nServer: 311",
             textBoxes = listOf(
                 OcrTextBox("ID: 1046814571", 430, 970, 690, 1010),
                 OcrTextBox("504.5M", 490, 1030, 675, 1080),
@@ -2016,8 +2016,8 @@ Potential Coil x 8"""
     @Test
     fun extractsFrenchWardenOfficeLevelInCommonGameLayouts() {
         val samples = listOf(
-            "Bureau du directeur\\nNiveau 18" to "Niv. 18",
-            "Bureau du directeur\\nNiv. 19" to "Niv. 19",
+            "Bureau du directeur\nNiveau 18" to "Niv. 18",
+            "Bureau du directeur\nNiv. 19" to "Niv. 19",
             "Bureau du directeur Niveau 20" to "Niv. 20",
             "Niveau 21 Bureau du directeur" to "Niv. 21",
             "QG Niveau 22" to "Niv. 22",
@@ -2815,7 +2815,7 @@ Potential Coil x 8"""
         } + OcrTextBox("128,792", 515, 80, 637, 122)
 
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = values.joinToString("\\n") + "\\n128,792",
+            rawText = values.joinToString("\n") + "\n128,792",
             textBoxes = boxes,
             imageWidth = 691,
             imageHeight = 1536
@@ -2850,7 +2850,7 @@ Potential Coil x 8"""
         )
 
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = (values + listOf("128,792", "509 256 511", "VIP8")).joinToString("\\n"),
+            rawText = (values + listOf("128,792", "509 256 511", "VIP8")).joinToString("\n"),
             textBoxes = boxes,
             imageWidth = 691,
             imageHeight = 1536,
@@ -2870,7 +2870,7 @@ Potential Coil x 8"""
     @Test
     fun doesNotAttachBuildingLevelWhenItIsTooFarBelowItsTitle() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Kitchen\\nLevel 6",
+            rawText = "Kitchen\nLevel 6",
             textBoxes = listOf(
                 OcrTextBox("Kitchen", 50, 100, 190, 140),
                 OcrTextBox("Level 6", 60, 400, 150, 435)
@@ -2942,8 +2942,8 @@ Potential Coil x 8"""
     @Test
     fun recognizesRussianHeadquartersLevelWithLocalizedLabelAndLevel() {
         val samples = listOf(
-            "Мощь: 8.6M\\nОфис начальника\\nУровень 18",
-            "Мощь: 8.6M\\nУровень 18 Офис начальника"
+            "Мощь: 8.6M\nОфис начальника\nУровень 18",
+            "Мощь: 8.6M\nУровень 18 Офис начальника"
         )
 
         samples.forEach { sample ->
