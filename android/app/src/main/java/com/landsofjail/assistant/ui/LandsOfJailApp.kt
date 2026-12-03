@@ -76,7 +76,9 @@ import java.io.ByteArrayOutputStream
 internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: String): String {
     when (language) {
         AppLanguage.FR -> return fr
+        AppLanguage.EN -> return en
         AppLanguage.IT, AppLanguage.RU -> return localizedPriorityDynamicUiText(language, fr, en)
+        AppLanguage.DE, AppLanguage.TR, AppLanguage.ZH -> return localizedSecondaryDynamicUiText(language, fr, en)
         else -> Unit
     }
     val japanese = language == AppLanguage.JA
@@ -313,6 +315,79 @@ private fun localizedPriorityDynamicUiText(language: AppLanguage, fr: String, en
     }
     return fr
 }
+
+private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, en: String): String {
+    val german = language == AppLanguage.DE
+    val chinese = language == AppLanguage.ZH
+    fun tr(de: String, tr: String, zh: String) = when {
+        german -> de
+        chinese -> zh
+        else -> tr
+    }
+
+    Regex("""^Niveau (\\d+)$""").matchEntire(fr)?.let {
+        return tr("Stufe ${it.groupValues[1]}", "Seviye ${it.groupValues[1]}", "等级 ${it.groupValues[1]}")
+    }
+    Regex("""^Niv\\. (\\d+)$""").matchEntire(fr)?.let {
+        return tr("Stufe ${it.groupValues[1]}", "Seviye ${it.groupValues[1]}", "等级 ${it.groupValues[1]}")
+    }
+    Regex("""^Puissance ([0-9., '\\u00A0\\u202F]+)$""").matchEntire(fr)?.let {
+        return tr("Kampfkraft ${it.groupValues[1]}", "Güç ${it.groupValues[1]}", "战力 ${it.groupValues[1]}")
+    }
+    Regex("""^File terminée \\(100 %\\) : (\\d+) capture\\(s\\) analysée\\(s\\)$""").matchEntire(fr)?.let {
+        val count = it.groupValues[1]
+        return tr("Warteschlange abgeschlossen (100 %): $count Aufnahmen analysiert",
+            "Kuyruk tamamlandı (%100): $count ekran görüntüsü analiz edildi",
+            "队列已完成（100%）：已分析 $count 张截图")
+    }
+    Regex("""^Capture analysée 100 % \\((\\d+) héros, (\\d+) robot\\(s\\), (\\d+) ressource\\(s\\)\\)$""").matchEntire(fr)?.let {
+        val heroes = it.groupValues[1]
+        val robots = it.groupValues[2]
+        val resources = it.groupValues[3]
+        return tr("Aufnahme zu 100 % analysiert ($heroes Helden, $robots Roboter, $resources Ressourcen)",
+            "Ekran görüntüsü %100 analiz edildi ($heroes kahraman, $robots robot, $resources kaynak)",
+            "截图分析完成（英雄 $heroes 名、机器人 $robots 个、资源 $resources 种）")
+    }
+    Regex("""^Confirmation enregistrée : (\\d+)/5\\.$""").matchEntire(fr)?.let {
+        return tr("Bestätigung gespeichert: ${it.groupValues[1]}/5.",
+            "Onay kaydedildi: ${it.groupValues[1]}/5.",
+            "确认已保存：${it.groupValues[1]}/5。")
+    }
+    val static = mapOf(
+        "Niveau du QG / prison à mesurer" to tr("HQ-/Gefängnisstufe wird ermittelt", "Karargâh / hapishane seviyesi ölçülecek", "测量总部／监狱等级"),
+        "Coûts / prérequis estimés : à confirmer dans le jeu." to tr("Geschätzte Kosten / Voraussetzungen: im Spiel bestätigen.", "Tahmini maliyetler / ön koşullar: oyunda doğrulayın.", "预计消耗／前置条件：请在游戏中确认。"),
+        "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to tr("• Gebäudeziel: derzeit dokumentierte Höchststufe (30).", "• Bina hedefi: şu anda kaynaklarda belirtilen en yüksek seviye (30).", "• 建筑目标：目前资料记载的最高等级（30）。")
+    )
+    static[fr]?.let { return it }
+
+    val prefixes = listOf(
+        Triple("Impossible d'ouvrir ce profil : ", "Dieses Profil kann nicht geöffnet werden: ", "Bu profil açılamıyor: ", "无法打开此档案："),
+        Triple("Synchronisation interrompue : ", "Synchronisierung unterbrochen: ", "Senkronizasyon kesildi: ", "同步中断："),
+        Triple("Suppression impossible : ", "Löschen nicht möglich: ", "Silme başarısız: ", "无法删除："),
+        Triple("• Prochain objectif bâtiment : niveau ", "• Nächstes Gebäudeziel: Stufe ", "• Sonraki bina hedefi: seviye ", "• 下一个建筑目标：等级 "),
+        Triple("Prérequis : ", "Voraussetzungen: ", "Ön koşullar: ", "前置条件："),
+        Triple("• Données de prérequis manquantes pour le niveau ", "• Fehlende Voraussetzungdaten für Stufe ", "• Seviye için eksik ön koşul verileri ", "• 缺少该等级的前置条件数据："),
+        Triple("• Héros à compléter : ", "• Zu vervollständigende Helden: ", "• Tamamlanacak kahramanlar: ", "• 需要培养的英雄："),
+        Triple("Incertain : ", "Unsicher: ", "Belirsiz: ", "不确定："),
+        Triple("Bonus : ", "Bonus: ", "Bonus: ", "加成："),
+        Triple("Compétences : ", "Fähigkeiten: ", "Yetenekler: ", "技能："),
+        Triple("Manquants : ", "Fehlend: ", "Eksik: ", "缺少："),
+        Triple("Coût : ", "Kosten: ", "Maliyet: ", "消耗："),
+        Triple("Requis : ", "Benötigt: ", "Gerekli: ", "需要："),
+        Triple("Rôle : ", "Rolle: ", "Rol: ", "角色："),
+        Triple("Connecté avec : ", "Angemeldet als: ", "Bağlı hesap: ", "登录账号：")
+    )
+    prefixes.firstOrNull { fr.startsWith(it.first) }?.let {
+        val translatedPrefix = when {
+            german -> it.second
+            chinese -> it.fourth
+            else -> it.third
+        }
+        return translatedPrefix + fr.removePrefix(it.first)
+    }
+    return en
+}
+
 internal fun localizedUiText(
     language: AppLanguage,
     fr: String,
