@@ -377,4 +377,24 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("이 코드로 가입", localizedAppText("Rejoindre avec ce code", ko))
     }
 
+    @Test
+    fun japaneseAndKoreanOnboardingAndCaptureSettingsAreLocalized() {
+        val ja = com.landsofjail.assistant.model.AppLanguage.JA
+        val ko = com.landsofjail.assistant.model.AppLanguage.KO
+        assertEquals("キャプチャ設定", localizedAppText("Réglages capture", ja))
+        assertEquals("캡처 설정", localizedAppText("Réglages capture", ko))
+        assertEquals("ようこそ · プレイヤー登録", localizedAppText("Bienvenue · Inscription joueur", ja))
+        assertEquals("환영합니다 · 플레이어 등록", localizedAppText("Bienvenue · Inscription joueur", ko))
+        assertEquals("ゲーム内プレイヤー名", localizedAppText("Pseudo dans le jeu", ja))
+        assertEquals("게임 내 닉네임", localizedAppText("Pseudo dans le jeu", ko))
+        assertEquals("サーバー（例：311）", localizedAppText("Serveur (ex. 311)", ja))
+        assertEquals("서버(예: 311)", localizedAppText("Serveur (ex. 311)", ko))
+        assertEquals("同盟の略称／タグ", localizedAppText("Initiales / tag de l'alliance", ja))
+        assertEquals("동맹 약칭 / 태그", localizedAppText("Initiales / tag de l'alliance", ko))
+        assertEquals("保存して続行", localizedAppText("Enregistrer et continuer", ja))
+        assertEquals("저장 후 계속", localizedAppText("Enregistrer et continuer", ko))
+        assertEquals("使用状況へのアクセスを許可", localizedAppText("Autoriser Statistiques d'utilisation", ja))
+        assertEquals("사용 정보 액세스 허용", localizedAppText("Autoriser Statistiques d'utilisation", ko))
+    }
+
 }
