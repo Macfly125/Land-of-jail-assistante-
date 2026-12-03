@@ -1282,6 +1282,7 @@ internal fun localizedAppText(source: String, language: AppLanguage): String {
         "Actualiser le lien cloud après connexion" to listOf("Actualiser le lien cloud après connexion", "Refresh cloud link after signing in", "Cloud-Verknüpfung nach der Anmeldung aktualisieren", "Giriş yaptıktan sonra bulut bağlantısını yenile", "Обновить связь с облаком после входа", "登录后刷新云端关联", "Aggiorna il collegamento cloud dopo l'accesso"),
     )
     var translated = dictionary[source]?.getOrNull(index)
+        ?: dictionary[source]?.getOrNull(1)
         ?: source
     val fragments = when (language) {
         AppLanguage.FR -> emptyMap()
