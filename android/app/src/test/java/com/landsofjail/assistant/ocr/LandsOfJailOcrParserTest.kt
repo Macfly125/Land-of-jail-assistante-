@@ -3056,7 +3056,7 @@ Potential Coil x 8"""
     @Test
     fun recognizesAbbreviatedRussianBuildingLevelWithoutGeometry() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Кухня\\nУр. 6"
+            "Кухня\nУр. 6"
         )
 
         assertEquals(1, result.buildingLevels.size)
