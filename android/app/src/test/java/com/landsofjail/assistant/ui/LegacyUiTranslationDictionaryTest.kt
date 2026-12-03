@@ -48,7 +48,8 @@ class LegacyUiTranslationDictionaryTest {
             "RU" to "AppLanguage.RU -> mapOf(",
             "ZH" to "AppLanguage.ZH -> mapOf(",
             "IT" to "AppLanguage.IT -> mapOf(",
-            "JA/KO" to "AppLanguage.JA, AppLanguage.KO -> mapOf("
+            "JA" to "AppLanguage.JA -> mapOf(",
+            "KO" to "AppLanguage.KO -> mapOf("
         ).forEach { (language, marker) ->
             val start = source.indexOf(marker, fragmentsStart)
             assertTrue("$language fragment map must exist", start >= 0)
@@ -354,6 +355,26 @@ class LegacyUiTranslationDictionaryTest {
         assertEquals("Iperlega", localizedResourceName(it, "Hyperalloy"))
         assertEquals("Гиперсплав", localizedResourceName(ru, "Hyperalloy"))
         assertEquals("Iperlega", localizedResourceName(it, "Hyperalliage"))
+    }
+
+
+    @Test
+    fun japaneseAndKoreanDynamicFragmentsAreNativeRatherThanEnglish() {
+        val ja = com.landsofjail.assistant.model.AppLanguage.JA
+        val ko = com.landsofjail.assistant.model.AppLanguage.KO
+
+        assertEquals("追跡中のヒーロー： Ada", localizedAppText("Héros suivis : Ada", ja))
+        assertEquals("추적 중인 영웅: Ada", localizedAppText("Héros suivis : Ada", ko))
+        assertEquals("資源： Food", localizedAppText("Ressources : Food", ja))
+        assertEquals("자원: Food", localizedAppText("Ressources : Food", ko))
+        assertEquals("現在の戦力： 8M", localizedAppText("Puissance actuelle : 8M", ja))
+        assertEquals("현재 전투력: 8M", localizedAppText("Puissance actuelle : 8M", ko))
+        assertEquals("装備", localizedAppText("Équipement", ja))
+        assertEquals("장비", localizedAppText("Équipement", ko))
+        assertEquals("更新中…", localizedAppText("Mise à jour…", ja))
+        assertEquals("업데이트 중…", localizedAppText("Mise à jour…", ko))
+        assertEquals("このコードで参加", localizedAppText("Rejoindre avec ce code", ja))
+        assertEquals("이 코드로 가입", localizedAppText("Rejoindre avec ce code", ko))
     }
 
 }
