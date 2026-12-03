@@ -448,7 +448,7 @@ class RobotOcrBoundaryTest {
             "Warehouse", "Entrepôt", "Barracks", "Caserne",
             "Medical Station", "Infirmary", "Command Center",
             "Gate", "Warden's Office", "Bureau du directeur",
-            "Yard", "Cell", "Comms", "Robot Center"
+            "Yard", "Cell", "Comms", "Robot Center", "Центр роботов", "Завод"
         )
 
         buildingTitles.forEach { buildingTitle ->
