@@ -325,22 +325,22 @@ private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, e
         else -> tr
     }
 
-    Regex("""^Niveau (\\d+)$""").matchEntire(fr)?.let {
+    Regex("""^Niveau (\d+)$""").matchEntire(fr)?.let {
         return tr("Stufe ${it.groupValues[1]}", "Seviye ${it.groupValues[1]}", "等级 ${it.groupValues[1]}")
     }
-    Regex("""^Niv\\. (\\d+)$""").matchEntire(fr)?.let {
+    Regex("""^Niv\. (\d+)$""").matchEntire(fr)?.let {
         return tr("Stufe ${it.groupValues[1]}", "Seviye ${it.groupValues[1]}", "等级 ${it.groupValues[1]}")
     }
-    Regex("""^Puissance ([0-9., '\\u00A0\\u202F]+)$""").matchEntire(fr)?.let {
+    Regex("""^Puissance ([0-9., '\u00A0\u202F]+)$""").matchEntire(fr)?.let {
         return tr("Kampfkraft ${it.groupValues[1]}", "Güç ${it.groupValues[1]}", "战力 ${it.groupValues[1]}")
     }
-    Regex("""^File terminée \\(100 %\\) : (\\d+) capture\\(s\\) analysée\\(s\\)$""").matchEntire(fr)?.let {
+    Regex("""^File terminée \(100 %\) : (\d+) capture\(s\) analysée\(s\)$""").matchEntire(fr)?.let {
         val count = it.groupValues[1]
         return tr("Warteschlange abgeschlossen (100 %): $count Aufnahmen analysiert",
             "Kuyruk tamamlandı (%100): $count ekran görüntüsü analiz edildi",
             "队列已完成（100%）：已分析 $count 张截图")
     }
-    Regex("""^Capture analysée 100 % \\((\\d+) héros, (\\d+) robot\\(s\\), (\\d+) ressource\\(s\\)\\)$""").matchEntire(fr)?.let {
+    Regex("""^Capture analysée 100 % \((\d+) héros, (\d+) robot\(s\), (\d+) ressource\(s\)\)$""").matchEntire(fr)?.let {
         val heroes = it.groupValues[1]
         val robots = it.groupValues[2]
         val resources = it.groupValues[3]
@@ -348,7 +348,7 @@ private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, e
             "Ekran görüntüsü %100 analiz edildi ($heroes kahraman, $robots robot, $resources kaynak)",
             "截图分析完成（英雄 $heroes 名、机器人 $robots 个、资源 $resources 种）")
     }
-    Regex("""^Confirmation enregistrée : (\\d+)/5\\.$""").matchEntire(fr)?.let {
+    Regex("""^Confirmation enregistrée : (\d+)/5\.$""").matchEntire(fr)?.let {
         return tr("Bestätigung gespeichert: ${it.groupValues[1]}/5.",
             "Onay kaydedildi: ${it.groupValues[1]}/5.",
             "确认已保存：${it.groupValues[1]}/5。")
