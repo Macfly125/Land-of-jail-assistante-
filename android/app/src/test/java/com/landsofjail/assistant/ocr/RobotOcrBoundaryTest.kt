@@ -826,6 +826,8 @@ class RobotOcrBoundaryTest {
         val splitBuildingTitles = listOf(
             listOf("Centre", "de", "commandement"),
             listOf("Centro", "di", "comando"),
+            listOf("команд", "ный", "центр"),
+            listOf("ロボ", "ット", "センター"),
             listOf("医", "疗", "站"),
             listOf("지휘", "센", "터")
         )
