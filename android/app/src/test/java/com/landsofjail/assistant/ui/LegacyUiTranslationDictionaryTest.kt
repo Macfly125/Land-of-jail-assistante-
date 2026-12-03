@@ -222,6 +222,27 @@ class LegacyUiTranslationDictionaryTest {
     }
 
     @Test
+    fun germanTurkishAndChineseDynamicMessagesAreLocalized() {
+        val de = com.landsofjail.assistant.model.AppLanguage.DE
+        val tr = com.landsofjail.assistant.model.AppLanguage.TR
+        val zh = com.landsofjail.assistant.model.AppLanguage.ZH
+
+        assertEquals("Stufe 17", localizedDynamicUiText(de, "Niveau 17", "Level 17"))
+        assertEquals("Seviye 17", localizedDynamicUiText(tr, "Niveau 17", "Level 17"))
+        assertEquals("等级 17", localizedDynamicUiText(zh, "Niveau 17", "Level 17"))
+        assertEquals("Kampfkraft 125000", localizedDynamicUiText(de, "Puissance 125000", "Power 125000"))
+        assertEquals("Güç 125000", localizedDynamicUiText(tr, "Puissance 125000", "Power 125000"))
+        assertEquals("战力 125000", localizedDynamicUiText(zh, "Puissance 125000", "Power 125000"))
+        assertEquals("Bestätigung gespeichert: 3/5.", localizedDynamicUiText(de, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
+        assertEquals("Onay kaydedildi: 3/5.", localizedDynamicUiText(tr, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
+        assertEquals("确认已保存：3/5。", localizedDynamicUiText(zh, "Confirmation enregistrée : 3/5.", "Confirmation saved: 3/5."))
+        assertEquals("Angemeldet als: player@example.com", localizedDynamicUiText(de, "Connecté avec : player@example.com", "Signed in: player@example.com"))
+        assertEquals("Bağlı hesap: player@example.com", localizedDynamicUiText(tr, "Connecté avec : player@example.com", "Signed in: player@example.com"))
+        assertEquals("登录账号：player@example.com", localizedDynamicUiText(zh, "Connecté avec : player@example.com", "Signed in: player@example.com"))
+        assertEquals("Level 17", localizedDynamicUiText(com.landsofjail.assistant.model.AppLanguage.EN, "Niveau 17", "Level 17"))
+    }
+
+    @Test
     fun japaneseAndKoreanUiDictionaryDuplicatesNeverConflict() {
         val source = sourceText()
         val functionStart = source.indexOf("internal fun localizedUiText(")
