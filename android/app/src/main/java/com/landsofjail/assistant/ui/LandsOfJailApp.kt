@@ -383,7 +383,35 @@ private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, e
             chinese -> it[3]
             else -> it[2]
         }
-        return translatedPrefix + fr.removePrefix(it[0])
+        var suffix = fr.removePrefix(it[0])
+        val replacements = when {
+            german -> listOf(
+                "robots" to "Roboter", "robot" to "Roboter", "héros" to "Helden",
+                "Héros" to "Helden", "bâtiment" to "Gebäude", "niveau" to "Stufe",
+                "attaque" to "Angriff", "dégâts" to "Schaden", "fragments" to "Fragmente",
+                "puces" to "Chips", "ressources" to "Ressourcen", "ressource" to "Ressource",
+                "Manquantes" to "Fehlend", "Manquants" to "Fehlend", "Manquant" to "Fehlend",
+                "QG" to "Hauptquartier"
+            )
+            chinese -> listOf(
+                "robots" to "机器人", "robot" to "机器人", "héros" to "英雄",
+                "Héros" to "英雄", "bâtiment" to "建筑", "niveau" to "等级",
+                "attaque" to "攻击", "dégâts" to "伤害", "fragments" to "碎片",
+                "puces" to "芯片", "ressources" to "资源", "ressource" to "资源",
+                "Manquantes" to "缺少", "Manquants" to "缺少", "Manquant" to "缺少",
+                "QG" to "总部"
+            )
+            else -> listOf(
+                "robots" to "robotlar", "robot" to "robot", "héros" to "kahramanlar",
+                "Héros" to "Kahramanlar", "bâtiment" to "bina", "niveau" to "seviye",
+                "attaque" to "saldırı", "dégâts" to "hasar", "fragments" to "parçalar",
+                "puces" to "çipler", "ressources" to "kaynaklar", "ressource" to "kaynak",
+                "Manquantes" to "Eksik", "Manquants" to "Eksik", "Manquant" to "Eksik",
+                "QG" to "Karargâh"
+            )
+        }
+        replacements.forEach { (source, target) -> suffix = suffix.replace(source, target) }
+        return translatedPrefix + suffix
     }
     return en
 }
