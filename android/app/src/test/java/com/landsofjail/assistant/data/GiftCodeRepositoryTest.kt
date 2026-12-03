@@ -378,6 +378,14 @@ class GiftCodeRepositoryTest {
         assertEquals("30/11/2026", GiftCodeRepository.parsePublishedExpiryDate(
             gaming.getValue("4AWwVMpUETEgzM").second
         ))
+        assertEquals(
+            "30/11/2026",
+            GiftCodeRepository.parsePublishedExpiryDate("4AWwVMpUETEgzM — Free Rewards (Valid till November 30, 2026)")
+        )
+        assertEquals(
+            "02/11/2026",
+            GiftCodeRepository.parsePublishedExpiryDate("VUBhpc4ec7cNwP — Expires: November 2, 2026")
+        )
     }
 
 }
