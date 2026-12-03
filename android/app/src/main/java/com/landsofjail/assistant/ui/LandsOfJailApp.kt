@@ -1127,7 +1127,8 @@ internal fun localizedAppText(source: String, language: AppLanguage): String {
     val index = when (language) {
         AppLanguage.FR -> 0
         AppLanguage.EN -> 1
-        AppLanguage.JA, AppLanguage.KO -> 1
+        AppLanguage.JA -> 7
+        AppLanguage.KO -> 8
         AppLanguage.DE -> 2
         AppLanguage.TR -> 3
         AppLanguage.RU -> 4
@@ -1137,9 +1138,9 @@ internal fun localizedAppText(source: String, language: AppLanguage): String {
     val dictionary = mapOf(
         "Annuler" to listOf("Annuler", "Cancel", "Abbrechen", "İptal", "Отмена", "取消", "Annulla"),
         "Synchronisation terminée. Aucune sauvegarde distante n’a été supprimée." to listOf("Synchronisation terminée. Aucune sauvegarde distante n’a été supprimée.", "Sync complete. No remote backup was deleted.", "Synchronisierung abgeschlossen. Kein Remote-Backup wurde gelöscht.", "Senkronizasyon tamamlandı. Hiçbir uzak yedek silinmedi.", "Синхронизация завершена. Ни одна удалённая резервная копия не удалена.", "同步完成。没有删除任何远程备份。", "Sincronizzazione completata. Nessun backup remoto è stato eliminato."),
-        "Réglages capture" to listOf("Réglages capture", "Capture settings", "Aufnahmeeinstellungen", "Yakalama ayarları", "Настройки захвата", "捕获设置", "Impostazioni di acquisizione"),
-        "Synchronisation…" to listOf("Synchronisation…", "Syncing…", "Synchronisierung…", "Eşitleniyor…", "Синхронизация…", "正在同步…", "Sincronizzazione…"),
-        "Synchroniser avec le cloud" to listOf("Synchroniser avec le cloud", "Sync with cloud", "Mit der Cloud synchronisieren", "Bulutla eşitle", "Синхронизировать с облаком", "与云端同步", "Sincronizza con il cloud"),
+        "Réglages capture" to listOf("Réglages capture", "Capture settings", "Aufnahmeeinstellungen", "Yakalama ayarları", "Настройки захвата", "捕获设置", "Impostazioni di acquisizione", "キャプチャ設定", "캡처 설정"),
+        "Synchronisation…" to listOf("Synchronisation…", "Syncing…", "Synchronisierung…", "Eşitleniyor…", "Синхронизация…", "正在同步…", "Sincronizzazione…", "同期中…", "동기화 중…"),
+        "Synchroniser avec le cloud" to listOf("Synchroniser avec le cloud", "Sync with cloud", "Mit der Cloud synchronisieren", "Bulutla eşitle", "Синхронизировать с облаком", "与云端同步", "Sincronizza con il cloud", "クラウドと同期", "클라우드와 동기화"),
         "Masquer la fiche" to listOf("Masquer la fiche", "Hide profile", "Profil ausblenden", "Profili gizle", "Скрыть профиль", "隐藏档案", "Nascondi scheda"),
         "Fiche complète" to listOf("Fiche complète", "Full profile", "Vollständiges Profil", "Tam profil", "Полный профиль", "完整档案", "Scheda completa"),
         "Voir la fiche complète" to listOf("Voir la fiche complète", "View full profile", "Vollständiges Profil anzeigen", "Tam profili görüntüle", "Посмотреть полный профиль", "查看完整档案", "Visualizza la scheda completa"),
@@ -1154,16 +1155,16 @@ internal fun localizedAppText(source: String, language: AppLanguage): String {
         "S’inscrire" to listOf("S’inscrire", "Sign up", "Registrieren", "Kaydol", "Зарегистрироваться", "注册", "Registrati"),
         "Se connecter" to listOf("Se connecter", "Sign in", "Anmelden", "Giriş yap", "Войти", "登录", "Accedi"),
         "Fermer la file (100 %)" to listOf("Fermer la file (100 %)", "Close queue (100%)", "Warteschlange schließen (100 %)", "Kuyruğu kapat (%100)", "Закрыть очередь (100 %)", "关闭队列（100%）", "Chiudi la coda (100%)"),
-        "Bienvenue · Inscription joueur" to listOf("Bienvenue · Inscription joueur", "Welcome · Player registration", "Willkommen · Spielerregistrierung", "Hoş geldiniz · Oyuncu kaydı", "Добро пожаловать · Регистрация игрока", "欢迎 · 玩家注册", "Benvenuto · Registrazione giocatore"),
+        "Bienvenue · Inscription joueur" to listOf("Bienvenue · Inscription joueur", "Welcome · Player registration", "Willkommen · Spielerregistrierung", "Hoş geldiniz · Oyuncu kaydı", "Добро пожаловать · Регистрация игрока", "欢迎 · 玩家注册", "Benvenuto · Registrazione giocatore", "ようこそ · プレイヤー登録", "환영합니다 · 플레이어 등록"),
         "Renseigne ton identité dans Land of Jail. Ces informations seront enregistrées sur cet appareil et pourront être transmises aux officiers de ton alliance après connexion." to listOf("Renseigne ton identité dans Land of Jail. Ces informations seront enregistrées sur cet appareil et pourront être transmises aux officiers de ton alliance après connexion.", "Enter your Land of Jail identity. This information is saved on this device and can be shared with your alliance officers after you sign in.", "Gib deine Land-of-Jail-Spielerdaten ein. Diese Informationen werden auf diesem Gerät gespeichert und können nach der Anmeldung an deine Allianz-Offiziere weitergegeben werden.", "Land of Jail oyuncu bilgilerini gir. Bu bilgiler cihazda saklanır ve giriş yaptıktan sonra ittifak yetkilileriyle paylaşılabilir.", "Укажите данные игрока Land of Jail. Они сохранятся на устройстве и после входа могут быть переданы офицерам альянса.", "填写你的 Land of Jail 玩家信息。这些信息会保存在此设备上，登录后可分享给联盟官员。", "Inserisci la tua identità in Land of Jail. Queste informazioni saranno salvate su questo dispositivo e potranno essere condivise con gli ufficiali della tua alleanza dopo l'accesso."),
-        "Pseudo dans le jeu" to listOf("Pseudo dans le jeu", "In-game name", "Spielername im Spiel", "Oyun içi ad", "Игровое имя", "游戏昵称", "Nome giocatore"),
-        "Serveur (ex. 311)" to listOf("Serveur (ex. 311)", "Server (e.g. 311)", "Server (z. B. 311)", "Sunucu (örn. 311)", "Сервер (например, 311)", "服务器（例如 311）", "Server (es. 311)"),
-        "Initiales / tag de l'alliance" to listOf("Initiales / tag de l'alliance", "Alliance initials / tag", "Allianz-Kürzel / Tag", "İttifak baş harfleri / etiketi", "Аббревиатура / тег альянса", "联盟缩写 / 标签", "Iniziali / tag dell'alleanza"),
-        "Ton rang déclaré" to listOf("Ton rang déclaré", "Your declared rank", "Dein angegebener Rang", "Belirttiğin rütbe", "Указанный ранг", "你填写的职位", "Il tuo grado dichiarato"),
-        "Enregistrer et continuer" to listOf("Enregistrer et continuer", "Save and continue", "Speichern und fortfahren", "Kaydet ve devam et", "Сохранить и продолжить", "保存并继续", "Salva e continua"),
-        "Plus tard" to listOf("Plus tard", "Later", "Später", "Daha sonra", "Позже", "稍后", "Più tardi"),
-        "Autoriser Statistiques d'utilisation" to listOf("Autoriser Statistiques d'utilisation", "Allow usage access", "Nutzungszugriff erlauben", "Kullanım erişimine izin ver", "Разрешить доступ к статистике использования", "允许使用情况访问权限", "Consenti accesso ai dati di utilizzo"),
-        "Autoriser affichage par-dessus les applis" to listOf("Autoriser affichage par-dessus les applis", "Allow display over other apps", "Anzeige über anderen Apps erlauben", "Diğer uygulamaların üzerinde gösterime izin ver", "Разрешить отображение поверх других приложений", "允许显示在其他应用上层", "Consenti visualizzazione sopra le altre app"),
+        "Pseudo dans le jeu" to listOf("Pseudo dans le jeu", "In-game name", "Spielername im Spiel", "Oyun içi ad", "Игровое имя", "游戏昵称", "Nome giocatore", "ゲーム内プレイヤー名", "게임 내 닉네임"),
+        "Serveur (ex. 311)" to listOf("Serveur (ex. 311)", "Server (e.g. 311)", "Server (z. B. 311)", "Sunucu (örn. 311)", "Сервер (например, 311)", "服务器（例如 311）", "Server (es. 311)", "サーバー（例：311）", "서버(예: 311)"),
+        "Initiales / tag de l'alliance" to listOf("Initiales / tag de l'alliance", "Alliance initials / tag", "Allianz-Kürzel / Tag", "İttifak baş harfleri / etiketi", "Аббревиатура / тег альянса", "联盟缩写 / 标签", "Iniziali / tag dell'alleanza", "同盟の略称／タグ", "동맹 약칭 / 태그"),
+        "Ton rang déclaré" to listOf("Ton rang déclaré", "Your declared rank", "Dein angegebener Rang", "Belirttiğin rütbe", "Указанный ранг", "你填写的职位", "Il tuo grado dichiarato", "申告するランク", "신고할 직급"),
+        "Enregistrer et continuer" to listOf("Enregistrer et continuer", "Save and continue", "Speichern und fortfahren", "Kaydet ve devam et", "Сохранить и продолжить", "保存并继续", "Salva e continua", "保存して続行", "저장 후 계속"),
+        "Plus tard" to listOf("Plus tard", "Later", "Später", "Daha sonra", "Позже", "稍后", "Più tardi", "後で", "나중에"),
+        "Autoriser Statistiques d'utilisation" to listOf("Autoriser Statistiques d'utilisation", "Allow usage access", "Nutzungszugriff erlauben", "Kullanım erişimine izin ver", "Разрешить доступ к статистике использования", "允许使用情况访问权限", "Consenti accesso ai dati di utilizzo", "使用状況へのアクセスを許可", "사용 정보 액세스 허용"),
+        "Autoriser affichage par-dessus les applis" to listOf("Autoriser affichage par-dessus les applis", "Allow display over other apps", "Anzeige über anderen Apps erlauben", "Diğer uygulamaların üzerinde gösterime izin ver", "Разрешить отображение поверх других приложений", "允许显示在其他应用上层", "Consenti visualizzazione sopra le altre app", "他のアプリの上に表示を許可", "다른 앱 위에 표시 허용"),
         "Héros suivis" to listOf("Héros suivis", "Tracked heroes", "Verfolgte Helden", "Takip edilen kahramanlar", "Отслеживаемые герои", "已跟踪英雄", "Eroi seguiti"),
         "Rôle du joueur" to listOf("Rôle du joueur", "Player role", "Spielerrolle", "Oyuncu rolü", "Роль игрока", "玩家定位", "Ruolo del giocatore"),
         "Rareté lue sur capture" to listOf("Rareté lue sur capture", "Rarity read from screenshot", "Seltenheit aus Screenshot erkannt", "Ekran görüntüsünden okunan nadirlik", "Редкость, распознанная на снимке", "截图识别的稀有度", "Rarità letta dallo screenshot"),
