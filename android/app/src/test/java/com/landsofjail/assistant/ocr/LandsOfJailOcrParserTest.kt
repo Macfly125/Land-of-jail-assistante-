@@ -2427,6 +2427,31 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun associatesBuildingLevelsAcrossTwoRowsAndTwoColumnsOfOcrPanels() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Barracks\\nLevel 10\\nKitchen\\nLevel 6\\nWarehouse\\nLevel 12\\nInfirmary\\nLevel 9",
+            textBoxes = listOf(
+                OcrTextBox("Kitchen", 30, 100, 170, 140),
+                OcrTextBox("Level 6", 45, 152, 115, 185),
+                OcrTextBox("Warehouse", 350, 100, 550, 140),
+                OcrTextBox("Level 12", 365, 152, 445, 185),
+                OcrTextBox("Barracks", 30, 350, 170, 390),
+                OcrTextBox("Level 10", 45, 402, 115, 435),
+                OcrTextBox("Infirmary", 350, 350, 550, 390),
+                OcrTextBox("Level 9", 365, 402, 445, 435)
+            ),
+            imageWidth = 1000,
+            imageHeight = 1000
+        )
+
+        assertEquals(4, result.buildingLevels.size)
+        assertEquals("Niv. 6", result.buildingLevels.single { it.id == "kitchen" }.niveau)
+        assertEquals("Niv. 12", result.buildingLevels.single { it.id == "warehouse" }.niveau)
+        assertEquals("Niv. 10", result.buildingLevels.single { it.id == "barracks" }.niveau)
+        assertEquals("Niv. 9", result.buildingLevels.single { it.id == "infirmary" }.niveau)
+    }
+
+    @Test
     fun refusesBuildingLevelWhenTwoPanelsHaveNearlyEqualCoordinateScores() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "Kitchen\nLevel 6\nWarehouse",
