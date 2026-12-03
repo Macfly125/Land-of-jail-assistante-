@@ -41,8 +41,15 @@ class LegacyUiTranslationDictionaryTest {
         val fragmentsStart = source.indexOf("val fragments = when (language)")
         assertTrue("Dynamic fragment translations must exist", fragmentsStart >= 0)
 
-        listOf("EN", "DE", "TR", "RU", "ZH", "IT", "JA", "KO").forEach { language ->
-            val marker = "AppLanguage.$language -> mapOf("
+        listOf(
+            "EN" to "AppLanguage.EN -> mapOf(",
+            "DE" to "AppLanguage.DE -> mapOf(",
+            "TR" to "AppLanguage.TR -> mapOf(",
+            "RU" to "AppLanguage.RU -> mapOf(",
+            "ZH" to "AppLanguage.ZH -> mapOf(",
+            "IT" to "AppLanguage.IT -> mapOf(",
+            "JA/KO" to "AppLanguage.JA, AppLanguage.KO -> mapOf("
+        ).forEach { (language, marker) ->
             val start = source.indexOf(marker, fragmentsStart)
             assertTrue("$language fragment map must exist", start >= 0)
             val open = source.indexOf("(", start)
