@@ -1375,7 +1375,7 @@ internal fun localizedAppText(source: String, language: AppLanguage): String {
             "Enregistrement impossible." to "保存できませんでした。",
             "Enregistrement…" to "保存中…",
             "Envoyer la réponse" to "返信を送信"
-        ),
+        )
         AppLanguage.KO -> mapOf(
             "Héros suivis :" to "추적 중인 영웅:",
             "Ressources :" to "자원:",
@@ -1660,7 +1660,7 @@ internal fun localizedAppText(source: String, language: AppLanguage): String {
             "Actualiser le lien cloud après connexion" to "ログイン後にクラウド連携を更新",
             "Création…" to "作成中…",
             "Génération…" to "生成中…"
-        ),
+        )
         AppLanguage.KO -> mapOf(
             "Lands of Jail détecté au premier plan." to "Lands of Jail이 전면에서 감지되었습니다.",
             "héros référencés" to "명의 영웅 등록",
