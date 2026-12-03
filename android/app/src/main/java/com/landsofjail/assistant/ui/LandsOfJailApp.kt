@@ -390,6 +390,7 @@ private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, e
                 "Héros" to "Helden", "bâtiment" to "Gebäude", "niveau" to "Stufe",
                 "attaque" to "Angriff", "dégâts" to "Schaden", "fragments" to "Fragmente",
                 "puces" to "Chips", "ressources" to "Ressourcen", "ressource" to "Ressource",
+                "Manquantes :" to "Fehlend:", "Manquants :" to "Fehlend:", "Manquant :" to "Fehlend:",
                 "Manquantes" to "Fehlend", "Manquants" to "Fehlend", "Manquant" to "Fehlend",
                 "QG" to "Hauptquartier"
             )
@@ -398,6 +399,7 @@ private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, e
                 "Héros" to "英雄", "bâtiment" to "建筑", "niveau" to "等级",
                 "attaque" to "攻击", "dégâts" to "伤害", "fragments" to "碎片",
                 "puces" to "芯片", "ressources" to "资源", "ressource" to "资源",
+                "Manquantes :" to "缺少：", "Manquants :" to "缺少：", "Manquant :" to "缺少：",
                 "Manquantes" to "缺少", "Manquants" to "缺少", "Manquant" to "缺少",
                 "QG" to "总部"
             )
@@ -406,6 +408,7 @@ private fun localizedSecondaryDynamicUiText(language: AppLanguage, fr: String, e
                 "Héros" to "Kahramanlar", "bâtiment" to "bina", "niveau" to "seviye",
                 "attaque" to "saldırı", "dégâts" to "hasar", "fragments" to "parçalar",
                 "puces" to "çipler", "ressources" to "kaynaklar", "ressource" to "kaynak",
+                "Manquantes :" to "Eksik:", "Manquants :" to "Eksik:", "Manquant :" to "Eksik:",
                 "Manquantes" to "Eksik", "Manquants" to "Eksik", "Manquant" to "Eksik",
                 "QG" to "Karargâh"
             )
