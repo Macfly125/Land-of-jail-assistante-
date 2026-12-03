@@ -791,7 +791,14 @@ class RobotOcrBoundaryTest {
             "Büro des" to "Direktors",
             "Müdürün" to "Ofisi",
             "Ufficio del" to "direttore",
-            "Forticlad" to "Lab"
+            "Forticlad" to "Lab",
+            "Командный" to "центр",
+            "Офис" to "начальника",
+            "Центр" to "роботов",
+            "机器人" to "中心",
+            "司令" to "部",
+            "ロボット" to "センター",
+            "로봇" to "센터"
         )
 
         splitBuildingTitles.forEach { (firstTitleLine, secondTitleLine) ->
