@@ -3036,7 +3036,7 @@ Potential Coil x 8"""
     @Test
     fun recognizesRussianForticladInlineLevelWhenLevelPrecedesLabel() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            "Мощь: 8.6M\\nУровень 18 Офис начальника\\nУровень 6 Лаборатория Forticlad"
+            "Мощь: 8.6M\nУровень 18 Офис начальника\nУровень 6 Лаборатория Forticlad"
         )
 
         assertEquals(
