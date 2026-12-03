@@ -320,4 +320,13 @@ class GiftCodeRepositoryTest {
         assertFalse(repeated.status == "EXPIRED")
     }
 
+
+    @Test
+    fun automaticRefreshIsThrottledForSixHoursButAllowsFirstOpenAndClockCorrection() {
+        val interval = GiftCodeRepository.AUTO_REFRESH_INTERVAL_MS
+        assertTrue(GiftCodeRepository.shouldAutoRefresh(0L, 1_000L))
+        assertFalse(GiftCodeRepository.shouldAutoRefresh(10_000L, 10_000L + interval - 1L))
+        assertTrue(GiftCodeRepository.shouldAutoRefresh(10_000L, 10_000L + interval))
+        assertTrue(GiftCodeRepository.shouldAutoRefresh(20_000L, 19_000L))
+    }
 }

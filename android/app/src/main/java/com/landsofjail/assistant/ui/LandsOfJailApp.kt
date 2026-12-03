@@ -2685,8 +2685,14 @@ fun LandsOfJailAssistantApp(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) {
-                // Actualisation automatique à chaque ouverture/reprise de l'application.
-                lifecycleOwner.lifecycleScope.launch { refreshGiftCodesSafely() }
+                // Première ouverture puis au maximum une vérification automatique toutes les 6 h.
+                // Le bouton d'actualisation manuelle reste toujours disponible.
+                val now = System.currentTimeMillis()
+                val lastAutoRefresh = giftCodePrefs.getLong("last_auto_refresh_at_ms", 0L)
+                if (GiftCodeRepository.shouldAutoRefresh(lastAutoRefresh, now)) {
+                    giftCodePrefs.edit().putLong("last_auto_refresh_at_ms", now).apply()
+                    lifecycleOwner.lifecycleScope.launch { refreshGiftCodesSafely() }
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

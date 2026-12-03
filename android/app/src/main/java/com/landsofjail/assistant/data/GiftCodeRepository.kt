@@ -34,6 +34,12 @@ data class GiftCodeSnapshot(
 )
 
 object GiftCodeRepository {
+    // Automatic source checks are limited to one attempt every six hours.
+    const val AUTO_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000L
+
+    internal fun shouldAutoRefresh(lastRefreshAtMs: Long, nowMs: Long): Boolean =
+        lastRefreshAtMs <= 0L || nowMs < lastRefreshAtMs || nowMs - lastRefreshAtMs >= AUTO_REFRESH_INTERVAL_MS
+
     const val XLAB_URL = "https://lojxlab.com/promo-codes/"
     const val GUIDE_URL = "https://guideloj.com/fr/codes"
     const val GUIDE_HOME_URL = "https://guideloj.com/fr/home"
