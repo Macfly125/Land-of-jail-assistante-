@@ -2452,6 +2452,32 @@ Potential Coil x 8"""
     }
 
     @Test
+    fun associatesRussianBuildingLevelsAcrossTwoRowsAndTwoColumns() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            rawText = "Казармы\nУровень 10\nКухня\nУровень 6\nСклад\nУровень 12\nМедпункт\nУровень 9",
+            textBoxes = listOf(
+                OcrTextBox("Кухня", 30, 100, 170, 140),
+                OcrTextBox("Уровень 6", 45, 152, 115, 185),
+                OcrTextBox("Склад", 350, 100, 550, 140),
+                OcrTextBox("Уровень 12", 365, 152, 445, 185),
+                OcrTextBox("Казармы", 30, 350, 170, 390),
+                OcrTextBox("Уровень 10", 45, 402, 115, 435),
+                OcrTextBox("Медпункт", 350, 350, 550, 390),
+                OcrTextBox("Уровень 9", 365, 402, 445, 435)
+            ),
+            imageWidth = 1000,
+            imageHeight = 1000
+        )
+
+        assertEquals(4, result.buildingLevels.size)
+        assertEquals("Niv. 6", result.buildingLevels.single { it.id == "kitchen" }.niveau)
+        assertEquals("Niv. 12", result.buildingLevels.single { it.id == "warehouse" }.niveau)
+        assertEquals("Niv. 10", result.buildingLevels.single { it.id == "barracks" }.niveau)
+        assertEquals("Niv. 9", result.buildingLevels.single { it.id == "infirmary" }.niveau)
+        assertNull("Les niveaux de bâtiments russes ne doivent pas devenir le niveau du QG", result.power?.niveauPrisonOuQG)
+    }
+
+    @Test
     fun refusesBuildingLevelWhenTwoPanelsHaveNearlyEqualCoordinateScores() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
             rawText = "Kitchen\nLevel 6\nWarehouse",
