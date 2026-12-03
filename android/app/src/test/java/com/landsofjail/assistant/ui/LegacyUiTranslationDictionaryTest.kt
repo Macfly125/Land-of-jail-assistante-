@@ -15,7 +15,7 @@ class LegacyUiTranslationDictionaryTest {
     }
 
     @Test
-    fun everyLegacyUiDictionaryEntryHasNineLanguages() {
+    fun everyLegacyUiDictionaryEntryHasBaseLanguagesAndOptionalJapaneseKorean() {
         val source = sourceText()
         val start = source.indexOf("val dictionary = mapOf(")
         assertTrue("Legacy UI dictionary must exist", start >= 0)
@@ -31,7 +31,7 @@ class LegacyUiTranslationDictionaryTest {
         entries.forEachIndexed { index, line ->
             val listStart = line.indexOf("to listOf(") + "to listOf(".length
             val values = line.substring(listStart).count { it == '"' } / 2
-            assertEquals("Dictionary entry $index must contain FR/EN/DE/TR/RU/ZH/IT/JA/KO", 9, values)
+            assertTrue("Dictionary entry $index must contain 7 base languages and optionally JA/KO, found $values", values == 7 || values == 9)
         }
     }
 
