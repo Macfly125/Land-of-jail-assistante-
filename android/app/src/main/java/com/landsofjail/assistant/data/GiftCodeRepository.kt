@@ -44,6 +44,8 @@ object GiftCodeRepository {
     const val GUIDE_URL = "https://guideloj.com/fr/codes"
     const val GUIDE_HOME_URL = "https://guideloj.com/fr/home"
     const val ALLIANCE_PORTAL_URL = "https://loj.dookee.ru/en/codes/"
+    const val LOJ_WIKI_URL = "https://lojwiki.com/codes/"
+    const val NINE_TO_FIVE_GAMING_URL = "https://9to5gaming.com/lands-of-jail-codes/"
 
     private val communityListedCodes = listOf(
         "VIP777", "LOJ3648", "LOJNOW", "LOJ1478",
@@ -149,7 +151,11 @@ object GiftCodeRepository {
             "MrGuider" to "https://www.mrguider.org/codes/lands-of-jail-codes/",
             // Independent, frequently compared community catalogue; its entries
             // are still marked unverified until a player redeems them in-game.
-            "Alliance Portal · gift codes" to ALLIANCE_PORTAL_URL
+            "Alliance Portal · gift codes" to ALLIANCE_PORTAL_URL,
+            // These two secondary catalogs are corroboration only; codes found here remain unverified
+            // unless independently confirmed by the game or a trusted in-game redemption report.
+            "LOJ Wiki" to LOJ_WIKI_URL,
+            "9to5Gaming" to NINE_TO_FIVE_GAMING_URL
         )
         val downloaded = coroutineScope {
             sources.map { (sourceName, url) ->
