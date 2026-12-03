@@ -45,4 +45,26 @@ class RussianBuildingAbbreviationOcrTest {
             assertEquals(null, result.power?.niveauPrisonOuQG)
         }
     }
+
+    @Test
+    fun recognizesAbbreviatedRussianLevelsForCommandGateRobotYardCellCommsAndFactory() {
+        val cases = listOf(
+            Triple("Командный центр\\nУр. 15", "command_center", "Niv. 15"),
+            Triple("Ворота\\nУр. 12", "gate", "Niv. 12"),
+            Triple("Центр роботов\\nУр. 10", "robot_center", "Niv. 10"),
+            Triple("Двор\\nУр. 9", "yard", "Niv. 9"),
+            Triple("Камера\\nУр. 8", "cell", "Niv. 8"),
+            Triple("Центр связи\\nУр. 7", "comms", "Niv. 7"),
+            Triple("Завод\\nУр. 6", "factory", "Niv. 6")
+        )
+
+        cases.forEach { (text, buildingId, expectedLevel) ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(text)
+            assertEquals(
+                expectedLevel,
+                result.buildingLevels.singleOrNull { it.id == buildingId }?.niveau
+            )
+            assertEquals(null, result.power?.niveauPrisonOuQG)
+        }
+    }
 }
