@@ -2663,20 +2663,23 @@ fun LandsOfJailAssistantApp(
         giftCodeSnapshot = updated
         giftCodePrefs.edit().putString("snapshot", giftCodeJson.encodeToString(updated)).apply()
     }
-    suspend fun refreshGiftCodesSafely() {
-        if (!giftCodeRefreshMutex.tryLock()) return
+    suspend fun refreshGiftCodesSafely(): Boolean {
+        if (!giftCodeRefreshMutex.tryLock()) return false
         giftCodesRefreshing = true
-        try {
+        return try {
             val previous = latestGiftCodeSnapshot.value
             val refreshed = withContext(Dispatchers.IO) { GiftCodeRepository.refresh(previous) }
             giftCodeSnapshot = refreshed
             giftCodePrefs.edit().putString("snapshot", giftCodeJson.encodeToString(refreshed)).apply()
+            // An unchanged timestamp means every source failed; allow an earlier retry.
+            refreshed.updatedAt != previous.updatedAt
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             giftCodeSnapshot = latestGiftCodeSnapshot.value.copy(
                 sourceErrors = listOf(error.message ?: "Actualisation impossible")
             )
+            false
         } finally {
             giftCodesRefreshing = false
             giftCodeRefreshMutex.unlock()
@@ -2690,8 +2693,13 @@ fun LandsOfJailAssistantApp(
                 val now = System.currentTimeMillis()
                 val lastAutoRefresh = giftCodePrefs.getLong("last_auto_refresh_at_ms", 0L)
                 if (GiftCodeRepository.shouldAutoRefresh(lastAutoRefresh, now)) {
-                    giftCodePrefs.edit().putLong("last_auto_refresh_at_ms", now).apply()
-                    lifecycleOwner.lifecycleScope.launch { refreshGiftCodesSafely() }
+                    lifecycleOwner.lifecycleScope.launch {
+                        if (refreshGiftCodesSafely()) {
+                            giftCodePrefs.edit()
+                                .putLong("last_auto_refresh_at_ms", System.currentTimeMillis())
+                                .apply()
+                        }
+                    }
                 }
             }
         }
