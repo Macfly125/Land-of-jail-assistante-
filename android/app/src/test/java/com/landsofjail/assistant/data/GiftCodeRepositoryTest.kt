@@ -355,4 +355,29 @@ class GiftCodeRepositoryTest {
         )
     }
 
+    @Test
+    fun secondaryGiftCodeCatalogsAreRegisteredForInternalCrossChecking() {
+        assertEquals("https://lojwiki.com/codes/", GiftCodeRepository.LOJ_WIKI_URL)
+        assertEquals("https://9to5gaming.com/lands-of-jail-codes/", GiftCodeRepository.NINE_TO_FIVE_GAMING_URL)
+
+        val wikiHtml = """
+            <h2>Active Lands of Jail codes</h2>
+            <ul><li>VIP777</li><li>LOJ3648</li></ul>
+        """.trimIndent()
+        val gamingHtml = """
+            <h2>All Lands of Jail Codes</h2>
+            <ul><li>VIP777</li><li>4AWwVMpUETEgzM (Valid till November 30, 2026)</li></ul>
+            <h2>Expired Lands of Jail Codes</h2>
+            <ul><li>OLD2026</li></ul>
+        """.trimIndent()
+
+        assertTrue(GiftCodeRepository.extractCandidatesFromHtml(wikiHtml).any { it.first == "VIP777" })
+        val gaming = GiftCodeRepository.extractCandidatesFromHtml(gamingHtml).associateBy { it.first }
+        assertTrue(gaming.containsKey("4AWwVMpUETEgzM"))
+        assertTrue(gaming.getValue("OLD2026").second.contains("expired"))
+        assertEquals("30/11/2026", GiftCodeRepository.parsePublishedExpiryDate(
+            gaming.getValue("4AWwVMpUETEgzM").second
+        ))
+    }
+
 }
