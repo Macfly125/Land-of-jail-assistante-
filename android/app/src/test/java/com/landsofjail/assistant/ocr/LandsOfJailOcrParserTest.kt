@@ -3052,4 +3052,17 @@ Potential Coil x 8"""
     }
 
 
+
+    @Test
+    fun recognizesAbbreviatedRussianBuildingLevelWithoutGeometry() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Кухня\\nУр. 6"
+        )
+
+        assertEquals(1, result.buildingLevels.size)
+        assertEquals("kitchen", result.buildingLevels.single().id)
+        assertEquals("Niv. 6", result.buildingLevels.single().niveau)
+        assertNull(result.power?.niveauPrisonOuQG)
+    }
+
 }
