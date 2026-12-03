@@ -722,7 +722,9 @@ object LandsOfJailOcrParser {
                         val currentBuildingLine = lines[candidateIndex]
                         val followingBuildingLine = lines.getOrNull(candidateIndex + 1).orEmpty()
                         buildingPanelLabelRegex.containsMatchIn(currentBuildingLine) ||
-                            buildingPanelLabelRegex.containsMatchIn("${currentBuildingLine} ${followingBuildingLine}")
+                            buildingPanelLabelRegex.containsMatchIn("${currentBuildingLine} ${followingBuildingLine}") ||
+                            // Les OCR CJK peuvent couper un titre sans conserver d'espace entre les fragments.
+                            buildingPanelLabelRegex.containsMatchIn("$currentBuildingLine$followingBuildingLine")
                     }
                     // Ne jamais emprunter un niveau de bâtiment ou les détails du robot suivant.
                     val contextEnd = listOfNotNull(nextRobotIndex, nextBuildingPanelIndex).minOrNull() ?: contextLimit
