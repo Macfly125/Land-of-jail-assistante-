@@ -2407,7 +2407,7 @@ Potential Coil x 8"""
     @Test
     fun associatesThreeBuildingLevelsAcrossSeparateOcrPanels() {
         val result = LandsOfJailOcrParser.parseLocalOcrText(
-            rawText = "Kitchen\\nLevel 6\\nWarehouse\\nLevel 12\\nBarracks\\nLevel 10",
+            rawText = "Kitchen\nLevel 6\nWarehouse\nLevel 12\nBarracks\nLevel 10",
             textBoxes = listOf(
                 OcrTextBox("Kitchen", 30, 100, 170, 140),
                 OcrTextBox("Level 6", 45, 152, 115, 185),
