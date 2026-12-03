@@ -329,4 +329,22 @@ class GiftCodeRepositoryTest {
         assertTrue(GiftCodeRepository.shouldAutoRefresh(10_000L, 10_000L + interval))
         assertTrue(GiftCodeRepository.shouldAutoRefresh(20_000L, 19_000L))
     }
+    @Test
+    fun sourceCheckedDateParserRecognizesGuideLojRecordedVerificationLabel() {
+        val html = """
+            <div>Available codes</div>
+            <p>Last recorded verification: 02/12/2026</p>
+        """.trimIndent()
+
+        assertEquals("02/12/2026", GiftCodeRepository.extractSourceCheckedDate(html))
+        assertEquals(
+            "26.11.2026",
+            GiftCodeRepository.extractSourceCheckedDate("<p>Lists compared 26.11.2026</p>")
+        )
+        assertEquals(
+            "",
+            GiftCodeRepository.extractSourceCheckedDate("<p>Available codes</p>")
+        )
+    }
+
 }
