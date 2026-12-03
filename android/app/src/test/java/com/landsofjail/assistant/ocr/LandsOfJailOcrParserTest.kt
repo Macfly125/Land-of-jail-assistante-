@@ -2939,4 +2939,22 @@ Potential Coil x 8"""
     }
 
 
+    @Test
+    fun recognizesRussianHeadquartersLevelWithLocalizedLabelAndLevel() {
+        val samples = listOf(
+            "Мощь: 8.6M\\nОфис начальника\\nУровень 18",
+            "Мощь: 8.6M\\nУровень 18 Офис начальника"
+        )
+
+        samples.forEach { sample ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(sample)
+            assertEquals(
+                "Le niveau du QG russe doit être reconnu sans dépendre de l'ordre du libellé : $sample",
+                "Niv. 18",
+                result.power?.niveauPrisonOuQG
+            )
+        }
+    }
+
+
 }
