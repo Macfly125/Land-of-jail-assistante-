@@ -2966,6 +2966,37 @@ Potential Coil x 8"""
 
 
     @Test
+    fun recognizesRussianLevelsForOtherBuildingTypesWithoutAssigningThemToHeadquarters() {
+        val samples = listOf(
+            "командный центр" to "command_center",
+            "ворота" to "gate",
+            "центр роботов" to "robot_center",
+            "двор" to "yard",
+            "камера" to "cell",
+            "центр связи" to "comms",
+            "завод" to "factory"
+        )
+
+        samples.forEachIndexed { index, (label, expectedId) ->
+            val level = index + 4
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                "Мощь: 8.6M\\n$label\\nУровень $level"
+            )
+
+            assertEquals(
+                "Le bâtiment russe '$label' doit être reconnu",
+                "Niv. $level",
+                result.buildingLevels.singleOrNull { it.id == expectedId }?.niveau
+            )
+            assertNull(
+                "Le niveau de '$label' ne doit pas être attribué au QG",
+                result.power?.niveauPrisonOuQG
+            )
+        }
+    }
+
+
+    @Test
     fun recognizesRussianHeadquartersLevelWithLocalizedLabelAndLevel() {
         val samples = listOf(
             "Мощь: 8.6M\nОфис начальника\nУровень 18",
