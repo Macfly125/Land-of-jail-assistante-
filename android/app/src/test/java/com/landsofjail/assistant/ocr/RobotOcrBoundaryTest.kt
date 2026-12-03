@@ -821,4 +821,36 @@ class RobotOcrBoundaryTest {
             assertTrue("Skill leaked from split building title: $firstTitleLine / $secondTitleLine", phantom.competences.isBlank())
         }
     }
+    @Test
+    fun robotCardStopsAtBuildingTitlesSplitAcrossThreeAdjacentOcrLines() {
+        val splitBuildingTitles = listOf(
+            listOf("Centre", "de", "commandement"),
+            listOf("Centro", "di", "comando"),
+            listOf("Command", "and", "Control"),
+            listOf("医疗", "设", "施"),
+            listOf("지휘", "센", "터")
+        )
+
+        splitBuildingTitles.forEach { titleLines ->
+            val result = LandsOfJailOcrParser.parseLocalOcrText(
+                """
+                Phantom Cat
+                ${titleLines[0]}
+                ${titleLines[1]}
+                ${titleLines[2]}
+                Level 30
+                Power: 70000
+                ATK shooters +76%
+                Pilot skill level 5
+                """.trimIndent()
+            )
+            val phantom = result.robots.first { it.nom == "Phantom Cat" }
+
+            assertTrue("Level leaked from three-line building title: $titleLines", phantom.niveau.isBlank())
+            assertTrue("Power leaked from three-line building title: $titleLines", phantom.puissance.isBlank())
+            assertTrue("Bonus leaked from three-line building title: $titleLines", phantom.bonus.isBlank())
+            assertTrue("Skill leaked from three-line building title: $titleLines", phantom.competences.isBlank())
+        }
+    }
+
 }
