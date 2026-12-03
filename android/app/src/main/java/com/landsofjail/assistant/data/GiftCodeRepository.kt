@@ -123,7 +123,16 @@ object GiftCodeRepository {
         }
         // Apply only explicit published expiry dates even to the offline
         // starter catalog; a stale cached status must not outlive its date.
-        return GiftCodeSnapshot(entries = applyPublishedExpiryDates(entries, LocalDate.now()))
+        return GiftCodeSnapshot(entries = applyPublishedExpiryDates(entries, LocalDate.now()).sortedWith(
+            compareBy<GiftCodeEntry> {
+                when (it.status) {
+                    "COMMUNITY_LISTED" -> 0
+                    "UNVERIFIED", "NEEDS_REVIEW" -> 1
+                    "EXPIRED" -> 2
+                    else -> 3
+                }
+            }.thenBy { it.code.lowercase(Locale.ROOT) }
+        ))
     }
 
     suspend fun refresh(previous: GiftCodeSnapshot): GiftCodeSnapshot {
