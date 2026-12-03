@@ -3033,4 +3033,23 @@ Potential Coil x 8"""
     }
 
 
+    @Test
+    fun recognizesRussianForticladInlineLevelWhenLevelPrecedesLabel() {
+        val result = LandsOfJailOcrParser.parseLocalOcrText(
+            "Мощь: 8.6M\\nУровень 18 Офис начальника\\nУровень 6 Лаборатория Forticlad"
+        )
+
+        assertEquals(
+            "Le niveau du QG ne doit pas être remplacé par le laboratoire",
+            "Niv. 18",
+            result.power?.niveauPrisonOuQG
+        )
+        assertEquals(
+            "Le niveau Forticlad doit être reconnu même si le niveau précède le nom",
+            "Niv. 6",
+            result.power?.niveauLaboratoireForticlad
+        )
+    }
+
+
 }
