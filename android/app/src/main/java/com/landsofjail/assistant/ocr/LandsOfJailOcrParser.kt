@@ -730,7 +730,9 @@ object LandsOfJailOcrParser {
                             "$currentBuildingLine $followingBuildingLine",
                             "$currentBuildingLine$followingBuildingLine",
                             "$currentBuildingLine $followingBuildingLine $thirdBuildingLine",
-                            "$currentBuildingLine$followingBuildingLine$thirdBuildingLine"
+                            "$currentBuildingLine$followingBuildingLine$thirdBuildingLine",
+                            "$currentBuildingLine$followingBuildingLine $thirdBuildingLine",
+                            "$currentBuildingLine $followingBuildingLine$thirdBuildingLine"
                         ).any(buildingPanelLabelRegex::containsMatchIn)
                     }
                     // Ne jamais emprunter un niveau de bâtiment ou les détails du robot suivant.
