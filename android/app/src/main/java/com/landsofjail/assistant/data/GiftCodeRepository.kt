@@ -289,6 +289,7 @@ object GiftCodeRepository {
             DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.FRENCH),
             DateTimeFormatter.ofPattern("d MMM uuuu", Locale.FRENCH),
             DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH)
+            DateTimeFormatter.ofPattern("MMMM d, uuuu", Locale.ENGLISH)
         ).map { it.withResolverStyle(ResolverStyle.STRICT) }
         return patterns.firstNotNullOfOrNull { pattern ->
             runCatching { LocalDate.parse(value.trim(), pattern) }.getOrNull()
@@ -298,7 +299,10 @@ object GiftCodeRepository {
     /** Reads an explicit published expiry date from the code's nearby source context. */
     internal fun parsePublishedExpiryDate(context: String): String {
         val pattern = Regex(
-            "(?i)published\\s+expiry\\s+date\\s*[:\\-]?\\s*(\\d{1,2}[./-]\\d{1,2}[./-]20\\d{2})"
+            "(?i)(?:published\\s+expiry\\s+date|expires?|valid\\s+(?:till|until))\\s*[:\\-]?\\s*(" +
+                "\\d{1,2}[./-]\\d{1,2}[./-]20\\d{2}|" +
+                "\\d{1,2}\\s+[A-Za-zÀ-ÿ]+\\s+20\\d{2}|" +
+                "[A-Za-zÀ-ÿ]+\\s+\\d{1,2},?\\s+20\\d{2})"
         )
         val raw = pattern.find(context)?.groupValues?.getOrNull(1) ?: return ""
         val parsed = parseSourceDate(raw) ?: return ""
