@@ -452,6 +452,8 @@ class RobotOcrBoundaryTest {
             "Склад", "Казармы", "Медпункт", "Командный центр", "Ворота",
             "Magazzino", "Caserma", "Infermeria", "Centro di comando", "Cancello", "Centro comunicazioni",
             "司令部", "지휘 센터", "通信センター", "통신 센터",
+            "Warden's Office", "Director's Office", "Büro des Direktors", "Müdürün Ofisi",
+            "Офис начальника", "典狱长办公室", "Ufficio del direttore", "实验室",
             "Двор", "Камера", "Центр связи", "Кухня", "Лаборатория",
             "厨房", "キッチン", "주방", "仓库", "倉庫", "창고",
             "兵营", "兵舎", "막사", "医疗站", "医療所", "의무실",
