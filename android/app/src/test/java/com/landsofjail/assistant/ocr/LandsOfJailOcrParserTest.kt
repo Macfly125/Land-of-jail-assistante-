@@ -2980,7 +2980,7 @@ Potential Coil x 8"""
         samples.forEachIndexed { index, (label, expectedId) ->
             val level = index + 4
             val result = LandsOfJailOcrParser.parseLocalOcrText(
-                "Мощь: 8.6M\\n$label\\nУровень $level"
+                "Мощь: 8.6M\n$label\nУровень $level"
             )
 
             assertEquals(
