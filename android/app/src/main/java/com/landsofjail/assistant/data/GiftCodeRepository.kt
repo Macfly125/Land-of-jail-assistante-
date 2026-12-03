@@ -153,8 +153,7 @@ object GiftCodeRepository {
                 errors += "$sourceName : ${result.exceptionOrNull()?.message ?: "source inaccessible"}"
                 continue
             }
-            val checkedDate = Regex("(?i)(?:last checked|checked|updated|lists compared|derni[eè]re v[eé]rification|derni[eè]re mise [àa] jour|mis[e] [àa] jour)\\s*[:\\-]?\\s*(?:on\\s*)?([0-9]{1,2}[./-][0-9]{1,2}[./-]20[0-9]{2}|[0-9]{1,2}\\s+[A-Za-zÀ-ÿ]+\\s+20[0-9]{2}|[A-Za-zÀ-ÿ]+\\s+[0-9]{1,2},?\\s+20[0-9]{2})")
-                .find(stripTags(html))?.groupValues?.getOrNull(1).orEmpty()
+            val checkedDate = extractSourceCheckedDate(html)
             for ((code, nearby) in extractCandidatesFromHtml(html)) {
                 val key = code.lowercase(Locale.ROOT)
                 val existing = found[key]
@@ -259,6 +258,11 @@ object GiftCodeRepository {
             runCatching { LocalDate.parse(value.trim(), pattern) }.getOrNull()
         }
     }
+
+    /** Extracts only a date explicitly labelled as a source check/update date. */
+    internal fun extractSourceCheckedDate(pageHtml: String): String =
+        Regex("(?i)(?:last recorded verification|last checked|checked|updated|lists compared|derni[eè]re v[eé]rification|derni[eè]re mise [àa] jour|mis[e] [àa] jour)\\s*[:\\-]?\\s*(?:on\\s*)?([0-9]{1,2}[./-][0-9]{1,2}[./-]20[0-9]{2}|[0-9]{1,2}\\s+[A-Za-zÀ-ÿ]+\\s+20[0-9]{2}|[A-Za-zÀ-ÿ]+\\s+[0-9]{1,2},?\\s+20[0-9]{2})")
+            .find(stripTags(pageHtml))?.groupValues?.getOrNull(1).orEmpty()
 
     internal fun parseSourceDate(value: String): LocalDate? {
         if (value.isBlank()) return null
