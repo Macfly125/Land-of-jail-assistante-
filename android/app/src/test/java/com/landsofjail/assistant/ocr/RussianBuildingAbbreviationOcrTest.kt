@@ -31,9 +31,9 @@ class RussianBuildingAbbreviationOcrTest {
     @Test
     fun recognizesAbbreviatedRussianLevelsForWarehouseBarracksAndInfirmary() {
         val cases = listOf(
-            Triple("Склад\\nУр. 12", "warehouse", "Niv. 12"),
-            Triple("Казармы\\nУр. 10", "barracks", "Niv. 10"),
-            Triple("Медпункт\\nУр. 9", "infirmary", "Niv. 9")
+            Triple("Склад\nУр. 12", "warehouse", "Niv. 12"),
+            Triple("Казармы\nУр. 10", "barracks", "Niv. 10"),
+            Triple("Медпункт\nУр. 9", "infirmary", "Niv. 9")
         )
 
         cases.forEach { (text, buildingId, expectedLevel) ->
