@@ -33,6 +33,14 @@ class GiftCodeRepositoryTest {
         assertEquals("EXPIRED", thanksgiving?.status)
         assertEquals("30/11/2025", thanksgiving?.expiresAt)
         assertTrue(thanksgiving?.source.orEmpty().contains("Thanksgiving 2025"))
+
+        // The offline first-open catalog must use the same priority as a refreshed catalog.
+        val statuses = snapshot.entries.map { it.status }
+        val firstExpired = statuses.indexOf("EXPIRED")
+        val lastListed = statuses.indexOfLast { it == "COMMUNITY_LISTED" }
+        val lastNeedsChecking = statuses.indexOfLast { it == "UNVERIFIED" || it == "NEEDS_REVIEW" }
+        assertTrue(lastListed < firstExpired)
+        assertTrue(lastNeedsChecking < firstExpired)
     }
 
 
