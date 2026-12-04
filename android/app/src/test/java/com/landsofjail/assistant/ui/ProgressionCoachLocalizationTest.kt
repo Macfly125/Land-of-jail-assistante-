@@ -48,6 +48,7 @@ class ProgressionCoachLocalizationTest {
         assertTrue(source.contains("Veille indisponible."))
         assertTrue(source.contains("Analyse impossible."))
         assertTrue(source.contains("Service de conseils indisponible."))
+        assertTrue(source.contains("val message = if (currentLang == AppLanguage.FR) fallbackMessage else failure.message ?: fallbackMessage"))
     }
 
     @Test
