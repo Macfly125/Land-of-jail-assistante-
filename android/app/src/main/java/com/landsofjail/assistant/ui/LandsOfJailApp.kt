@@ -9096,7 +9096,7 @@ private fun AllianceScreen(
                                     if (it.robotSummary.isNotBlank()) output += "Robot du leader : ${it.robotSummary}"
                                 }
                                 if (selectedEvent == AdviceMode.TRIAL_CAGE && leader == null) {
-                                    output += "Aucun leader Cage proposé : aucun profil ne contient de bonus offensif identifiable. Complète les compétences War et les bonus du robot."
+                                    output += "Aucun leader Cage proposé : aucun profil ne confirme la première compétence War du premier héros pour la Cage. Vérifie le héros, la compétence W1 et son effet."
                                 }
                                 if (selectedEvent == AdviceMode.TRIAL_CAGE) {
                                     joiners.forEachIndexed { index, member ->
@@ -9166,6 +9166,11 @@ private fun AllianceScreen(
                         memberSkills, { memberSkills = it },
                         label = { Text(localizedAppText(localizedAppText("Héros et compétences War (copier les infos)"))) },
                         minLines = 3, modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "Pour la Cage : commence par « 1er héros : Nom — Cage W1 niv. 5: effet ». N'indique ce format que si la compétence est bien la première compétence War du premier héros et que son effet est confirmé en Cage.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
                         memberRobots, { memberRobots = it },
