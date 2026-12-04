@@ -6,7 +6,12 @@ import java.io.File
 
 class AllianceAnnouncementSecurityTest {
     private fun readProjectFile(relativePath: String): String {
-        val candidates = listOf(File(relativePath), File("android/$relativePath"))
+        val candidates = listOf(
+            File(relativePath),
+            File("android/$relativePath"),
+            File("../$relativePath"),
+            File("../../$relativePath")
+        )
         return candidates.firstOrNull { it.isFile }?.readText()
             ?: error("Cannot locate $relativePath for alliance security audit")
     }
