@@ -7754,7 +7754,7 @@ private fun SupabaseAccountCard(onChangeLanguage: (AppLanguage) -> Unit) {
                                 busy = true
                                 auth.signOut()
                                     .onSuccess { session = null; message = localizedUiText(currentLang, "Déconnexion effectuée.", "Signed out.", "Abgemeldet.", "Oturum kapatıldı.", "Вы вышли из аккаунта.", "已退出登录。", "Disconnessione effettuata."); isError = false }
-                                    message = localizedFailureMessage(currentLang, it, "Déconnexion impossible.")
+                                    .onFailure { message = localizedFailureMessage(currentLang, it, "Déconnexion impossible."); isError = true }
                                 busy = false
                             }
                         },
