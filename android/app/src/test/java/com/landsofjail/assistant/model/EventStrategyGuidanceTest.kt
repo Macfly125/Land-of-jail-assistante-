@@ -92,6 +92,28 @@ class EventStrategyGuidanceTest {
     }
 
     @Test
+    fun trialCageLeaderScoreUsesAllThreeConfirmedHeroWarSkillsButNotUnconfirmedLines() {
+        val leader = AlliancePlayerProfile(
+            heroSkillSummary = """
+                1er héros : Défenseur — Cage W1 niv. 5: PV alliés +25 %
+                2e héros : Phoenix — Cage W1 niv. 5: dégâts infligés par les troupes alliées +25 %
+                3e héros : Lofili — Cage W1 niv. 5: ATK des troupes alliées +25 %
+            """.trimIndent()
+        )
+        val oneHeroOnly = AlliancePlayerProfile(
+            heroSkillSummary = """
+                1er héros : Défenseur — Cage W1 niv. 5: PV alliés +25 %
+                2e héros : Phoenix — W1 niv. 5: dégâts alliés +25 %
+                3e héros : Lofili — compétence non confirmée
+            """.trimIndent()
+        )
+
+        assertEquals(7, trialCageLeaderOffensiveScore(leader))
+        assertEquals(0, trialCageOffensiveScore(leader))
+        assertEquals(0, trialCageLeaderOffensiveScore(oneHeroOnly))
+    }
+
+    @Test
     fun trialCageParticipantSelectionExcludesLeaderAndCapsAtFour() {
         val roster = (1..6).map { level ->
             AlliancePlayerProfile(
