@@ -86,7 +86,7 @@ class EventStrategyGuidanceTest {
             leaderId = null
         )
 
-        assertEquals(listOf("high", "tied", "low"), selected.map { it.id })
+        assertEquals(listOf("high", "tied"), selected.map { it.id })
         assertEquals(5, trialCageFirstWarSkillLevel(high))
         assertEquals(0, trialCageFirstWarSkillLevel(unconfirmed))
     }
@@ -123,6 +123,23 @@ class EventStrategyGuidanceTest {
                 trialCageOffensiveScore(AlliancePlayerProfile(heroSkillSummary = summary)) > 0
             )
         }
+    }
+
+    @Test
+    fun trialCageDoesNotScoreDamageReceivedByOurOwnTroopsAsOffense() {
+        val alliedDamageReceived = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Tyronn — Cage W1 niv. 3: dégâts ennemis reçus +25 %"
+        )
+        val alliedTroopsTakeDamage = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Héros — Cage W1 niv. 5: dégâts subis par les troupes alliées +25 %"
+        )
+        val enemyTakesDamage = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Tyronn — Cage W1 niv. 5: les troupes ennemies subissent +25 % de dégâts"
+        )
+
+        assertEquals(0, trialCageOffensiveScore(alliedDamageReceived))
+        assertEquals(0, trialCageOffensiveScore(alliedTroopsTakeDamage))
+        assertTrue(trialCageOffensiveScore(enemyTakesDamage) > 0)
     }
 
     @Test
