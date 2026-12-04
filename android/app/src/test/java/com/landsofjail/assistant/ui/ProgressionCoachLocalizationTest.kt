@@ -36,6 +36,17 @@ class ProgressionCoachLocalizationTest {
     }
 
     @Test
+    fun frenchResourceAndRuntimeErrorsStayLocalized() {
+        val appPath = "src/main/java/com/landsofjail/assistant/ui/LandsOfJailApp.kt"
+        val candidates = listOf(File(appPath), File("android/app/$appPath"))
+        val source = candidates.firstOrNull { it.isFile }?.readText()
+            ?: error("Cannot locate LandsOfJailApp.kt for localization audit")
+        assertTrue(source.contains('localizedUiText(language, "Carte Or", "Gold card"'))
+        assertTrue(source.contains('"Erreur pendant l\'analyse OCR. Vérifie la capture et réessaie."'))
+        assertTrue(source.contains('"Impossible d\'ouvrir ce profil. Vérifie que ses données sont valides."'))
+    }
+
+    @Test
     fun frenchTroopUnlockRequirementsAreLocalized() {
         assertEquals(
             "Caserne des boucliers niveau 1.",
