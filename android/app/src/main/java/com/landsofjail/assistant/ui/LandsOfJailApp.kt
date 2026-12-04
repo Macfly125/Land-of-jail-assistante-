@@ -141,7 +141,7 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
     val staticMessages = mapOf(
         "Niveau du QG / prison à mesurer" to ("本部／刑務所レベルを測定" to "본부 / 감옥 레벨 측정"),
         "Coûts / prérequis estimés : à confirmer dans le jeu." to ("推定コスト／前提条件：ゲーム内で確認してください。" to "예상 비용 / 선행 조건: 게임에서 확인하세요."),
-        "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to ("• 建物目標：現在の資料に記載された最大レベル（30）。" to "• 건물 목표: 현재 자료에 기록된 최대 레벨(30).")
+        "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to ("• 建物目標：現在の資料に記載された最大レベル（30）。" to "• 건물 목표: 현재 자료에 기록된 최대 레벨(30)."),
         "Boîte de réception de l'alliance" to ("同盟の受信箱" to "동맹 받은 편지함"),
         "Seules les annonces diffusées par les R4/R5 apparaissent ici. Elles restent disponibles après fermeture de l'application." to ("R4/R5が全員に配信したお知らせのみ表示されます。アプリを閉じても確認できます。" to "R4/R5가 전체에 공유한 공지만 표시됩니다. 앱을 닫아도 계속 확인할 수 있습니다."),
         "Actualiser les notifications" to ("通知を更新" to "알림 새로고침"),
