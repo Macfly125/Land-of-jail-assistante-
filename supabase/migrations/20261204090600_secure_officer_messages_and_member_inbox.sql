@@ -44,7 +44,8 @@ create index if not exists alliance_member_notifications_alliance_idx
 alter table public.alliance_member_notifications enable row level security;
 
 revoke all on public.alliance_member_notifications from anon, authenticated;
-grant select, update on public.alliance_member_notifications to authenticated;
+grant select on public.alliance_member_notifications to authenticated;
+grant update (read_at) on public.alliance_member_notifications to authenticated;
 
 drop policy if exists "Members read their own alliance notifications" on public.alliance_member_notifications;
 create policy "Members read their own alliance notifications"
