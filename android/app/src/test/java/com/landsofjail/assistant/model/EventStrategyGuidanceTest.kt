@@ -107,6 +107,43 @@ class EventStrategyGuidanceTest {
     }
 
     @Test
+    fun trialCageRecognizesDistinctConfirmedWarEffectsAcrossHeroFamilies() {
+        val confirmedEffects = listOf(
+            "1er héros : Tyronn — Cage W1 niv. 5: les troupes ennemies subissent +25 % de dégâts",
+            "1er héros : Phoenix — Cage W1 niv. 5: les troupes alliées infligent +25 % de dégâts",
+            "1er héros : Lee — Cage W1 niv. 5: la cible subit +50 % de dégâts tactiques",
+            "1er héros : Koschevoi — Cage W1 niv. 5: dégâts des troupes alliées +25 %",
+            "1er héros : Whisper — Cage W1 niv. 5: DEF ennemie réduite de 20 %",
+            "1er héros : Lanchester — Cage W1 niv. 5: létalité alliée +30 % si la puissance ennemie initiale est supérieure"
+        )
+
+        confirmedEffects.forEach { summary ->
+            assertTrue(
+                "Effet Cage confirmé non reconnu : $summary",
+                trialCageOffensiveScore(AlliancePlayerProfile(heroSkillSummary = summary)) > 0
+            )
+        }
+    }
+
+    @Test
+    fun trialCageDoesNotPromoteConditionalSurvivalOrUnconfirmedSkillText() {
+        val alliedSurvival = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Héros — Cage W1 niv. 5: PV alliés +25 % et DEF +20 %"
+        )
+        val genericHeroSkill = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Phoenix — W1 niv. 5: dégâts alliés +25 %"
+        )
+        val robotOnlyCageEffect = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Phoenix — compétences War non renseignées",
+            robotSummary = "Cage W1 niv. 5: dégâts alliés +25 %"
+        )
+
+        assertEquals(0, trialCageOffensiveScore(alliedSurvival))
+        assertEquals(0, trialCageOffensiveScore(genericHeroSkill))
+        assertEquals(0, trialCageOffensiveScore(robotOnlyCageEffect))
+    }
+
+    @Test
     fun trialCageScoreDoesNotInventEvidenceForEmptyProfiles() {
         assertEquals(0, trialCageOffensiveScore(AlliancePlayerProfile()))
     }
