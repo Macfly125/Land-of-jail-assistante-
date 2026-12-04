@@ -138,7 +138,7 @@ class SupabaseAuthRepository(context: Context) {
         val replyHistory: List<ImprovementReply> = emptyList()
     )
 
-    private fun localizeAuthError(message: String): String {
+    private fun localizeServerError(message: String): String {
         val normalized = message.lowercase()
         return when {
             "invalid login credentials" in normalized -> "Adresse e-mail ou mot de passe incorrect."
@@ -150,6 +150,13 @@ class SupabaseAuthRepository(context: Context) {
             "email rate limit exceeded" in normalized || "too many requests" in normalized ->
                 "Trop de tentatives. Attends quelques minutes avant de réessayer."
             "invalid email" in normalized -> "L'adresse e-mail n'est pas valide."
+            "jwt expired" in normalized || "token is expired" in normalized ->
+                "Ta session a expiré. Reconnecte-toi puis réessaie."
+            "permission denied" in normalized || "row-level security" in normalized ->
+                "Cette action n'est pas autorisée pour ton compte."
+            "duplicate key" in normalized || "already exists" in normalized ->
+                "Cette information existe déjà."
+            "not found" in normalized -> "L'élément demandé est introuvable."
             else -> message
         }
     }
@@ -180,7 +187,7 @@ class SupabaseAuthRepository(context: Context) {
                     val serverMessage = obj?.get("msg")?.jsonPrimitive?.contentOrNull
                         ?: obj?.get("message")?.jsonPrimitive?.contentOrNull
                         ?: "Impossible de renvoyer le mail (HTTP ${response.code})."
-                    error(localizeAuthError(serverMessage))
+                    error(localizeServerError(serverMessage))
                 }
                 "Demande envoyée. Vérifie aussi les courriers indésirables et attends quelques minutes."
             }
@@ -220,7 +227,7 @@ class SupabaseAuthRepository(context: Context) {
                         ?: obj?.get("message")?.jsonPrimitive?.contentOrNull
                         ?: obj?.get("error_description")?.jsonPrimitive?.contentOrNull
                         ?: "Erreur d'authentification (HTTP ${response.code})."
-                    error(localizeAuthError(message))
+                    error(localizeServerError(message))
                 }
                 val obj = parsed ?: error("Réponse d'authentification illisible.")
                 val session = obj["access_token"]?.jsonPrimitive?.contentOrNull
@@ -1045,10 +1052,11 @@ class SupabaseAuthRepository(context: Context) {
 
     private fun extractApiError(body: String, code: Int): String {
         val obj = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
-        return obj?.get("message")?.jsonPrimitive?.contentOrNull
+        val serverMessage = obj?.get("message")?.jsonPrimitive?.contentOrNull
             ?: obj?.get("msg")?.jsonPrimitive?.contentOrNull
             ?: obj?.get("details")?.jsonPrimitive?.contentOrNull
             ?: "Erreur serveur (HTTP $code)."
+        return localizeServerError(serverMessage)
     }
 
     /**
