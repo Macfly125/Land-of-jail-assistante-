@@ -396,6 +396,30 @@ data class AllianceWorkspace(
     val members: List<AlliancePlayerProfile> = emptyList()
 )
 
+/**
+ * Score uniquement les indices offensifs explicitement présents dans le profil.
+ * Une puissance élevée ne remplace pas une compétence Cage identifiée.
+ */
+fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
+    val summary = "${profile.heroSkillSummary} ${profile.robotSummary}".lowercase()
+    if (summary.isBlank()) return 0
+
+    val indicators = listOf(
+        4 to listOf("dégât", "damage", "dmg"),
+        3 to listOf("attaque", "attack", "atk"),
+        3 to listOf("létalité", "letalite", "lethality"),
+        2 to listOf("baisse de def", "réduction de def", "reduction de def", "defense reduction", "def reduction"),
+        1 to listOf("critique", "critical", "crit")
+    )
+    val score = indicators.sumOf { (weight, terms) ->
+        if (terms.any(summary::contains)) weight else 0
+    }
+    val adaRallyAttack = summary.contains("ada") &&
+        (summary.contains("ralliement") || summary.contains("rally")) &&
+        (summary.contains("attaque") || summary.contains("attack") || summary.contains("atk"))
+    return score + if (adaRallyAttack) 3 else 0
+}
+
 @Serializable
 data class LocalGameAccountProfile(
     val id: String,
