@@ -393,6 +393,17 @@ private fun progressionLabel(domain: ProgressionDomain, lang: AppLanguage): Stri
 }
 
 @Composable
+internal fun frenchResearchCostSummary(value: String, language: AppLanguage): String {
+    if (language != AppLanguage.FR) return value
+    return value
+        .replace(Regex("(?i)\\bGold Card\\b"), "Carte Or")
+        .replace(Regex("(?i)\\bFood\\b"), "Nourriture")
+        .replace(Regex("(?i)\\bWood\\b"), "Bois")
+        .replace(Regex("(?i)\\bSteel\\b"), "Acier")
+        .replace(Regex("(?i)\\bGasoline\\b"), "Essence")
+        .replace(Regex("(?i)\\bHyperalloy\\b"), "Hyperalliage")
+}
+
 private fun ResearchTreeSummaryCard(
     goal: ProgressionObjective,
     language: AppLanguage
@@ -429,7 +440,7 @@ private fun ResearchTreeSummaryCard(
                 ru = "${tree.technologyCount} технологий · общая мощь ${NumberFormat.getIntegerInstance().format(summary.totalPower)}",
                 zh = "${tree.technologyCount} 项科技 · 总战力 ${NumberFormat.getIntegerInstance().format(summary.totalPower)}",
                 it = "${tree.technologyCount} tecnologie · potenza totale ${NumberFormat.getIntegerInstance().format(summary.totalPower)}"))
-            Text(text(fr = "Coûts agrégés publiés : ${summary.costSummary}",
+            Text(text(fr = "Coûts agrégés publiés : ${frenchResearchCostSummary(summary.costSummary, language)}",
                 en = "Published aggregate costs: ${summary.costSummary}",
                 de = "Veröffentlichte Gesamtkosten: ${summary.costSummary}",
                 tr = "Yayımlanan toplam maliyetler: ${summary.costSummary}",
