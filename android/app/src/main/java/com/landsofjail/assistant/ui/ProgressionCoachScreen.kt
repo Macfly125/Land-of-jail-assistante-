@@ -187,6 +187,33 @@ internal fun troopUnlockRequirementLabel(
     }
 }
 
+internal fun troopTrainingUnitName(
+    type: com.landsofjail.assistant.model.TroopTrainingType,
+    tier: Int,
+    language: AppLanguage,
+    original: String
+): String {
+    if (language != AppLanguage.FR) return original
+    val names = when (type) {
+        com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER -> listOf(
+            "Bouclier junior", "Bouclier de raid", "Bouclier antiémeute", "Bouclier blindé",
+            "Bouclier vétéran", "Bouclier spécial", "Bouclier d'élite", "Bouclier courageux",
+            "Bouclier vaillant", "Bouclier as", "Bouclier bastion"
+        )
+        com.landsofjail.assistant.model.TroopTrainingType.BOMBER -> listOf(
+            "Bombardier junior", "Bombardier de raid", "Bombardier antiémeute", "Bombardier blindé",
+            "Bombardier vétéran", "Bombardier spécial", "Bombardier d'élite", "Bombardier courageux",
+            "Bombardier vaillant", "Bombardier as", "Bombardier bastion"
+        )
+        com.landsofjail.assistant.model.TroopTrainingType.SHOOTER -> listOf(
+            "Tireur junior", "Tireur de raid", "Tireur antiémeute", "Tireur blindé",
+            "Tireur vétéran", "Tireur spécial", "Tireur d'élite", "Tireur courageux",
+            "Tireur vaillant", "Tireur as", "Tireur bastion"
+        )
+    }
+    return names.getOrNull(tier - 1) ?: original
+}
+
 private fun troopTrainingTypeLabel(
     type: com.landsofjail.assistant.model.TroopTrainingType,
     language: AppLanguage
@@ -296,7 +323,7 @@ private fun TroopTrainingCalculatorCard(
                         listOf(ProgressionStep(
                             id = "troop-training-${type.name.lowercase()}-$tier",
                             domain = ProgressionDomain.TROOPS,
-                            itemName = plan.troopName,
+                            itemName = troopTrainingUnitName(type, tier, language, plan.troopName),
                             fromLevel = tier - 1,
                             toLevel = tier,
                             costs = plan.requirements.map { (resource, amount) ->
