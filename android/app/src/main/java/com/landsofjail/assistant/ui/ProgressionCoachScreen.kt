@@ -392,7 +392,6 @@ private fun progressionLabel(domain: ProgressionDomain, lang: AppLanguage): Stri
     }
 }
 
-@Composable
 internal fun frenchResearchCostSummary(value: String, language: AppLanguage): String {
     if (language != AppLanguage.FR) return value
     return value
@@ -404,6 +403,7 @@ internal fun frenchResearchCostSummary(value: String, language: AppLanguage): St
         .replace(Regex("(?i)\\bHyperalloy\\b"), "Hyperalliage")
 }
 
+@Composable
 private fun ResearchTreeSummaryCard(
     goal: ProgressionObjective,
     language: AppLanguage
