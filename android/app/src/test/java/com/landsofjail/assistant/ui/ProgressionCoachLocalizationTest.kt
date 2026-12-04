@@ -21,6 +21,36 @@ class ProgressionCoachLocalizationTest {
     }
 
     @Test
+    fun frenchTroopUnlockRequirementsAreLocalized() {
+        assertEquals(
+            "Caserne des boucliers niveau 1.",
+            troopUnlockRequirementLabel(
+                com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER,
+                1, AppLanguage.FR, "Shieldbearer Barracks Lv.1"
+            )
+        )
+        assertEquals(
+            "Rechercher l'amélioration Artillerie dans le laboratoire Forticlad ; saison 4 ou ultérieure (selon la progression du serveur).",
+            troopUnlockRequirementLabel(
+                com.landsofjail.assistant.model.TroopTrainingType.BOMBER,
+                11, AppLanguage.FR, "Research Artillery Upgrade in the Forticlad Lab"
+            )
+        )
+    }
+
+    @Test
+    fun otherLanguagesKeepTheirExistingUnlockRequirement() {
+        val original = "Shieldbearer Barracks Lv.1"
+        assertEquals(
+            original,
+            troopUnlockRequirementLabel(
+                com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER,
+                1, AppLanguage.EN, original
+            )
+        )
+    }
+
+    @Test
     fun frenchTroopTrainingDoesNotExposeEnglishTierWording() {
         val source = sourceText()
         assertFalse(source.contains("\"Tier inconnu :"))
