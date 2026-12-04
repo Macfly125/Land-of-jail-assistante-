@@ -397,12 +397,21 @@ data class AllianceWorkspace(
 )
 
 /**
- * Score uniquement les indices offensifs explicitement présents dans le profil.
- * Une puissance élevée ne remplace pas une compétence Cage identifiée.
+ * Score uniquement une compétence explicitement identifiée comme compétence War
+ * de Cage d'essai. Les bonus Rally/Défense/Solo et les mots ATK/dégâts seuls
+ * ne prouvent pas qu'un effet s'applique à la Cage.
+ *
+ * Format de preuve attendu dans le résumé : "Cage W1: ...".
+ * Tant que l'OCR ou la saisie ne fournit pas cette provenance, le score reste nul.
  */
 fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
     val summary = "${profile.heroSkillSummary} ${profile.robotSummary}".lowercase()
-    if (summary.isBlank()) return 0
+    val cageSkill = Regex("""cage\\s*w1\\s*:\\s*([^.;\\n]+)""")
+        .find(summary)
+        ?.groupValues
+        ?.getOrNull(1)
+        .orEmpty()
+    if (cageSkill.isBlank()) return 0
 
     val indicators = listOf(
         4 to listOf("dégât", "damage", "dmg"),
@@ -411,13 +420,9 @@ fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
         2 to listOf("baisse de def", "réduction de def", "reduction de def", "defense reduction", "def reduction"),
         1 to listOf("critique", "critical", "crit")
     )
-    val score = indicators.sumOf { (weight, terms) ->
-        if (terms.any(summary::contains)) weight else 0
+    return indicators.sumOf { (weight, terms) ->
+        if (terms.any(cageSkill::contains)) weight else 0
     }
-    val adaRallyAttack = summary.contains("ada") &&
-        (summary.contains("ralliement") || summary.contains("rally")) &&
-        (summary.contains("attaque") || summary.contains("attack") || summary.contains("atk"))
-    return score + if (adaRallyAttack) 3 else 0
 }
 
 @Serializable
