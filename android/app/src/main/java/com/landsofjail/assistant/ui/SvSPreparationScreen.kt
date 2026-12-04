@@ -37,7 +37,7 @@ private val svsNativeTranslations = mapOf(
  "Noyaux Forticlad avancés" to ("上級Forticladコア" to "고급 Forticlad 코어"),
  "Tomes et satellites (puces, noyaux Orbit/Cosmic)" to ("書物と衛星（チップ、Orbit/Cosmicコア）" to "서적 및 위성(칩, Orbit/Cosmic 코어)"),
  "Accélérateurs construction, recherche et entraînement" to ("建設・研究・訓練の加速アイテム" to "건설, 연구 및 훈련 가속 아이템"),
- "Collecte, fragments et spins" to ("採集、欠片、強化スピン" to "채집, 조각 및 강화 회전"),
+ "Collecte, fragments et tours de roue" to ("採集、欠片、強化スピン" to "채집, 조각 및 강화 회전"),
  "Collecter sur la carte : nourriture, bois, acier, essence" to ("マップで食料、木材、鋼材、ガソリンを採集" to "지도에서 식량, 목재, 강철, 휘발유 채집"),
  "Fragments de héros rares / épiques / légendaires" to ("レア／エピック／レジェンド英雄の欠片" to "희귀 / 에픽 / 전설 영웅 조각"),
  "Tours de roue de renforcement" to ("強化スピン" to "강화 회전"),
@@ -54,7 +54,7 @@ private val svsNativeTranslations = mapOf(
  "Puces satellite et noyaux Orbit/Cosmic" to ("衛星チップとOrbit/Cosmicコア" to "위성 칩 및 Orbit/Cosmic 코어"),
  "Accélérateurs d'entraînement" to ("訓練加速アイテム" to "훈련 가속 아이템"),
  "Noyaux Forticlad, Hyperalliage et noyaux avancés" to ("Forticladコア、ハイパー合金、上級コア" to "Forticlad 코어, 하이퍼 합금 및 고급 코어"),
- "Fragments de héros, spins et rating de tome" to ("英雄の欠片、スピン、書物評価" to "영웅 조각, 회전 및 서적 점수"),
+ "Fragments de héros, tours de roue et note des tomes" to ("英雄の欠片、スピン、書物評価" to "영웅 조각, 회전 및 서적 점수"),
  "Rating de tome" to ("書物評価" to "서적 점수"),
  "Coffres de modules et modules de puissance" to ("モジュール宝箱とパワーモジュール" to "모듈 상자 및 전투력 모듈"),
  "Pièces exclusives, engrenages, bobines et aimants" to ("専用パーツ、ギア、コイル、磁石" to "전용 부품, 기어, 코일 및 자석"),
@@ -65,7 +65,7 @@ private val svsNativeTranslations = mapOf(
  "Fragment rare" to ("レア英雄の欠片" to "희귀 영웅 조각"),
  "Fragment épique" to ("エピック英雄の欠片" to "에픽 영웅 조각"),
  "Fragment légendaire" to ("伝説英雄の欠片" to "전설 영웅 조각"),
- "Spin de renforcement" to ("強化スピン" to "강화 회전"),
+ "Tour de roue de renforcement" to ("強化スピン" to "강화 회전"),
  "Pièce équipement exclusif" to ("専用装備パーツ" to "전용 장비 부품"),
  "Engrenage de précision" to ("精密ギア" to "정밀 기어"),
  "Bobine de potentiel" to ("潜在力コイル" to "잠재력 코일"),
@@ -88,10 +88,10 @@ private val svsTranslations:Map<String,List<String>> = mapOf(
  "Noyaux Forticlad avancés" to listOf("Fortgeschrittene Forticlad-Kerne","Gelişmiş Forticlad Çekirdekleri","Улучшенные ядра Forticlad","高级Forticlad核心","Nuclei Forticlad avanzati"),
  "Tomes et satellites (puces, noyaux Orbit/Cosmic)" to listOf("Bände und Satelliten (Chips, Orbit-/Cosmic-Kerne)","Ciltler ve uydular (çipler, Orbit/Cosmic çekirdekleri)","Фолианты и спутники (чипы, ядра Orbit/Cosmic)","典籍与卫星（芯片、Orbit/Cosmic核心）","TomI e satelliti (chip, nuclei Orbit/Cosmic)"),
  "Accélérateurs construction, recherche et entraînement" to listOf("Beschleuniger für Bau, Forschung und Ausbildung","İnşaat, araştırma ve eğitim hızlandırmaları","Ускорители строительства, исследований и обучения","建筑、研究和训练加速道具","Accelerazioni costruzione, ricerca e addestramento"),
- "Collecte, fragments et spins" to listOf("Sammeln, Splitter und Drehs","Toplama, parçalar ve çarklar","Сбор ресурсов, фрагменты и прокрутки","采集、碎片与转盘","Raccolta, frammenti e giri"),
+ "Collecte, fragments et tours de roue" to listOf("Sammeln, Splitter und Drehs","Toplama, parçalar ve çarklar","Сбор ресурсов, фрагменты и прокрутки","采集、碎片与转盘","Raccolta, frammenti e giri"),
  "Collecter sur la carte : nourriture, bois, acier, essence" to listOf("Auf der Karte Nahrung, Holz, Stahl und Benzin sammeln","Haritada yiyecek, odun, çelik ve benzin topla","Собирайте на карте еду, дерево, сталь и бензин","在地图上采集食物、木材、钢材和汽油","Raccogli cibo, legno, acciaio e benzina sulla mappa"),
  "Fragments de héros rares / épiques / légendaires" to listOf("Seltene / epische / legendäre Heldenfragmente","Nadir / destansı / efsanevi kahraman parçaları","Редкие / эпические / легендарные фрагменты героев","稀有/史诗/传奇英雄碎片","Frammenti eroe rari / epici / leggendari"),
- "Spins de renforcement" to listOf("Verstärkungsdrehs","Güçlendirme çarkları","Прокрутки усиления","强化转盘","Giri di potenziamento"),
+ "Tours de roue de renforcement" to listOf("Verstärkungsdrehs","Güçlendirme çarkları","Прокрутки усиления","强化转盘","Giri di potenziamento"),
  "Noyaux Forticlad et Hyperalliage" to listOf("Forticlad-Kerne und Hyperlegierung","Forticlad çekirdekleri ve Hiper Alaşım","Ядра Forticlad и гиперсплав","Forticlad核心与超合金","Nuclei Forticlad e Iperlega"),
  "Fugitifs, rallies et modules" to listOf("Flüchtige, Rallyes und Module","Kaçaklar, ralliler ve modüller","Беглецы, ралли и модули","逃犯、集结与模块","Fuggitivi, rally e moduli"),
  "Vaincre des fugitifs (selon leur niveau)" to listOf("Flüchtige besiegen (je nach Level)","Kaçakları yen (seviyelerine göre)","Побеждайте беглецов (в зависимости от уровня)","击败逃犯（取决于等级）","Sconfiggi i fuggitivi (in base al livello)"),
@@ -106,7 +106,7 @@ private val svsTranslations:Map<String,List<String>> = mapOf(
  "Accélérateurs d'entraînement" to listOf("Ausbildungsbeschleuniger","Eğitim hızlandırmaları","Ускорители обучения","训练加速道具","Accelerazioni addestramento"),
  "Collecter sur la carte : nourriture, bois, acier, essence" to listOf("Auf der Karte Nahrung, Holz, Stahl und Benzin sammeln","Haritada yiyecek, odun, çelik ve benzin topla","Собирайте на карте еду, дерево, сталь и бензин","在地图上采集食物、木材、钢材和汽油","Raccogli cibo, legno, acciaio e benzina sulla mappa"),
  "Noyaux Forticlad, Hyperalliage et noyaux avancés" to listOf("Forticlad-Kerne, Hyperlegierung und fortgeschrittene Kerne","Forticlad çekirdekleri, Hiper Alaşım ve gelişmiş çekirdekler","Ядра Forticlad, гиперсплав и улучшенные ядра","Forticlad核心、超合金和高级核心","Nuclei Forticlad, Iperlega e nuclei avanzati"),
- "Fragments de héros, spins et rating de tome" to listOf("Heldenfragmente, Drehs und Foliantenwertung","Kahraman parçaları, çarklar ve cilt puanı","Фрагменты героев, прокрутки и рейтинг фолианта","英雄碎片、转盘和典籍评分","Frammenti eroe, giri e valutazione tomo"),
+ "Fragments de héros, tours de roue et note des tomes" to listOf("Heldenfragmente, Drehs und Foliantenwertung","Kahraman parçaları, çarklar ve cilt puanı","Фрагменты героев, прокрутки и рейтинг фолианта","英雄碎片、转盘和典籍评分","Frammenti eroe, giri e valutazione tomo"),
  "Entraîner ou promouvoir les troupes" to listOf("Truppen ausbilden oder befördern","Birlikleri eğit veya terfi ettir","Обучайте или повышайте уровень войск","训练或晋升部队","Addestra o promuovi le truppe"),
  "Rating de tome" to listOf("Foliantenwertung","Cilt puanı","Рейтинг фолианта","典籍评分","Valutazione tomo"),
  "Accélérateurs d'entraînement" to listOf("Ausbildungsbeschleuniger","Eğitim hızlandırmaları","Ускорители обучения","训练加速道具","Accelerazioni addestramento"),
@@ -122,11 +122,11 @@ private val svsDays=listOf(
  SvSDay(1,a("Forticlad, bâtiments et recherches","Forticlad, buildings and research"),listOf(
   a("Noyaux Forticlad","Forticlad Cores","3 000 pts/unité"),a("Hyperalliage","Hyperalloy","1 500 pts/unité"),a("Noyaux Forticlad avancés","Advanced Forticlad Cores","45 000 pts/unité"),a("Tomes et satellites (puces, noyaux Orbit/Cosmic)","Tomes and satellites (chips, Orbit/Cosmic Cores)","210 pts/rating · 9 800 / 3 500 / 43 750"),a("Accélérateurs construction, recherche et entraînement","Construction, research and training speedups","90 pts/minute")
  )),
- SvSDay(2,a("Collecte, fragments et spins","Gathering, shards and spins"),listOf(
-  a("Collecter sur la carte : nourriture, bois, acier, essence","Gather Food, Wood, Steel and Gasoline on the map","6 pts par lot : 1 000 nourriture, 1 000 bois, 200 acier ou 50 essence (lots séparés)"),a("Fragments de héros rares / épiques / légendaires","Rare / Epic / Legendary Hero Shards","1 050 / 3 660 / 9 120 pts"),a("Spins de renforcement","Reinforcement Spins","24 000 pts/spin"),a("Noyaux Forticlad, Hyperalliage et noyaux avancés","Forticlad Cores, Hyperalloy and Advanced Cores","3 000 / 1 500 / 45 000 pts"),a("Accélérateurs construction, recherche et entraînement","Construction, research and training speedups","90 pts/minute")
+ SvSDay(2,a("Collecte, fragments et tours de roue","Gathering, shards and spins"),listOf(
+  a("Collecter sur la carte : nourriture, bois, acier, essence","Gather Food, Wood, Steel and Gasoline on the map","6 pts par lot : 1 000 nourriture, 1 000 bois, 200 acier ou 50 essence (lots séparés)"),a("Fragments de héros rares / épiques / légendaires","Rare / Epic / Legendary Hero Shards","1 050 / 3 660 / 9 120 pts"),a("Tours de roue de renforcement","Reinforcement Spins","24 000 pts/tour"),a("Noyaux Forticlad, Hyperalliage et noyaux avancés","Forticlad Cores, Hyperalloy and Advanced Cores","3 000 / 1 500 / 45 000 pts"),a("Accélérateurs construction, recherche et entraînement","Construction, research and training speedups","90 pts/minute")
  )),
  SvSDay(3,a("Fugitifs, rallies et modules","Fugitives, rallies and modules"),listOf(
-  a("Vaincre des fugitifs (selon leur niveau)","Defeat fugitives (points depend on level)","27 000 à 36 000 pts/cible"),a("Lancer un rallye contre une bête","Start a Beast rally","90 000 pts/rallye lancé"),a("Ouvrir les coffres de modules Solo / Formation / Barrière","Open Solo / Formation / Barrier Module Chests","1 824 / 3 600 / 5 400 pts"),a("Modules de puissance / avancés","Power / Advanced Power Modules","1 920 / 9 600 pts"),a("Fragments de héros, spins et rating de tome","Hero shards, Reinforcement Spins and Tome Rating","1 050 / 3 660 / 9 120 pts · 24 000 pts/spin · 210 pts/rating")
+  a("Vaincre des fugitifs (selon leur niveau)","Defeat fugitives (points depend on level)","27 000 à 36 000 pts/cible"),a("Lancer un rallye contre une bête","Start a Beast rally","90 000 pts/rallye lancé"),a("Ouvrir les coffres de modules Solo / Formation / Barrière","Open Solo / Formation / Barrier Module Chests","1 824 / 3 600 / 5 400 pts"),a("Modules de puissance / avancés","Power / Advanced Power Modules","1 920 / 9 600 pts"),a("Fragments de héros, tours de roue et note des tomes","Hero shards, Reinforcement Spins and Tome Rating","1 050 / 3 660 / 9 120 pts · 24 000 pts/tour · 210 pts/rating")
  )),
  SvSDay(4,a("Entraînement, promotion et équipements","Training, promotion and equipment"),listOf(
   a("Entraîner ou promouvoir les troupes","Train or promote troops","9 / 12 / 15 / 24 / 36 / 54 / 75 / 105 / 135 / 180 / 216 pts par soldat T1 à T11 ; promotion = différence entre niveaux"),a("Rating de tome","Tome Rating","210 pts/rating"),a("Pièces d'équipement exclusif de héros","Hero Exclusive Equipment Parts","12 000 pts/pièce"),a("Engrenages de précision, bobines de potentiel, aimants","Precision Gears, Potential Coils, Magnets","6 000 / 60 000 / 3 000 pts"),a("Puces satellite et noyaux Orbit/Cosmic","Satellite chips and Orbit/Cosmic Cores","9 800 / 3 500 / 43 750 pts"),a("Accélérateurs d'entraînement","Training speedups","Terminent les files, mais ne rapportent pas de points aujourd'hui")
@@ -150,7 +150,7 @@ private val svsScoreTranslations=mapOf(
  "Fragment rare" to listOf("Seltenes Heldenfragment","Nadir kahraman parçası","Редкий фрагмент героя","稀有英雄碎片","Frammento eroe raro"),
  "Fragment épique" to listOf("Episches Heldenfragment","Destansı kahraman parçası","Эпический фрагмент героя","史诗英雄碎片","Frammento eroe epico"),
  "Fragment légendaire" to listOf("Legendäres Heldenfragment","Efsanevi kahraman parçası","Легендарный фрагмент героя","传奇英雄碎片","Frammento eroe leggendario"),
- "Spin de renforcement" to listOf("Verstärkungsdreh","Güçlendirme çarkı","Прокрутка усиления","强化转盘","Giro di potenziamento"),
+ "Tour de roue de renforcement" to listOf("Verstärkungsdreh","Güçlendirme çarkı","Прокрутка усиления","强化转盘","Giro di potenziamento"),
  "Pièce équipement exclusif" to listOf("Exklusives Ausrüstungsteil","Özel ekipman parçası","Деталь эксклюзивного снаряжения","专属装备部件","Pezzo equipaggiamento esclusivo"),
  "Engrenage de précision" to listOf("Präzisionszahnrad","Hassas dişli","Точная шестерня","精密齿轮","Ingranaggio di precisione"),
  "Bobine de potentiel" to listOf("Potenzialspule","Potansiyel bobini","Катушка потенциала","潜能线圈","Bobina potenziale"),
@@ -195,7 +195,7 @@ private val svsScoreItems=listOf(
  SvSScoreItem("Fragment rare","Rare Hero Shard",1050,setOf(2,3)),
  SvSScoreItem("Fragment épique","Epic Hero Shard",3660,setOf(2,3)),
  SvSScoreItem("Fragment légendaire","Legendary Hero Shard",9120,setOf(2,3)),
- SvSScoreItem("Spin de renforcement","Reinforcement Spin",24000,setOf(2,3)),
+ SvSScoreItem("Tour de roue de renforcement","Reinforcement Spin",24000,setOf(2,3)),
  SvSScoreItem("Pièce équipement exclusif","Exclusive Equipment Part",12000,setOf(4,5)),
  SvSScoreItem("Engrenage de précision","Precision Gear",6000,setOf(4,5)),
  SvSScoreItem("Bobine de potentiel","Potential Coil",60000,setOf(4,5)),
@@ -250,7 +250,7 @@ fun SvSPreparationScreen(language:AppLanguage){
   item { Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
    Text("SVS · "+when(language){AppLanguage.FR->"Préparation en 5 jours";AppLanguage.EN->"5-day preparation";AppLanguage.DE->"5-Tage-Vorbereitung";AppLanguage.TR->"5 günlük hazırlık";AppLanguage.RU->"Подготовка за 5 дней";AppLanguage.ZH->"五天备战";AppLanguage.IT->"Preparazione in 5 giorni"; AppLanguage.JA -> "5日間の準備"; AppLanguage.KO -> "5일 준비" },style=MaterialTheme.typography.titleMedium)
     Text(when(language){
-     AppLanguage.FR->"Commence à économiser avant le premier reset. Garde les matériaux jusqu'au jour où ils rapportent des points. Les valeurs sont des points, pas des quotas quotidiens."
+     AppLanguage.FR->"Commence à économiser avant la première réinitialisation. Garde les matériaux jusqu'au jour où ils rapportent des points. Les valeurs sont des points, pas des quotas quotidiens."
      AppLanguage.EN->"Start saving before the first reset. Hold materials until their scoring day. Values are points, not daily quotas."
      AppLanguage.DE->"Beginne vor dem ersten Reset zu sparen. Bewahre Materialien bis zu ihrem Wertungstag auf. Die Werte sind Punkte, keine Tagesziele."
      AppLanguage.TR->"İlk sıfırlamadan önce biriktirmeye başla. Malzemeleri puan kazandırdıkları güne kadar sakla. Değerler günlük hedef değil, puandır."
@@ -264,7 +264,7 @@ fun SvSPreparationScreen(language:AppLanguage){
   item { Card(Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(5.dp)){
    Text(when(language){AppLanguage.FR->"À économiser avant le SVS";AppLanguage.EN->"Save before SvS";AppLanguage.DE->"Vor dem SvS sparen";AppLanguage.TR->"SvS öncesinde biriktir";AppLanguage.RU->"Что накопить до SvS";AppLanguage.ZH->"SvS前需要储备";AppLanguage.IT->"Da conservare prima del SvS"; AppLanguage.JA -> "SvS前に備蓄"; AppLanguage.KO -> "SvS 전에 비축" },style=MaterialTheme.typography.titleSmall)
    val savingsNotes=when(language){
-    AppLanguage.FR->listOf("• Nourriture, bois, acier, essence : garde tes réserves pour les améliorations ; collecte surtout au jour 2.","• Accélérateurs de construction/recherche/entraînement : jours 1, 2 et 5.","• Noyaux Forticlad, Hyperalliage, tomes et satellites : conserve-les pour leur journée de score.","• Fragments de héros et tours de roue : jours 2 et 3.","• Endurance : réserve-la pour les fugitifs et les départs de rallye au jour 3.","• Coffres de modules : jours 3 ou 5 ; équipements et objets de puissance : jours 4 ou 5.","• Prépare tes files de troupes avant le jour 4, puis entraîne ou promeus ce jour-là.")
+    AppLanguage.FR->listOf("• Nourriture, bois, acier, essence : garde tes réserves pour les améliorations ; collecte surtout au jour 2.","• Accélérateurs de construction/recherche/entraînement : jours 1, 2 et 5.","• Noyaux Forticlad, Hyperalliage, tomes et satellites : conserve-les pour la journée où ils rapportent des points.","• Fragments de héros et tours de roue : jours 2 et 3.","• Endurance : réserve-la pour les fugitifs et les départs de rallye au jour 3.","• Coffres de modules : jours 3 ou 5 ; équipements et objets de puissance : jours 4 ou 5.","• Prépare tes files de troupes avant le jour 4, puis entraîne ou promeus ce jour-là.")
     AppLanguage.EN->listOf("• Food, Wood, Steel and Gasoline: keep reserves for upgrades; gather mainly on Day 2.","• Construction, research and training speedups: Days 1, 2 and 5.","• Forticlad Cores, Hyperalloy, tomes and satellites: save them for their scoring day.","• Hero shards and spins: Days 2 and 3.","• Stamina: save it for fugitives and Beast rallies on Day 3.","• Module chests: Days 3 or 5; equipment and power items: Days 4 or 5.","• Prepare troop queues before Day 4, then train or promote troops.")
     AppLanguage.DE->listOf("• Nahrung, Holz, Stahl und Benzin: Vorräte für Upgrades behalten; hauptsächlich an Tag 2 sammeln.","• Bau-, Forschungs- und Ausbildungsbeschleuniger: Tage 1, 2 und 5.","• Forticlad-Kerne, Hyperlegierung, Folianten und Satelliten für ihren Wertungstag aufbewahren.","• Heldenfragmente und Drehs: Tage 2 und 3.","• Ausdauer für Flüchtige und Bestien-Rallyes an Tag 3 sparen.","• Modultruhen: Tage 3 oder 5; Ausrüstung und Kraftgegenstände: Tage 4 oder 5.","• Truppenschlangen vor Tag 4 vorbereiten und dann ausbilden oder befördern.")
     AppLanguage.TR->listOf("• Yiyecek, odun, çelik ve benzin: yükseltmeler için sakla; ağırlıklı olarak 2. gün topla.","• İnşaat, araştırma ve eğitim hızlandırmaları: 1, 2 ve 5. gün.","• Forticlad çekirdeklerini, Hiper Alaşımı, ciltleri ve uyduları puan günleri için sakla.","• Kahraman parçaları ve çarklar: 2. ve 3. gün.","• Dayanıklılığı 3. gün kaçaklar ve canavar rallileri için sakla.","• Modül sandıkları: 3. veya 5. gün; ekipman ve güç öğeleri: 4. veya 5. gün.","• Birlik kuyruklarını 4. günden önce hazırla, o gün eğit veya terfi ettir.")
