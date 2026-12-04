@@ -4431,12 +4431,14 @@ fun LandsOfJailAssistantApp(
                                     } else {
                                         snackbarHostState.showSnackbar(localizedUiText(currentLang, "Demande envoyée aux R4/R5 de l'alliance.", "Request sent to the alliance R4/R5 officers.", "Anfrage an die R4/R5 der Allianz gesendet.", "İstek ittifakın R4/R5 yetkililerine gönderildi.", "Запрос отправлен офицерам R4/R5 альянса.", "申请已发送给联盟 R4/R5 管理员。", "Richiesta inviata agli ufficiali R4/R5 dell'alleanza."))
                                     }
-                                }.onFailure {
-                                    snackbarHostState.showSnackbar(it.message ?: if (isInitialR5) {
+                                }.onFailure { failure ->
+                                    val fallbackMessage = if (isInitialR5) {
                                         localizedUiText(currentLang, "Création de l'espace R5 impossible. Si l'alliance existe déjà, rejoins-la avec un code d'invitation.", "Could not create the R5 workspace. If the alliance already exists, join it with an invitation code.", "Der R5-Bereich konnte nicht erstellt werden. Wenn die Allianz bereits besteht, tritt ihr mit einem Einladungscode bei.", "R5 alanı oluşturulamadı. İttifak zaten varsa davet koduyla katıl.", "Не удалось создать пространство R5. Если альянс уже существует, вступите в него по коду приглашения.", "无法创建 R5 空间。如果联盟已存在，请使用邀请码加入。", "Impossibile creare lo spazio R5. Se l'alleanza esiste già, unisciti usando un codice d'invito.")
                                     } else {
                                         localizedUiText(currentLang, "Demande non envoyée. Vérifie le compte et le tag.", "Request not sent. Check the account and alliance tag.", "Anfrage nicht gesendet. Überprüfe das Konto und das Allianz-Tag.", "İstek gönderilmedi. Hesabı ve ittifak etiketini kontrol et.", "Запрос не отправлен. Проверьте аккаунт и тег альянса.", "申请未发送。请检查账号和联盟标签。", "Richiesta non inviata. Controlla l'account e il tag dell'alleanza.")
-                                    })
+                                    }
+                                    val message = if (currentLang == AppLanguage.FR) fallbackMessage else failure.message ?: fallbackMessage
+                                    snackbarHostState.showSnackbar(message)
                                 }
                             }
                         } else {
