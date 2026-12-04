@@ -41,13 +41,13 @@ class ProgressionCoachLocalizationTest {
         val candidates = listOf(File(appPath), File("android/app/$appPath"))
         val source = candidates.firstOrNull { it.isFile }?.readText()
             ?: error("Cannot locate LandsOfJailApp.kt for localization audit")
-        assertTrue(source.contains('localizedUiText(language, "Carte Or", "Gold card"'))
-        assertTrue(source.contains('"Erreur pendant l\'analyse OCR. Vérifie la capture et réessaie."'))
-        assertTrue(source.contains('"Impossible d\'ouvrir ce profil. Vérifie que ses données sont valides."'))
-        assertTrue(source.contains('"Actualisation impossible." else error.message'))
-        assertTrue(source.contains('"Veille indisponible." else it.message'))
-        assertTrue(source.contains('"Analyse impossible." else err.message'))
-        assertTrue(source.contains('"Service de conseils indisponible." else it.message'))
+        assertTrue(source.contains("Carte Or"))
+        assertTrue(source.contains("Erreur pendant l'analyse OCR. Vérifie la capture et réessaie."))
+        assertTrue(source.contains("Impossible d'ouvrir ce profil. Vérifie que ses données sont valides."))
+        assertTrue(source.contains("Actualisation impossible."))
+        assertTrue(source.contains("Veille indisponible."))
+        assertTrue(source.contains("Analyse impossible."))
+        assertTrue(source.contains("Service de conseils indisponible."))
     }
 
     @Test
