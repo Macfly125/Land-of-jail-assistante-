@@ -9064,9 +9064,9 @@ private fun AllianceScreen(
                                 }
                                 val leader: AlliancePlayerProfile? = if (selectedEvent == AdviceMode.TRIAL_CAGE) {
                                     roster
-                                        .filter { candidate -> trialCageOffensiveScore(candidate) > 0 }
+                                        .filter { candidate -> trialCageLeaderOffensiveScore(candidate) > 0 }
                                         .maxWithOrNull(
-                                            compareBy<AlliancePlayerProfile> { trialCageOffensiveScore(it) }
+                                            compareBy<AlliancePlayerProfile> { trialCageLeaderOffensiveScore(it) }
                                                 .thenBy { power(it) }
                                         )
                                 } else {
@@ -9090,7 +9090,7 @@ private fun AllianceScreen(
                                 leader?.let {
                                     output += "LEADER proposé : ${it.playerName} (${it.rank.labelFor(language)}) — puissance ${it.powerText.ifBlank { "non renseignée" }}"
                                     if (selectedEvent == AdviceMode.TRIAL_CAGE) {
-                                        output += "Indices offensifs identifiés : ${trialCageOffensiveScore(it)}"
+                                        output += "Indices offensifs des trois héros identifiés : ${trialCageLeaderOffensiveScore(it)}"
                                     }
                                     if (it.heroSkillSummary.isNotBlank()) output += "Capacités du leader : ${it.heroSkillSummary.take(420)}"
                                     if (it.robotSummary.isNotBlank()) output += "Robot du leader : ${it.robotSummary}"
