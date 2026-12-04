@@ -453,6 +453,7 @@ fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
         "attaque ennemie réduite",
         "attaque ennemie reduite",
         "réduit l'attaque des troupes ennemies",
+        "réduit l'atk des troupes ennemies",
         "reduces enemy troops' atk",
         "reduces enemy troops' attack",
         "réduit les pv des troupes ennemies",
