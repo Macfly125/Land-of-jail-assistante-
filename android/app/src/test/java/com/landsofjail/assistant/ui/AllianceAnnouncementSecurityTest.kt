@@ -50,8 +50,8 @@ class AllianceAnnouncementSecurityTest {
         val app = readProjectFile(
             "app/src/main/java/com/landsofjail/assistant/ui/LandsOfJailApp.kt"
         )
-        val officerHeading = app.indexOf("Messages importants · R4 / R5")
-        val inboxHeading = app.indexOf("Boîte de réception de l'alliance")
+        val officerHeading = app.lastIndexOf("Messages importants · R4 / R5")
+        val inboxHeading = app.lastIndexOf("Boîte de réception de l'alliance")
 
         assertTrue("Officer composer must exist", officerHeading >= 0)
         assertTrue("Member inbox must exist", inboxHeading > officerHeading)
