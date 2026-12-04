@@ -9,6 +9,13 @@ import java.io.File
 
 class ProgressionCoachLocalizationTest {
     @Test
+    fun frenchRuntimeErrorsUseFriendlyFallbackWithoutChangingOtherLanguages() {
+        val failure = IllegalStateException("HTTP 403")
+        assertEquals("Connexion impossible.", localizedFailureMessage(AppLanguage.FR, failure, "Connexion impossible."))
+        assertEquals("HTTP 403", localizedFailureMessage(AppLanguage.EN, failure, "Connexion impossible."))
+    }
+
+    @Test
     fun frenchTroopTrainingUsesFrenchTierLabel() {
         assertEquals("Palier", progressionTierLabel(AppLanguage.FR))
     }
