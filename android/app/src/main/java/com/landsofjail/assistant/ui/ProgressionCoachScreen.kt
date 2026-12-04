@@ -144,6 +144,9 @@ private fun troopTrainingType(targetId: String) = when (targetId.trim().lowercas
     else -> null
 }
 
+internal fun progressionTierLabel(language: AppLanguage): String =
+    if (language == AppLanguage.FR) "Palier" else "Tier"
+
 private fun troopTrainingTypeLabel(
     type: com.landsofjail.assistant.model.TroopTrainingType,
     language: AppLanguage
@@ -198,7 +201,7 @@ private fun TroopTrainingCalculatorCard(
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "${troopTrainingTypeLabel(type, language)} · Tier $tier",
+                text = "${troopTrainingTypeLabel(type, language)} · ${progressionTierLabel(language)} $tier",
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
