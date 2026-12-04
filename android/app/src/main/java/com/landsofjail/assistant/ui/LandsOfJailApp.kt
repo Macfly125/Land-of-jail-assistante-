@@ -9062,7 +9062,16 @@ private fun AllianceScreen(
                                         "mobilité / tactique" to listOf("mobilité", "movement", "vitesse", "speed", "tactique", "tactical")
                                     )
                                 }
-                                val leader: AlliancePlayerProfile? = roster.maxByOrNull { candidate: AlliancePlayerProfile -> power(candidate) }
+                                val leader: AlliancePlayerProfile? = if (selectedEvent == AdviceMode.TRIAL_CAGE) {
+                                    roster
+                                        .filter { candidate -> trialCageOffensiveScore(candidate) > 0 }
+                                        .maxWithOrNull(
+                                            compareBy<AlliancePlayerProfile> { trialCageOffensiveScore(it) }
+                                                .thenBy { power(it) }
+                                        )
+                                } else {
+                                    roster.maxByOrNull { candidate: AlliancePlayerProfile -> power(candidate) }
+                                }
                                 val joiners: List<AlliancePlayerProfile> = roster.filter { candidate: AlliancePlayerProfile -> candidate.id != leader?.id }
                                     .sortedByDescending { member: AlliancePlayerProfile ->
                                         val memberText: String = lower(member)
@@ -9076,8 +9085,14 @@ private fun AllianceScreen(
                                 output += "Effectif analysé : ${roster.size} membre(s)"
                                 leader?.let {
                                     output += "LEADER proposé : ${it.playerName} (${it.rank.labelFor(language)}) — puissance ${it.powerText.ifBlank { "non renseignée" }}"
+                                    if (selectedEvent == AdviceMode.TRIAL_CAGE) {
+                                        output += "Indices offensifs identifiés : ${trialCageOffensiveScore(it)}"
+                                    }
                                     if (it.heroSkillSummary.isNotBlank()) output += "Capacités du leader : ${it.heroSkillSummary.take(420)}"
                                     if (it.robotSummary.isNotBlank()) output += "Robot du leader : ${it.robotSummary}"
+                                }
+                                if (selectedEvent == AdviceMode.TRIAL_CAGE && leader == null) {
+                                    output += "Aucun leader Cage proposé : aucun profil ne contient de bonus offensif identifiable. Complète les compétences War et les bonus du robot."
                                 }
                                 val used = mutableSetOf<String>()
                                 joiners.forEach { member ->
