@@ -142,6 +142,16 @@ internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: Strin
         "Niveau du QG / prison à mesurer" to ("本部／刑務所レベルを測定" to "본부 / 감옥 레벨 측정"),
         "Coûts / prérequis estimés : à confirmer dans le jeu." to ("推定コスト／前提条件：ゲーム内で確認してください。" to "예상 비용 / 선행 조건: 게임에서 확인하세요."),
         "• Objectif bâtiment : niveau maximum actuellement référencé (30)." to ("• 建物目標：現在の資料に記載された最大レベル（30）。" to "• 건물 목표: 현재 자료에 기록된 최대 레벨(30).")
+        "Boîte de réception de l'alliance" to ("同盟の受信箱" to "동맹 받은 편지함"),
+        "Seules les annonces diffusées par les R4/R5 apparaissent ici. Elles restent disponibles après fermeture de l'application." to ("R4/R5が全員に配信したお知らせのみ表示されます。アプリを閉じても確認できます。" to "R4/R5가 전체에 공유한 공지만 표시됩니다. 앱을 닫아도 계속 확인할 수 있습니다."),
+        "Actualiser les notifications" to ("通知を更新" to "알림 새로고침"),
+        "Notifications actualisées." to ("通知を更新しました。" to "알림을 새로고침했습니다."),
+        "Aucune annonce diffusée pour le moment." to ("現在、配信されたお知らせはありません。" to "아직 공유된 공지가 없습니다."),
+        "NOUVEAU" to ("新着" to "새 알림"),
+        "Marquer comme lu" to ("既読にする" to "읽음으로 표시"),
+        "Diffuser à tous les membres" to ("全メンバーに配信" to "모든 멤버에게 공유"),
+        "Annonce diffusée à tous les membres." to ("全メンバーにお知らせを配信しました。" to "모든 멤버에게 공지를 공유했습니다."),
+        "Message conservé dans l'espace officier." to ("役員エリア内にメッセージを保存しました。" to "운영진 공간에 메시지를 저장했습니다."),
     )
     staticMessages[fr]?.let { return if (japanese) it.first else it.second }
 
