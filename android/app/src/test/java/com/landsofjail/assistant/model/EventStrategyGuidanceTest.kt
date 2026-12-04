@@ -193,6 +193,15 @@ class EventStrategyGuidanceTest {
         val alliedLethalityReduced = AlliancePlayerProfile(
             heroSkillSummary = "1er héros : Héros — Cage W1 niv. 5: réduit la létalité des troupes alliées de 20 %"
         )
+        val enemyAttackReducedEnglish = AlliancePlayerProfile(
+            heroSkillSummary = "1st hero: Hero — Cage W1 level 5: decreases enemy troops' attack by 20%"
+        )
+        val enemyDefenseIncreasedEnglish = AlliancePlayerProfile(
+            heroSkillSummary = "1st hero: Hero — Cage W1 level 5: increases enemy troops' defense by 20%"
+        )
+        val alliedLethalityReducedEnglish = AlliancePlayerProfile(
+            heroSkillSummary = "1st hero: Hero — Cage W1 level 5: reduces allied troops' lethality by 20%"
+        )
 
         assertEquals(0, trialCageOffensiveScore(alliedDamageReceived))
         assertEquals(0, trialCageOffensiveScore(alliedTroopsTakeDamage))
@@ -200,6 +209,9 @@ class EventStrategyGuidanceTest {
         assertEquals(0, trialCageOffensiveScore(enemyAttackIncreased))
         assertEquals(0, trialCageOffensiveScore(alliedAttackReduced))
         assertEquals(0, trialCageOffensiveScore(alliedLethalityReduced))
+        assertEquals(0, trialCageOffensiveScore(enemyAttackReducedEnglish))
+        assertEquals(0, trialCageOffensiveScore(enemyDefenseIncreasedEnglish))
+        assertEquals(0, trialCageOffensiveScore(alliedLethalityReducedEnglish))
         assertTrue(trialCageOffensiveScore(enemyTakesDamage) > 0)
     }
 
