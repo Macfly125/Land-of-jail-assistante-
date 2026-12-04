@@ -406,7 +406,7 @@ data class AllianceWorkspace(
  */
 fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
     val summary = "${profile.heroSkillSummary} ${profile.robotSummary}".lowercase()
-    val cageSkill = Regex("""cage\\s*w1\\s*:\\s*([^.;\\n]+)""")
+    val cageSkill = Regex("""cage\s*w1\s*:\s*([^.;\n]+)""")
         .find(summary)
         ?.groupValues
         ?.getOrNull(1)
@@ -417,7 +417,7 @@ fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
         4 to listOf("dégât", "damage", "dmg"),
         3 to listOf("attaque", "attack", "atk"),
         3 to listOf("létalité", "letalite", "lethality"),
-        2 to listOf("baisse de def", "réduction de def", "reduction de def", "defense reduction", "def reduction"),
+        2 to listOf("baisse de def", "réduction de def", "reduction de def", "réduit la def", "reduit la def", "defense reduction", "def reduction", "enemy def"),
         1 to listOf("critique", "critical", "crit")
     )
     return indicators.sumOf { (weight, terms) ->
