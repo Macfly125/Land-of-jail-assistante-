@@ -147,6 +147,46 @@ private fun troopTrainingType(targetId: String) = when (targetId.trim().lowercas
 internal fun progressionTierLabel(language: AppLanguage): String =
     if (language == AppLanguage.FR) "Palier" else "Tier"
 
+internal fun troopUnlockRequirementLabel(
+    type: com.landsofjail.assistant.model.TroopTrainingType,
+    tier: Int,
+    language: AppLanguage,
+    original: String
+): String {
+    if (language != AppLanguage.FR) return original
+    return when {
+        tier == 11 -> when (type) {
+            com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER ->
+                "Rechercher l'amélioration Bouclier dans le laboratoire Forticlad ; saison 4 ou ultérieure (selon la progression du serveur)."
+            com.landsofjail.assistant.model.TroopTrainingType.BOMBER ->
+                "Rechercher l'amélioration Artillerie dans le laboratoire Forticlad ; saison 4 ou ultérieure (selon la progression du serveur)."
+            com.landsofjail.assistant.model.TroopTrainingType.SHOOTER ->
+                "Rechercher l'amélioration Munitions dans le laboratoire Forticlad ; saison 4 ou ultérieure (selon la progression du serveur)."
+        }
+        tier in 1..10 -> {
+            val barracks = when (type) {
+                com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER -> "Caserne des boucliers"
+                com.landsofjail.assistant.model.TroopTrainingType.BOMBER -> "Caserne des bombardiers"
+                com.landsofjail.assistant.model.TroopTrainingType.SHOOTER -> "Caserne des tireurs"
+            }
+            val level = when (tier) {
+                1 -> 1
+                2 -> 4
+                3 -> 7
+                4 -> 11
+                5 -> 13
+                6 -> 16
+                7 -> 19
+                8 -> 22
+                9 -> 26
+                else -> 30
+            }
+            "$barracks niveau $level."
+        }
+        else -> original
+    }
+}
+
 private fun troopTrainingTypeLabel(
     type: com.landsofjail.assistant.model.TroopTrainingType,
     language: AppLanguage
@@ -244,7 +284,7 @@ private fun TroopTrainingCalculatorCard(
                 ))
                 plan != null -> {
                     Text(label(
-                        "Déblocage : ${plan.unlockRequirement}",
+                        "Déblocage : ${troopUnlockRequirementLabel(type, tier, language, plan.unlockRequirement)}",
                         "Unlock: ${plan.unlockRequirement}",
                         "Freischaltung: ${plan.unlockRequirement}",
                         "Açılma: ${plan.unlockRequirement}",
