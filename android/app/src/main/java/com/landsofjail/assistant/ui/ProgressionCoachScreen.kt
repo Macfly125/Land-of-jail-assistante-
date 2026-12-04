@@ -225,7 +225,7 @@ private fun TroopTrainingCalculatorCard(
             )
             when {
                 tier !in 1..11 -> Text(label(
-                    "Tier inconnu : les données publiées couvrent I à XI.",
+                    "Palier inconnu : les données publiées couvrent I à XI.",
                     "Unknown tier: published data covers I to XI.",
                     "Unbekannter Tier: veröffentlichte Daten decken I bis XI ab.",
                     "Bilinmeyen kademe: yayımlanan veriler I–XI aralığını kapsar.",
@@ -293,7 +293,7 @@ private fun TroopTrainingCalculatorCard(
                         style = MaterialTheme.typography.bodySmall
                     )
                     if (tier == 11) Text(label(
-                        "Le tier XI dépend de la recherche du Laboratoire Forticlad et de la saison du serveur.",
+                        "Le palier XI dépend de la recherche du Laboratoire Forticlad et de la saison du serveur.",
                         "Tier XI depends on Forticlad Lab research and server season.",
                         "Tier XI hängt von Forticlad-Laborforschung und Serversaison ab.",
                         "XI. kademe Forticlad Laboratuvarı araştırmasına ve sunucu sezonuna bağlıdır.",
