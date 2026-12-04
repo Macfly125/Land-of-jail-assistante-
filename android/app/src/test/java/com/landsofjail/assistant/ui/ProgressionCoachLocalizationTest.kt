@@ -44,6 +44,10 @@ class ProgressionCoachLocalizationTest {
         assertTrue(source.contains('localizedUiText(language, "Carte Or", "Gold card"'))
         assertTrue(source.contains('"Erreur pendant l\'analyse OCR. Vérifie la capture et réessaie."'))
         assertTrue(source.contains('"Impossible d\'ouvrir ce profil. Vérifie que ses données sont valides."'))
+        assertTrue(source.contains('"Actualisation impossible." else error.message'))
+        assertTrue(source.contains('"Veille indisponible." else it.message'))
+        assertTrue(source.contains('"Analyse impossible." else err.message'))
+        assertTrue(source.contains('"Service de conseils indisponible." else it.message'))
     }
 
     @Test
