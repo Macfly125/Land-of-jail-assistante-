@@ -114,7 +114,7 @@ class EventStrategyGuidanceTest {
             "1er héros : Lee — Cage W1 niv. 5: la cible subit +50 % de dégâts tactiques",
             "1er héros : Koschevoi — Cage W1 niv. 5: dégâts des troupes alliées +25 %",
             "1er héros : Whisper — Cage W1 niv. 5: DEF ennemie réduite de 20 %",
-            "1er héros : Lanchester — Cage W1 niv. 5: létalité alliée +30 % si la puissance ennemie initiale est supérieure"
+            "1er héros : Xuanming — Cage W1 niv. 5: létalité alliée +25 %"
         )
 
         confirmedEffects.forEach { summary ->
@@ -157,7 +157,8 @@ class EventStrategyGuidanceTest {
             "1er héros : Mireya — Cage W1 niv. 5: réduit l'ATK des troupes ennemies de 20 %",
             "1er héros : Sawyer — Cage W1 niv. 5: réduit les PV des troupes ennemies de 20 %",
             "1er héros : Alph — Cage W1 niv. 5: réduit la létalité des troupes ennemies de 20 %",
-            "1er héros : Lanchester — Cage W1 niv. 5: si la puissance initiale des troupes ennemies dépasse la nôtre, les PV alliés augmentent de 25 %, sinon la létalité alliée augmente de 30 %"
+            "1er héros : Lanchester — Cage W1 niv. 5: si la puissance initiale des troupes ennemies dépasse la nôtre, les PV alliés augmentent de 25 %, sinon la létalité alliée augmente de 30 %",
+            "1er héros : Lanchester — Cage W1 niv. 5: augmente la létalité alliée de 30 % si la puissance ennemie initiale est supérieure"
         )
 
         defensiveOnly.forEach { summary ->
