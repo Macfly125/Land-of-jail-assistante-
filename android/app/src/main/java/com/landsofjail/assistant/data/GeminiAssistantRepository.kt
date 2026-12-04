@@ -245,7 +245,7 @@ class GeminiAssistantRepository(
                     if (response.isSuccessful && body.trimStart().startsWith("{")) {
                         json.decodeFromString<AdviceWrapper>(body).advice
                     } else {
-                        error("HTTP ${response.code}")
+                        error("Le service de conseils est indisponible (HTTP ${response.code}).")
                     }
                 }
             }
