@@ -8588,8 +8588,8 @@ private fun AllianceScreen(
                 }
             }
         }
-        } else {
-            item {
+        }
+        item {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(
