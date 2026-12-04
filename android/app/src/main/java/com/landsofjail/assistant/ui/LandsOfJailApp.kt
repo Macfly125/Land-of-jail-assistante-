@@ -8677,7 +8677,6 @@ private fun AllianceScreen(
                     }
                 }
             }
-        }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(localizedUiText(language, "Espace Alliance", "Alliance Space", "Allianzbereich", "İttifak Alanı", "Пространство альянса", "联盟空间", "Spazio alleanza"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
