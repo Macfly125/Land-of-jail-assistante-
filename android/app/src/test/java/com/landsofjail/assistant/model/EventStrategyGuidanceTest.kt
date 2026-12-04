@@ -126,6 +126,50 @@ class EventStrategyGuidanceTest {
     }
 
     @Test
+    fun trialCageRecognizesDocumentedFirstWarSkillDamageEffectsAcrossHeroFamilies() {
+        val offensiveWarSkills = listOf(
+            "1er héros : Lunarl — Cage W1 niv. 5: augmente les dégâts infligés par toutes les troupes alliées de 25 %",
+            "1er héros : Lofili — Cage W1 niv. 5: augmente l'ATK de toutes les troupes alliées de 25 %",
+            "1er héros : Samir — Cage W1 niv. 5: augmente l'ATK des troupes de 14 % et la létalité de 12 %",
+            "1er héros : Tyronn — Cage W1 niv. 5: augmente les dégâts subis par toutes les troupes ennemies de 25 %",
+            "1er héros : Phoenix — Cage W1 niv. 5: augmente les dégâts infligés par toutes les troupes alliées de 25 %",
+            "1er héros : Lee — Cage W1 niv. 5: chaque attaque de Bomber augmente les dégâts tactiques subis par la cible de 50 %",
+            "1er héros : ADA — Cage W1 niv. 5: réduit la DEF ennemie de 10 % et les PV de 15 %",
+            "1er héros : Koschevoi — Cage W1 niv. 5: augmente les dégâts de toutes les troupes alliées de 25 %",
+            "1er héros : Whisper — Cage W1 niv. 5: réduit la DEF des troupes ennemies de 20 %",
+            "1er héros : Drake — Cage W1 niv. 5: les Shooters lancent une attaque tactique supplémentaire tous les 3 tours",
+            "1er héros : Veronica — Cage W1 niv. 5: 50 % de chance d'augmenter les dégâts subis par l'ennemi de 50 %",
+            "1er héros : Xuanming — Cage W1 niv. 5: augmente la létalité de toutes les troupes alliées de 25 %",
+            "1er héros : Ryuichi Ito — Cage W1 niv. 5: 5 % de chance de déclencher un coup critique lors des attaques de base"
+        )
+
+        offensiveWarSkills.forEach { summary ->
+            assertTrue(
+                "Compétence offensive documentée non reconnue : $summary",
+                trialCageOffensiveScore(AlliancePlayerProfile(heroSkillSummary = summary)) > 0
+            )
+        }
+    }
+
+    @Test
+    fun trialCageRejectsDefensiveAndUnresolvedConditionalWarSkills() {
+        val defensiveOnly = listOf(
+            "1er héros : Mireya — Cage W1 niv. 5: réduit l'ATK des troupes ennemies de 20 %",
+            "1er héros : Sawyer — Cage W1 niv. 5: réduit les PV des troupes ennemies de 20 %",
+            "1er héros : Alph — Cage W1 niv. 5: réduit la létalité des troupes ennemies de 20 %",
+            "1er héros : Lanchester — Cage W1 niv. 5: si la puissance initiale des troupes ennemies dépasse la nôtre, les PV alliés augmentent de 25 %, sinon la létalité alliée augmente de 30 %"
+        )
+
+        defensiveOnly.forEach { summary ->
+            assertEquals(
+                "Compétence défensive ou conditionnelle non résolue reconnue à tort : $summary",
+                0,
+                trialCageOffensiveScore(AlliancePlayerProfile(heroSkillSummary = summary))
+            )
+        }
+    }
+
+    @Test
     fun trialCageDoesNotScoreDamageReceivedByOurOwnTroopsAsOffense() {
         val alliedDamageReceived = AlliancePlayerProfile(
             heroSkillSummary = "1er héros : Tyronn — Cage W1 niv. 3: dégâts ennemis reçus +25 %"
