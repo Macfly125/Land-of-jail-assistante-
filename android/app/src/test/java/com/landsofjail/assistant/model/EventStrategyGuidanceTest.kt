@@ -21,33 +21,37 @@ class EventStrategyGuidanceTest {
     }
 
     @Test
-    fun trialCageScoreUsesOnlyExplicitOffensiveEvidence() {
+    fun trialCageScoreRejectsGenericWarBonusesWithoutCageSkillProvenance() {
         val highPowerDefender = AlliancePlayerProfile(
             playerName = "Défenseur",
             powerText = "900000000",
-            heroSkillSummary = "PV +16 %, DEF +20 %, soins"
+            heroSkillSummary = "PV +16 %, DEF +20 %, soins, Défense · ATK +16 %"
         )
-        val offensiveMember = AlliancePlayerProfile(
-            playerName = "Offensif",
-            powerText = "100000000",
-            heroSkillSummary = "ATK +16 %, dégâts +10 %, létalité"
-        )
-
-        assertEquals(0, trialCageOffensiveScore(highPowerDefender))
-        assertTrue(trialCageOffensiveScore(offensiveMember) > trialCageOffensiveScore(highPowerDefender))
-    }
-
-    @Test
-    fun trialCageScoreRecognizesAdaRallyAttackButNotDefensiveEdwinBonus() {
-        val ada = AlliancePlayerProfile(
+        val adaRallyEquipment = AlliancePlayerProfile(
+            playerName = "Ada",
             heroSkillSummary = "Ada · bonus ATK +16 % en ralliement"
         )
-        val edwin = AlliancePlayerProfile(
+        val edwinSoloEquipment = AlliancePlayerProfile(
+            playerName = "Edwin",
             heroSkillSummary = "Edwin · bonus Solo PV +16 %"
         )
 
-        assertTrue(trialCageOffensiveScore(ada) > 0)
-        assertEquals(0, trialCageOffensiveScore(edwin))
+        assertEquals(0, trialCageOffensiveScore(highPowerDefender))
+        assertEquals(0, trialCageOffensiveScore(adaRallyEquipment))
+        assertEquals(0, trialCageOffensiveScore(edwinSoloEquipment))
+    }
+
+    @Test
+    fun trialCageScoreRequiresAndReadsAnExplicitCageWarSkill() {
+        val adaCageSkill = AlliancePlayerProfile(
+            heroSkillSummary = "Ada · Cage W1: réduit la DEF et les PV ennemis"
+        )
+        val unrelatedDamage = AlliancePlayerProfile(
+            heroSkillSummary = "Bonus général : dégâts +25 %"
+        )
+
+        assertTrue(trialCageOffensiveScore(adaCageSkill) > 0)
+        assertEquals(0, trialCageOffensiveScore(unrelatedDamage))
     }
 
     @Test
