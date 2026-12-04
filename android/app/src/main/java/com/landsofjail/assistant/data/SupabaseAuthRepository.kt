@@ -80,6 +80,16 @@ class SupabaseAuthRepository(context: Context) {
         val createdAt: String
     )
 
+    data class AllianceMemberNotification(
+        val id: String,
+        val title: String,
+        val body: String,
+        val category: String,
+        val authorName: String,
+        val createdAt: String,
+        val readAt: String?
+    )
+
     data class AllianceProfileConfirmation(
         val verifierUserId: String,
         val verifierName: String,
@@ -583,7 +593,7 @@ class SupabaseAuthRepository(context: Context) {
 
     suspend fun fetchAllianceMessages(allianceId: String): Result<List<AllianceMessage>> = withContext(Dispatchers.IO) {
         runCatching {
-            require(allianceId.matches(Regex("[0-9a-fA-F-]{36}"))) { "Identifiant d'alliance invalide." }
+            require(isUuid(allianceId)) { "Identifiant d'alliance invalide." }
             val active = refreshSession().getOrThrow()
             val request = Request.Builder()
                 .url("$BASE_URL/rest/v1/alliance_messages?select=id,author_user_id,author_name,title,body,category,is_pinned,created_at&alliance_id=eq.$allianceId&order=is_pinned.desc,created_at.desc&limit=100")
@@ -610,12 +620,61 @@ class SupabaseAuthRepository(context: Context) {
         }
     }
 
+    suspend fun fetchAllianceMemberNotifications(allianceId: String): Result<List<AllianceMemberNotification>> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(isUuid(allianceId)) { "Identifiant d'alliance invalide." }
+            val active = refreshSession().getOrThrow()
+            val request = Request.Builder()
+                .url("$BASE_URL/rest/v1/alliance_member_notifications?select=id,title,body,category,author_name,created_at,read_at&alliance_id=eq.$allianceId&order=created_at.desc&limit=100")
+                .header("apikey", PUBLISHABLE_KEY)
+                .header("Authorization", "Bearer ${active.access_token}")
+                .get().build()
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) error(extractApiError(body, response.code))
+                json.parseToJsonElement(body).jsonArray.map { row ->
+                    val obj = row.jsonObject
+                    AllianceMemberNotification(
+                        id = obj["id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        title = obj["title"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        body = obj["body"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        category = obj["category"]?.jsonPrimitive?.contentOrNull ?: "general",
+                        authorName = obj["author_name"]?.jsonPrimitive?.contentOrNull ?: "Membre",
+                        createdAt = obj["created_at"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                        readAt = obj["read_at"]?.jsonPrimitive?.contentOrNull
+                    )
+                }
+            }
+        }
+    }
+
+    suspend fun markAllianceNotificationRead(notificationId: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            require(isUuid(notificationId)) { "Identifiant de notification invalide." }
+            val active = refreshSession().getOrThrow()
+            val payload = buildJsonObject { put("read_at", Instant.now().toString()) }
+            val request = Request.Builder()
+                .url("$BASE_URL/rest/v1/alliance_member_notifications?id=eq.$notificationId")
+                .header("apikey", PUBLISHABLE_KEY)
+                .header("Authorization", "Bearer ${active.access_token}")
+                .header("Content-Type", "application/json")
+                .header("Prefer", "return=minimal")
+                .patch(payload.toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            client.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) error(extractApiError(body, response.code))
+            }
+        }
+    }
+
     suspend fun postAllianceAnnouncement(
         allianceId: String,
         title: String,
         body: String,
         category: String,
-        pinned: Boolean
+        pinned: Boolean,
+        sendToAll: Boolean = false
     ): Result<Unit> = runCatching {
         val normalizedAllianceId = allianceId.trim()
         require(isUuid(normalizedAllianceId)) { "Identifiant d'alliance invalide." }
@@ -637,6 +696,7 @@ class SupabaseAuthRepository(context: Context) {
             put("p_body", normalizedBody)
             put("p_category", normalizedCategory)
             put("p_is_pinned", pinned)
+            put("p_send_to_all", sendToAll)
         }).getOrThrow()
         Unit
     }
