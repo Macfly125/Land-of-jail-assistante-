@@ -9318,7 +9318,7 @@ private fun AllianceCloudControls(server: String, allianceName: String) {
                                         isError = false
                                     }
                                     .onFailure {
-                                        message = it.message ?: localizedUiText(currentLang, "Création impossible.", "Could not create.", "Erstellen nicht möglich.", "Oluşturulamadı.", "Не удалось создать.", "无法创建。", "Impossibile creare.")
+message = localizedFailureMessage(currentLang, it, "Création impossible.")
                                         isError = true
                                     }
                                 busy = false
@@ -9360,7 +9360,7 @@ private fun AllianceCloudControls(server: String, allianceName: String) {
                                         transferMessage = localizedUiText(currentLang, "Liste des R4 actualisée.", "R4 list refreshed.", "R4-Liste aktualisiert.", "R4 listesi yenilendi.", "Список R4 обновлён.", "R4 列表已刷新。", "Elenco R4 aggiornato.")
                                         transferError = false
                                     }.onFailure {
-                                        transferMessage = it.message ?: localizedUiText(currentLang, "Chargement des R4 impossible.", "Could not load R4 members.", "R4-Mitglieder konnten nicht geladen werden.", "R4 üyeleri yüklenemedi.", "Не удалось загрузить участников R4.", "无法加载 R4 成员。", "Impossibile caricare i membri R4.")
+transferMessage = localizedFailureMessage(currentLang, it, "Chargement des R4 impossible.")
                                         transferError = true
                                     }
                                     transferBusy = false
@@ -9398,7 +9398,7 @@ private fun AllianceCloudControls(server: String, allianceName: String) {
                                         isError = false
                                     }
                                     .onFailure {
-                                        message = it.message ?: localizedUiText(currentLang, "Création du code impossible.", "Could not create the code.", "Code konnte nicht erstellt werden.", "Kod oluşturulamadı.", "Не удалось создать код.", "无法创建邀请码。", "Impossibile creare il codice.")
+message = localizedFailureMessage(currentLang, it, "Création du code impossible.")
                                         isError = true
                                     }
                                 busy = false
@@ -9438,7 +9438,7 @@ private fun AllianceCloudControls(server: String, allianceName: String) {
                                     isError = false
                                 }
                                 .onFailure {
-                                    message = it.message ?: localizedUiText(currentLang, "Invitation refusée.", "Invitation declined.", "Einladung abgelehnt.", "Davet reddedildi.", "Приглашение отклонено.", "邀请已拒绝。", "Invito rifiutato.")
+message = localizedFailureMessage(currentLang, it, "Invitation refusée.")
                                     isError = true
                                 }
                             busy = false
@@ -9477,7 +9477,7 @@ private fun AllianceCloudControls(server: String, allianceName: String) {
                                     selectedR4 = null
                                 }
                                 .onFailure {
-                                    transferMessage = it.message ?: localizedUiText(currentLang, "Transfert impossible.", "Transfer failed.", "Übertragung fehlgeschlagen.", "Devir başarısız.", "Не удалось передать руководство.", "转让失败。", "Trasferimento non riuscito.")
+transferMessage = localizedFailureMessage(currentLang, it, "Transfert impossible.")
                                     transferError = true
                                 }
                             transferBusy = false
@@ -9774,7 +9774,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                         }
                                         refresh()
                                     }.onFailure {
-                                        message = it.message ?: localizedUiText(currentLang, "Envoi impossible.", "Could not send.", "Senden nicht möglich.", "Gönderilemedi.", "Не удалось отправить.", "无法发送。", "Impossibile inviare.")
+message = localizedFailureMessage(currentLang, it, "Envoi impossible.")
                                         isError = true
                                     }
                                     sending = false
@@ -9811,7 +9811,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                                 refresh()
                                             }
                                             .onFailure {
-                                                message = "Nouvel essai impossible : ${it.message ?: "erreur inconnue"}"
+                                                message = localizedFailureMessage(currentLang, it, "Nouvel essai impossible. Réessaie plus tard.")
                                                 isError = true
                                             }
                                         sending = false
@@ -9879,7 +9879,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                         runCatching { uriHandler.openUri(url) }
                                             .onFailure { message = "Impossible d'ouvrir la photo."; isError = true }
                                     }.onFailure {
-                                        message = it.message ?: "Photo indisponible."
+                                        message = localizedFailureMessage(currentLang, it, "Photo indisponible.")
                                         isError = true
                                     }
                                     openingPhoto = false
@@ -9976,7 +9976,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                     isError = false
                                 }
                                 .onFailure {
-                                    message = it.message ?: localizedUiText(currentLang, "Suppression impossible.", "Could not delete.", "Löschen nicht möglich.", "Silinemedi.", "Не удалось удалить.", "无法删除。", "Impossibile eliminare.")
+message = localizedFailureMessage(currentLang, it, "Suppression impossible.")
                                     isError = true
                                 }
                             deleteBusy = false
@@ -10050,7 +10050,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                     refresh()
                                 }
                                 .onFailure {
-                                    message = it.message ?: localizedUiText(currentLang, "Enregistrement impossible.", "Could not save.", "Speichern nicht möglich.", "Kaydedilemedi.", "Не удалось сохранить.", "无法保存。", "Impossibile salvare.")
+message = localizedFailureMessage(currentLang, it, "Enregistrement impossible.")
                                     isError = true
                                 }
                             reviewBusy = false
