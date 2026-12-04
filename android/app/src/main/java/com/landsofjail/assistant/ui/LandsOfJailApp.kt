@@ -8092,6 +8092,9 @@ private fun AllianceScreen(
     var joinRequestError by remember { mutableStateOf(false) }
     var joinRequestMessage by remember { mutableStateOf<String?>(null) }
     var allianceMessages by remember { mutableStateOf<List<SupabaseAuthRepository.AllianceMessage>>(emptyList()) }
+    var allianceMemberNotifications by remember { mutableStateOf<List<SupabaseAuthRepository.AllianceMemberNotification>>(emptyList()) }
+    var allianceNotificationsNotice by remember { mutableStateOf<String?>(null) }
+    var allianceSendToAllDraft by remember { mutableStateOf(false) }
     var allianceMessageTitleDraft by remember { mutableStateOf("") }
     var allianceMessageCategory by remember { mutableStateOf("general") }
     var allianceMessagePinnedDraft by remember { mutableStateOf(false) }
@@ -8157,6 +8160,14 @@ private fun AllianceScreen(
                 .onFailure {
                     allianceMessagesNotice = it.message ?: "Chargement des messages impossible."
                     allianceMessagesError = true
+                }
+            cloudAuth.fetchAllianceMemberNotifications(linkedAllianceId)
+                .onSuccess {
+                    allianceMemberNotifications = it
+                    allianceNotificationsNotice = null
+                }
+                .onFailure {
+                    allianceNotificationsNotice = it.message ?: "Chargement des notifications impossible."
                 }
             cloudAuth.fetchAllianceRoster(linkedAllianceId).onSuccess { cloudMembers ->
                 cloudVerificationRoster = cloudMembers
@@ -8310,6 +8321,7 @@ private fun AllianceScreen(
             }
         }
         item { AllianceMessageTemplatesCard(language) }
+        if (cloudMyRank == "R4" || cloudMyRank == "R5") {
         item {
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -8373,6 +8385,15 @@ private fun AllianceScreen(
                                 Text(localizedUiText(language, "Épingler en haut de la liste", "Pin to top of the list", "Oben in der Liste anheften", "Listenin en üstüne sabitle", "Закрепить вверху списка", "置顶显示", "Fissa in cima all'elenco"))
                             }
                         }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = allianceSendToAllDraft,
+                                onCheckedChange = { allianceSendToAllDraft = it }
+                            )
+                            Text(
+                                localizedUiText(language, "Diffuser à tous les membres", "Share with all members", "Mit allen Mitgliedern teilen", "Tüm üyelerle paylaş", "Разослать всем участникам", "发送给所有成员", "Diffondi a tutti i membri")
+                            )
+                        }
                         OutlinedTextField(
                             value = allianceMessageDraft,
                             onValueChange = { allianceMessageDraft = it.take(2000) },
@@ -8400,14 +8421,18 @@ private fun AllianceScreen(
                                         allianceMessageTitleDraft,
                                         allianceMessageDraft,
                                         allianceMessageCategory,
-                                        allianceMessagePinnedDraft
+                                        allianceMessagePinnedDraft,
+                                        allianceSendToAllDraft
                                     ).onSuccess {
                                             allianceMessageTitleDraft = ""
                                             allianceMessageDraft = ""
                                             allianceMessageCategory = "general"
                                             allianceMessagePinnedDraft = false
+                                            val wasBroadcast = allianceSendToAllDraft
+                                            allianceSendToAllDraft = false
                                             cloudAuth.fetchAllianceMessages(linkedAllianceId).onSuccess { allianceMessages = it }
-                                            allianceMessagesNotice = "Message enregistré pour l'alliance."
+                                            cloudAuth.fetchAllianceMemberNotifications(linkedAllianceId).onSuccess { allianceMemberNotifications = it }
+                                            allianceMessagesNotice = if (wasBroadcast) "Annonce diffusée à tous les membres." else "Message conservé dans l'espace officier."
                                             allianceMessagesError = false
                                         }
                                         .onFailure {
@@ -8556,6 +8581,96 @@ private fun AllianceScreen(
                                         Text(message.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     }
                                     Text(message.body, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        } else {
+            item {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text(
+                            localizedUiText(language, "Boîte de réception de l'alliance", "Alliance inbox", "Allianz-Posteingang", "İttifak gelen kutusu", "Входящие альянса", "联盟收件箱", "Posta alleanza"),
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            localizedUiText(language, "Seules les annonces diffusées par les R4/R5 apparaissent ici. Elles restent disponibles après fermeture de l'application.", "Only announcements shared by R4/R5 appear here. They remain available after you close the app.", "Hier erscheinen nur von R4/R5 geteilte Mitteilungen. Sie bleiben nach dem Schließen der App verfügbar.", "Burada yalnızca R4/R5 tarafından paylaşılan duyurular görünür. Uygulamayı kapattıktan sonra da kullanılabilir.", "Здесь отображаются только объявления, распространённые R4/R5. Они сохраняются после закрытия приложения.", "这里只显示由 R4/R5 发布的公告。关闭应用后仍可查看。", "Qui compaiono solo gli avvisi diffusi da R4/R5. Restano disponibili anche dopo la chiusura dell'app."),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                val linkedAllianceId = accountPrefs.getString("cloud_alliance_id", "").orEmpty()
+                                if (linkedAllianceId.isNotBlank()) scope.launch {
+                                    allianceMessagesBusy = true
+                                    cloudAuth.fetchAllianceMemberNotifications(linkedAllianceId)
+                                        .onSuccess {
+                                            allianceMemberNotifications = it
+                                            allianceNotificationsNotice = localizedUiText(language, "Notifications actualisées.", "Notifications refreshed.", "Benachrichtigungen aktualisiert.", "Bildirimler yenilendi.", "Уведомления обновлены.", "通知已刷新。", "Notifiche aggiornate.")
+                                        }
+                                        .onFailure {
+                                            allianceNotificationsNotice = it.message ?: "Actualisation impossible."
+                                        }
+                                    allianceMessagesBusy = false
+                                }
+                            },
+                            enabled = !allianceMessagesBusy,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Outlined.Refresh, contentDescription = null)
+                            Spacer(Modifier.width(7.dp))
+                            Text(localizedUiText(language, "Actualiser les notifications", "Refresh notifications", "Benachrichtigungen aktualisieren", "Bildirimleri yenile", "Обновить уведомления", "刷新通知", "Aggiorna notifiche"))
+                        }
+                        allianceNotificationsNotice?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (allianceMemberNotifications.isEmpty()) {
+                            Text(localizedUiText(language, "Aucune annonce diffusée pour le moment.", "No shared announcements yet.", "Noch keine geteilten Mitteilungen.", "Henüz paylaşılmış duyuru yok.", "Пока нет распространённых объявлений.", "目前没有已发布的公告。", "Nessun avviso diffuso al momento."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            allianceMemberNotifications.forEach { notification ->
+                                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF202B3A))) {
+                                    Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(notification.title, fontWeight = FontWeight.Bold)
+                                                Text(
+                                                    "${notification.authorName} · ${notification.createdAt.replace("T", " ").take(16)}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            if (notification.readAt == null) {
+                                                Text(localizedUiText(language, "NOUVEAU", "NEW", "NEU", "YENİ", "НОВОЕ", "新", "NUOVO"), color = Color(0xFF34D399), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                        Text(notification.body, style = MaterialTheme.typography.bodyMedium)
+                                        if (notification.readAt == null) {
+                                            TextButton(
+                                                onClick = {
+                                                    scope.launch {
+                                                        cloudAuth.markAllianceNotificationRead(notification.id)
+                                                            .onSuccess {
+                                                                allianceMemberNotifications = allianceMemberNotifications.map {
+                                                                    if (it.id == notification.id) it.copy(readAt = java.time.Instant.now().toString()) else it
+                                                                }
+                                                            }
+                                                            .onFailure {
+                                                                allianceNotificationsNotice = it.message ?: "Impossible de marquer comme lu."
+                                                            }
+                                                    }
+                                                }
+                                            ) {
+                                                Text(localizedUiText(language, "Marquer comme lu", "Mark as read", "Als gelesen markieren", "Okundu olarak işaretle", "Отметить как прочитанное", "标记为已读", "Segna come letto"))
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
