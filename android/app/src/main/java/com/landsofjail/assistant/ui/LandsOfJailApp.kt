@@ -8960,7 +8960,7 @@ private fun AllianceScreen(
                                                     cloudAuth.fetchAllianceProfileVerifications(linkedAllianceId)
                                                         .onSuccess { cloudProfileVerifications = it }
                                                         .onFailure {
-                                                            profileVerificationMessage = localizedUiText(language, "Confirmation enregistrée, mais actualisation impossible. Réessaie de recharger la liste.", "Confirmation saved, but refresh failed. Reload the list.", "Bestätigung gespeichert, aber Aktualisierung fehlgeschlagen. Lade die Liste erneut.", "Onay kaydedildi ancak yenileme başarısız. Listeyi yeniden yükle.", "Подтверждение сохранено, но обновить список не удалось. Повторите загрузку.", "确认已保存，但刷新失败。请重新加载列表。", "Conferma salvata, ma aggiornamento non riuscito. Ricarica l'elenco.") + " " + (it.message ?: "")
+                                                            profileVerificationMessage = localizedUiText(language, "Confirmation enregistrée, mais actualisation impossible. Réessaie de recharger la liste.", "Confirmation saved, but refresh failed. Reload the list.", "Bestätigung gespeichert, aber Aktualisierung fehlgeschlagen. Lade die Liste erneut.", "Onay kaydedildi ancak yenileme başarısız. Listeyi yeniden yükle.", "Подтверждение сохранено, но обновить список не удалось. Повторите загрузку.", "确认已保存，但刷新失败。请重新加载列表。", "Conferma salvata, ma aggiornamento non riuscito. Ricarica l'elenco.")
                                                             profileVerificationError = true
                                                         }
                                                 }
@@ -9584,7 +9584,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                     }
                 }
                 requests = updated
-            }.onFailure { message = it.message ?: localizedUiText(currentLang, "Chargement des propositions impossible.", "Could not load suggestions.", "Vorschläge konnten nicht geladen werden.", "Öneriler yüklenemedi.", "Не удалось загрузить предложения.", "无法加载建议。", "Impossibile caricare i suggerimenti."); isError = true }
+            }.onFailure { message = localizedFailureMessage(currentLang, it, "Chargement des propositions impossible."); isError = true }
             loading = false
         }
     }
