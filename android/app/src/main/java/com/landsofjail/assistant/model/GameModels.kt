@@ -405,7 +405,7 @@ data class AllianceWorkspace(
  * Tant que l'OCR ou la saisie ne fournit pas cette provenance, le score reste nul.
  */
 fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
-    val summary = "${profile.heroSkillSummary} ${profile.robotSummary}".lowercase()
+    val summary = profile.heroSkillSummary.lowercase()
     val cageSkill = Regex("""cage\s*w1\s*:\s*([^.;\n]+)""")
         .find(summary)
         ?.groupValues
