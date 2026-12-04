@@ -21,6 +21,13 @@ class ProgressionCoachLocalizationTest {
     }
 
     @Test
+    fun frenchTroopTrainingDoesNotExposeEnglishTierWording() {
+        val source = sourceText()
+        assertFalse(source.contains("\"Tier inconnu :"))
+        assertFalse(source.contains("\"Le tier XI dépend"))
+    }
+
+    @Test
     fun japaneseAndKoreanProgressionLabelsAreNative() {
         assertEquals("食料", progressionNativeLabel(AppLanguage.JA, "Food"))
         assertEquals("식량", progressionNativeLabel(AppLanguage.KO, "Food"))
