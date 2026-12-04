@@ -86,7 +86,7 @@ class EventStrategyGuidanceTest {
             leaderId = null
         )
 
-        assertEquals(listOf("high", "tied"), selected.map { it.id })
+        assertEquals(listOf("high", "tied", "low"), selected.map { it.id })
         assertEquals(5, trialCageFirstWarSkillLevel(high))
         assertEquals(0, trialCageFirstWarSkillLevel(unconfirmed))
     }
