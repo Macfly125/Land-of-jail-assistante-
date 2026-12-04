@@ -437,6 +437,22 @@ fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
     ).find(profile.heroSkillSummary)?.groupValues?.getOrNull(1)?.lowercase().orEmpty()
     if (cageSkill.isBlank()) return 0
 
+    // A generic "dégâts" match must not reward damage our own troops receive.
+    // Keep positive enemy-vulnerability wording (for example, "les troupes
+    // ennemies subissent ... de dégâts") eligible for the offensive score.
+    val defensiveDamageTaken = listOf(
+        "dégâts ennemis reçus",
+        "degats ennemis recus",
+        "dégâts alliés reçus",
+        "degats allies recus",
+        "dégâts subis par les troupes alliées",
+        "degats subis par les troupes alliees",
+        "allied troops take damage",
+        "damage received by allied troops",
+        "damage taken by allied troops"
+    )
+    if (defensiveDamageTaken.any(cageSkill::contains)) return 0
+
     val indicators = listOf(
         4 to listOf("dégât", "damage", "dmg"),
         3 to listOf("attaque", "attack", "atk"),
