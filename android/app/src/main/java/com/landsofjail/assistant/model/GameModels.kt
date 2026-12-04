@@ -459,7 +459,21 @@ fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
         "réduit les pv des troupes ennemies",
         "reduces enemy troops' hp",
         "réduit la létalité des troupes ennemies",
-        "reduces enemy troops' lethality"
+        "reduces enemy troops' lethality",
+        "augmente la def des troupes ennemies",
+        "augmente la défense des troupes ennemies",
+        "increases enemy troops' def",
+        "increases enemy troops' defense",
+        "augmente l'atk des troupes ennemies",
+        "augmente l'attaque des troupes ennemies",
+        "increases enemy troops' atk",
+        "increases enemy troops' attack",
+        "réduit l'atk des troupes alliées",
+        "réduit l'attaque des troupes alliées",
+        "réduit la létalité des troupes alliées",
+        "reduces allied troops' atk",
+        "reduces allied troops' attack",
+        "reduces allied troops' lethality"
     )
     if (defensiveDamageTaken.any(cageSkill::contains)) return 0
 
