@@ -61,7 +61,7 @@ class EventStrategyGuidanceTest {
 
     @Test
     fun frenchTrialCageEventNameIsLocalized() {
-        assertEquals("Cage d’essai", AdviceMode.TRIAL_CAGE.labelFor(AppLanguage.FR))
+        assertEquals("Cage d’essai", AdviceMode.TRIAL_CAGE.titleFor(AppLanguage.FR))
     }
 
     @Test
