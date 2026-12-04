@@ -397,20 +397,44 @@ data class AllianceWorkspace(
 )
 
 /**
- * Score uniquement une compétence explicitement identifiée comme compétence War
- * de Cage d'essai. Les bonus Rally/Défense/Solo et les mots ATK/dégâts seuls
- * ne prouvent pas qu'un effet s'applique à la Cage.
+ * Extrait le niveau de la première compétence War du premier héros, uniquement
+ * lorsque le profil porte une confirmation explicite de son application à la Cage.
  *
- * Format de preuve attendu dans le résumé : "Cage W1: ...".
- * Tant que l'OCR ou la saisie ne fournit pas cette provenance, le score reste nul.
+ * Format attendu : "1er héros : Ada — Cage W1 niv. 5: réduit la DEF ennemie".
+ * Une simple mention "Cage W1" ailleurs dans le résumé ne suffit pas.
+ */
+fun trialCageFirstWarSkillLevel(profile: AlliancePlayerProfile): Int {
+    val match = Regex(
+        """(?im)^\s*(?:1er|premier)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w1\s*(?:\(?\s*niv(?:eau)?\.?\s*(\d{1,2})\s*\)?)?\s*:\s*[^\n]+"""
+    ).find(profile.heroSkillSummary) ?: return 0
+    return match.groupValues.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 99) ?: 0
+}
+
+/** Classe les participants Cage par niveau de cette compétence, sans perdre l'ordre d'origine à égalité. */
+fun trialCageParticipantCandidates(
+    roster: List<AlliancePlayerProfile>,
+    leaderId: String?,
+    maxParticipants: Int = 4
+): List<AlliancePlayerProfile> {
+    if (maxParticipants <= 0) return emptyList()
+    return roster.mapIndexedNotNull { index, profile ->
+        if (profile.id == leaderId || trialCageOffensiveScore(profile) <= 0) null
+        else Triple(index, trialCageFirstWarSkillLevel(profile), profile)
+    }.sortedWith(
+        compareByDescending<Triple<Int, Int, AlliancePlayerProfile>> { it.second }
+            .thenBy { it.first }
+    ).take(maxParticipants).map { it.third }
+}
+
+/**
+ * Score uniquement une compétence explicitement identifiée comme première
+ * compétence War du premier héros et confirmée pour la Cage d'essai.
+ * Les bonus Rally/Défense/Solo, les robots et les mots ATK/dégâts seuls ne suffisent pas.
  */
 fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
-    val summary = profile.heroSkillSummary.lowercase()
-    val cageSkill = Regex("""cage\s*w1\s*:\s*([^.;\n]+)""")
-        .find(summary)
-        ?.groupValues
-        ?.getOrNull(1)
-        .orEmpty()
+    val cageSkill = Regex(
+        """(?im)^\s*(?:1er|premier)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w1\s*(?:\(?\s*niv(?:eau)?\.?\s*\d{1,2}\s*\)?)?\s*:\s*([^\n]+)"""
+    ).find(profile.heroSkillSummary)?.groupValues?.getOrNull(1)?.lowercase().orEmpty()
     if (cageSkill.isBlank()) return 0
 
     val indicators = listOf(
