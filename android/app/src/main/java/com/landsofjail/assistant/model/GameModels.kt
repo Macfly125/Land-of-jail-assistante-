@@ -465,7 +465,9 @@ fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
 
     // Lanchester has mutually exclusive HP/Lethality branches. Without the
     // enemy's initial Power, counting the Lethality branch would invent a bonus.
-    if (cageSkill.contains("initial power") || cageSkill.contains("puissance initiale")) return 0
+    if ((cageSkill.contains("initial") && cageSkill.contains("power")) ||
+        (cageSkill.contains("initial") && cageSkill.contains("puissance"))
+    ) return 0
 
     val indicators = listOf(
         4 to listOf("dégât", "damage", "dmg"),
