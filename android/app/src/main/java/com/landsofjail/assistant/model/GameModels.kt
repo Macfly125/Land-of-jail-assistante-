@@ -410,6 +410,20 @@ fun trialCageFirstWarSkillLevel(profile: AlliancePlayerProfile): Int {
     return match.groupValues.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 99) ?: 0
 }
 
+/**
+ * A rally leader contributes the confirmed first War skill of each of the
+ * three heroes in the selected formation. Missing or unconfirmed lines add
+ * nothing; participant scoring remains limited to the first hero.
+ */
+fun trialCageLeaderOffensiveScore(profile: AlliancePlayerProfile): Int {
+    val heroSkillPattern = Regex(
+        """(?im)^\s*(?:1er|premier|2e|2ème|deuxième|3e|3ème|troisième)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w1\s*(?:\(?\s*niv(?:eau)?\.?\s*\d{1,2}\s*\)?)?\s*:\s*([^\n]+)"""
+    )
+    return heroSkillPattern.findAll(profile.heroSkillSummary)
+        .mapNotNull { it.groupValues.getOrNull(1) }
+        .sumOf(::trialCageSkillOffensiveScore)
+}
+
 /** Classe les participants Cage par niveau de cette compétence, sans perdre l'ordre d'origine à égalité. */
 fun trialCageParticipantCandidates(
     roster: List<AlliancePlayerProfile>,
@@ -426,20 +440,21 @@ fun trialCageParticipantCandidates(
     ).take(maxParticipants).map { it.third }
 }
 
-/**
- * Score uniquement une compétence explicitement identifiée comme première
- * compétence War du premier héros et confirmée pour la Cage d'essai.
- * Les bonus Rally/Défense/Solo, les robots et les mots ATK/dégâts seuls ne suffisent pas.
- */
+/** Score la première compétence War du premier héros, uniquement si Cage W1 est confirmé. */
 fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
     val cageSkill = Regex(
         """(?im)^\s*(?:1er|premier)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w1\s*(?:\(?\s*niv(?:eau)?\.?\s*\d{1,2}\s*\)?)?\s*:\s*([^\n]+)"""
-    ).find(profile.heroSkillSummary)?.groupValues?.getOrNull(1)?.lowercase().orEmpty()
+    ).find(profile.heroSkillSummary)?.groupValues?.getOrNull(1).orEmpty()
+    return trialCageSkillOffensiveScore(cageSkill)
+}
+
+/** Shared conservative classifier for a single explicitly confirmed Cage W1 effect. */
+private fun trialCageSkillOffensiveScore(description: String): Int {
+    val cageSkill = description.lowercase()
     if (cageSkill.isBlank()) return 0
 
     // A generic "dégâts" match must not reward damage our own troops receive.
-    // Keep positive enemy-vulnerability wording (for example, "les troupes
-    // ennemies subissent ... de dégâts") eligible for the offensive score.
+    // Keep positive enemy-vulnerability wording eligible for the offensive score.
     val defensiveDamageTaken = listOf(
         "dégâts ennemis reçus",
         "degats ennemis recus",
