@@ -8960,7 +8960,7 @@ private fun AllianceScreen(
                                                         }
                                                 }
                                                 .onFailure {
-                                                    profileVerificationMessage = it.message ?: "Confirmation impossible."
+                                                    profileVerificationMessage = it.message ?: localizedUiText(language, "Confirmation impossible.", "Confirmation failed.", "Bestätigung fehlgeschlagen.", "Onay başarısız.", "Не удалось подтвердить.", "确认失败。", "Conferma non riuscita.")
                                                     profileVerificationError = true
                                                 }
                                         } finally {
