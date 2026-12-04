@@ -2687,7 +2687,7 @@ fun LandsOfJailAssistantApp(
             throw cancelled
         } catch (error: Exception) {
             giftCodeSnapshot = latestGiftCodeSnapshot.value.copy(
-                sourceErrors = listOf(error.message ?: "Actualisation impossible")
+                sourceErrors = listOf(if (currentLang == AppLanguage.FR) "Actualisation impossible." else error.message ?: "Actualisation impossible")
             )
             false
         } finally {
@@ -2827,7 +2827,7 @@ fun LandsOfJailAssistantApp(
                         .putLong("saved_at", System.currentTimeMillis())
                         .apply()
                 }
-                .onFailure { gameIntelError = it.message ?: "Veille indisponible." }
+                .onFailure { gameIntelError = if (currentLang == AppLanguage.FR) "Veille indisponible." else it.message ?: "Veille indisponible." }
             gameIntelLoading = false
         } else {
             gameIntelLoading = false
@@ -3403,7 +3403,7 @@ fun LandsOfJailAssistantApp(
                 }.onFailure { err ->
                     analysisQueue = analysisQueue.map {
                         if (it.id == nextItem.id) {
-                            it.copy(status = "error", progress = 0, summary = err.message ?: "Erreur")
+                            it.copy(status = "error", progress = 0, summary = if (currentLang == AppLanguage.FR) "Analyse impossible." else err.message ?: "Erreur")
                         } else it
                     }
                 }
@@ -3846,7 +3846,7 @@ fun LandsOfJailAssistantApp(
                                         }
                                         snackbarHostState.showSnackbar(localizedUiText(currentLang, "Synchronisation terminée. Aucune sauvegarde distante n’a été supprimée.", "Sync complete. No remote backup was deleted.", "Synchronisierung abgeschlossen. Kein Remote-Backup wurde gelöscht.", "Senkronizasyon tamamlandı. Hiçbir uzak yedek silinmedi.", "Синхронизация завершена. Ни одна удалённая резервная копия не удалена.", "同步完成。没有删除任何远程备份。", "Sincronizzazione completata. Nessun backup remoto è stato eliminato."))
                                     } catch (error: Exception) {
-                                        errorMessage = localizedUiText(currentLang, "Synchronisation interrompue : ${error.message ?: "erreur inconnue"}. La copie locale de secours est conservée.", "Sync interrupted: ${error.message ?: "unknown error"}. The local backup is preserved.", "Synchronisierung unterbrochen: ${error.message ?: "unbekannter Fehler"}. Die lokale Sicherung bleibt erhalten.", "Eşitleme kesildi: ${error.message ?: "bilinmeyen hata"}. Yerel yedek korundu.", "Синхронизация прервана: ${error.message ?: "неизвестная ошибка"}. Локальная резервная копия сохранена.", "同步中断：${error.message ?: "未知错误"}。本地备份已保留。", "Sincronizzazione interrotta: ${error.message ?: "errore sconosciuto"}. Il backup locale è stato conservato.")
+                                        errorMessage = localizedUiText(currentLang, "Synchronisation interrompue. La copie locale de secours est conservée. Vérifie ta connexion puis réessaie.", "Sync interrupted: ${error.message ?: "unknown error"}. The local backup is preserved.", "Synchronisierung unterbrochen: ${error.message ?: "unbekannter Fehler"}. Die lokale Sicherung bleibt erhalten.", "Eşitleme kesildi: ${error.message ?: "bilinmeyen hata"}. Yerel yedek korundu.", "Синхронизация прервана: ${error.message ?: "неизвестная ошибка"}. Локальная резервная копия сохранена.", "同步中断：${error.message ?: "未知错误"}。本地备份已保留。", "Sincronizzazione interrotta: ${error.message ?: "errore sconosciuto"}. Il backup locale è stato conservato.")
                                     } finally {
                                         isProfileSyncing = false
                                     }
@@ -3913,7 +3913,7 @@ fun LandsOfJailAssistantApp(
                                 activeProfileId = next.id
                                 accountPrefs.edit().putString("active_game_profile_v1", next.id).commit()
                                 localProfiles = localProfiles.filterNot { it.id == target.id }
-                            }.onFailure { errorMessage = localizedUiText(currentLang, "Suppression impossible : ${it.message}", "Could not delete: ${it.message}", "Löschen nicht möglich: ${it.message}", "Silinemedi: ${it.message}", "Не удалось удалить: ${it.message}", "无法删除：${it.message}", "Impossibile eliminare: ${it.message}") }
+                            }.onFailure { errorMessage = localizedUiText(currentLang, "Suppression impossible. Vérifie le profil et réessaie.", "Could not delete: ${it.message}", "Löschen nicht möglich: ${it.message}", "Silinemedi: ${it.message}", "Не удалось удалить: ${it.message}", "无法删除：${it.message}", "Impossibile eliminare: ${it.message}") }
                         } else {
                             localProfiles = localProfiles.filterNot { it.id == target.id }
                         }
@@ -4293,7 +4293,7 @@ fun LandsOfJailAssistantApp(
                                     powerText = currentPower?.puissanceTotaleTexte,
                                     robots = robots
                                 ).onSuccess { adviceResult = it }
-                                    .onFailure { errorMessage = it.message }
+                                    .onFailure { errorMessage = if (currentLang == AppLanguage.FR) "Service de conseils indisponible." else it.message }
                                 isFetchingAdvice = false
                             }
                         }
