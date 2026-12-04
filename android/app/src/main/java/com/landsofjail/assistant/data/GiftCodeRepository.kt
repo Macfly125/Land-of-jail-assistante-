@@ -288,7 +288,7 @@ object GiftCodeRepository {
             DateTimeFormatter.ofPattern("d MMM uuuu", Locale.ENGLISH),
             DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.FRENCH),
             DateTimeFormatter.ofPattern("d MMM uuuu", Locale.FRENCH),
-            DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH)
+            DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH),
             DateTimeFormatter.ofPattern("MMMM d, uuuu", Locale.ENGLISH)
         ).map { it.withResolverStyle(ResolverStyle.STRICT) }
         return patterns.firstNotNullOfOrNull { pattern ->
