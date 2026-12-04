@@ -73,6 +73,9 @@ import java.util.UUID
 import java.util.Calendar
 import java.io.ByteArrayOutputStream
 
+internal fun localizedFailureMessage(language: AppLanguage, failure: Throwable?, frenchFallback: String): String =
+    if (language == AppLanguage.FR) frenchFallback else failure?.message ?: frenchFallback
+
 internal fun localizedDynamicUiText(language: AppLanguage, fr: String, en: String): String {
     when (language) {
         AppLanguage.FR -> return fr
@@ -7666,7 +7669,7 @@ private fun SettingsScreen(
                                     isError = false
                                 }
                                 .onFailure {
-                                    message = it.message ?: localizedUiText(currentLang, "Déconnexion impossible.", "Could not sign out.", "Abmeldung nicht möglich.", "Çıkış yapılamadı.", "Не удалось выйти.", "无法退出登录。", "Impossibile disconnettersi.")
+                                    message = localizedFailureMessage(currentLang, it, "Déconnexion impossible.")
                                     isError = true
                                 }
                             busy = false
@@ -7738,7 +7741,7 @@ private fun SupabaseAccountCard(onChangeLanguage: (AppLanguage) -> Unit) {
                                 busy = true
                                 auth.refreshSession()
                                     .onSuccess { session = it; message = localizedUiText(currentLang, "Session actualisée.", "Session refreshed.", "Sitzung aktualisiert.", "Oturum yenilendi.", "Сеанс обновлён.", "会话已刷新。", "Sessione aggiornata."); isError = false }
-                                    .onFailure { message = it.message ?: localizedUiText(currentLang, "Actualisation impossible.", "Refresh failed.", "Aktualisierung fehlgeschlagen.", "Yenileme başarısız.", "Не удалось обновить.", "刷新失败。", "Aggiornamento non riuscito."); isError = true }
+                                    .onFailure { message = localizedFailureMessage(currentLang, it, "Actualisation impossible."); isError = true }
                                 busy = false
                             }
                         },
@@ -7751,7 +7754,7 @@ private fun SupabaseAccountCard(onChangeLanguage: (AppLanguage) -> Unit) {
                                 busy = true
                                 auth.signOut()
                                     .onSuccess { session = null; message = localizedUiText(currentLang, "Déconnexion effectuée.", "Signed out.", "Abgemeldet.", "Oturum kapatıldı.", "Вы вышли из аккаунта.", "已退出登录。", "Disconnessione effettuata."); isError = false }
-                                    .onFailure { message = it.message ?: localizedUiText(currentLang, "Déconnexion impossible.", "Could not sign out.", "Abmelden nicht möglich.", "Oturum kapatılamadı.", "Не удалось выйти из аккаунта.", "无法退出登录。", "Impossibile disconnettersi."); isError = true }
+                                    message = localizedFailureMessage(currentLang, it, "Déconnexion impossible.")
                                 busy = false
                             }
                         },
@@ -7889,7 +7892,7 @@ private fun SupabaseAccountCard(onChangeLanguage: (AppLanguage) -> Unit) {
                                         }
                                     }
                                 }.onFailure {
-                                    message = it.message ?: localizedUiText(currentLang, "Une erreur est survenue.", "An error occurred.", "Ein Fehler ist aufgetreten.", "Bir hata oluştu.", "Произошла ошибка.", "发生错误。", "Si è verificato un errore.")
+                                    message = localizedFailureMessage(currentLang, it, "Une erreur est survenue.")
                                     isError = true
                                 }
                                 busy = false
@@ -7913,7 +7916,7 @@ private fun SupabaseAccountCard(onChangeLanguage: (AppLanguage) -> Unit) {
                                 message = null
                                 auth.resendSignupConfirmation(email)
                                     .onSuccess { message = it; isError = false }
-                                    .onFailure { message = it.message ?: "Renvoi impossible."; isError = true }
+                                    .onFailure { message = localizedFailureMessage(currentLang, it, "Renvoi impossible."); isError = true }
                                 busy = false
                             }
                         },
@@ -8170,7 +8173,7 @@ private fun AllianceScreen(
                     allianceMessagesNotice = null
                 }
                 .onFailure {
-                    allianceMessagesNotice = it.message ?: "Chargement des messages impossible."
+                    allianceMessagesNotice = localizedFailureMessage(language, it, "Chargement des messages impossible.")
                     allianceMessagesError = true
                 }
             cloudAuth.fetchAllianceMemberNotifications(linkedAllianceId)
@@ -8179,7 +8182,7 @@ private fun AllianceScreen(
                     allianceNotificationsNotice = null
                 }
                 .onFailure {
-                    allianceNotificationsNotice = it.message ?: "Chargement des notifications impossible."
+                    allianceNotificationsNotice = localizedFailureMessage(language, it, "Chargement des notifications impossible.")
                 }
             cloudAuth.fetchAllianceRoster(linkedAllianceId).onSuccess { cloudMembers ->
                 cloudVerificationRoster = cloudMembers
@@ -8206,7 +8209,7 @@ private fun AllianceScreen(
             cloudAuth.fetchAllianceProfileVerifications(linkedAllianceId)
                 .onSuccess { cloudProfileVerifications = it }
                 .onFailure {
-                    profileVerificationMessage = it.message ?: "Chargement des vérifications impossible."
+                    profileVerificationMessage = localizedFailureMessage(language, it, "Chargement des vérifications impossible.")
                     profileVerificationError = true
                 }
         } else {
@@ -8256,7 +8259,7 @@ private fun AllianceScreen(
                                             joinRequestsError = false
                                         }
                                         .onFailure {
-                                            joinRequestsMessage = it.message ?: "Lecture des demandes impossible."
+                                            joinRequestsMessage = localizedFailureMessage(language, it, "Lecture des demandes impossible.")
                                             joinRequestsError = true
                                         }
                                     joinRequestsBusy = false
@@ -8296,7 +8299,7 @@ private fun AllianceScreen(
                                                         joinRequestsError = false
                                                     }
                                                     .onFailure {
-                                                        joinRequestsMessage = it.message ?: "Validation impossible."
+                                                        joinRequestsMessage = localizedFailureMessage(language, it, "Validation impossible.")
                                                         joinRequestsError = true
                                                     }
                                                 joinRequestsBusy = false
@@ -8316,7 +8319,7 @@ private fun AllianceScreen(
                                                         joinRequestsError = false
                                                     }
                                                     .onFailure {
-                                                        joinRequestsMessage = it.message ?: "Refus impossible."
+                                                        joinRequestsMessage = localizedFailureMessage(language, it, "Refus impossible.")
                                                         joinRequestsError = true
                                                     }
                                                 joinRequestsBusy = false
@@ -8448,7 +8451,7 @@ private fun AllianceScreen(
                                             allianceMessagesError = false
                                         }
                                         .onFailure {
-                                            allianceMessagesNotice = it.message ?: "Enregistrement du message impossible."
+                                            allianceMessagesNotice = localizedFailureMessage(language, it, "Enregistrement du message impossible.")
                                             allianceMessagesError = true
                                         }
                                     allianceMessagesBusy = false
@@ -8482,7 +8485,7 @@ private fun AllianceScreen(
                                         allianceMessagesError = false
                                     }
                                     .onFailure {
-                                        allianceMessagesNotice = it.message ?: "Actualisation impossible."
+                                        allianceMessagesNotice = localizedFailureMessage(language, it, "Actualisation impossible.")
                                         allianceMessagesError = true
                                     }
                                 allianceMessagesBusy = false
@@ -8538,7 +8541,7 @@ private fun AllianceScreen(
                                                                 allianceMessagesError = false
                                                             }
                                                             .onFailure {
-                                                                allianceMessagesNotice = it.message ?: "Modification du message impossible."
+                                                                allianceMessagesNotice = localizedFailureMessage(language, it, "Modification du message impossible.")
                                                                 allianceMessagesError = true
                                                             }
                                                         allianceMessagesBusy = false
@@ -8561,7 +8564,7 @@ private fun AllianceScreen(
                                                                 allianceMessagesError = false
                                                             }
                                                             .onFailure {
-                                                                allianceMessagesNotice = it.message ?: "Suppression refusée."
+                                                                allianceMessagesNotice = localizedFailureMessage(language, it, "Suppression refusée.")
                                                                 allianceMessagesError = true
                                                             }
                                                         allianceMessagesBusy = false
@@ -8624,7 +8627,7 @@ private fun AllianceScreen(
                                             allianceNotificationsNotice = localizedUiText(language, "Notifications actualisées.", "Notifications refreshed.", "Benachrichtigungen aktualisiert.", "Bildirimler yenilendi.", "Уведомления обновлены.", "通知已刷新。", "Notifiche aggiornate.")
                                         }
                                         .onFailure {
-                                            allianceNotificationsNotice = it.message ?: "Actualisation impossible."
+                                            allianceNotificationsNotice = localizedFailureMessage(language, it, "Actualisation impossible.")
                                         }
                                     allianceMessagesBusy = false
                                 }
@@ -8674,7 +8677,7 @@ private fun AllianceScreen(
                                                                 }
                                                             }
                                                             .onFailure {
-                                                                allianceNotificationsNotice = it.message ?: "Impossible de marquer comme lu."
+                                                                allianceNotificationsNotice = localizedFailureMessage(language, it, "Impossible de marquer comme lu.")
                                                             }
                                                     }
                                                 }
@@ -8767,7 +8770,7 @@ private fun AllianceScreen(
                                             cloudAuth.fetchAllianceProfileVerifications(linkedAllianceId)
                                                 .onSuccess { cloudProfileVerifications = it }
                                                 .onFailure {
-                                                    profileVerificationMessage = it.message ?: "Chargement des vérifications impossible."
+                                                    profileVerificationMessage = localizedFailureMessage(language, it, "Chargement des vérifications impossible.")
                                                     profileVerificationError = true
                                                 }
                                             cloudRosterMessage = "Roster cloud actualisé : ${cloudMembers.size} membre(s) récupéré(s). Les profils masqués par les droits de rang restent non détaillés."
@@ -8775,7 +8778,7 @@ private fun AllianceScreen(
                                             simulation = emptyList()
                                         }
                                         .onFailure {
-                                            cloudRosterMessage = it.message ?: "Chargement du roster impossible."
+                                            cloudRosterMessage = localizedFailureMessage(language, it, "Chargement de la liste des membres impossible.")
                                             cloudRosterError = true
                                         }
                                     cloudRosterBusy = false
@@ -8870,7 +8873,7 @@ private fun AllianceScreen(
                                                                 rankChangeError = false
                                                             }
                                                             .onFailure {
-                                                                rankChangeMessage = it.message ?: "Modification du rang impossible."
+                                                                rankChangeMessage = localizedFailureMessage(language, it, "Modification du rang impossible.")
                                                                 rankChangeError = true
                                                             }
                                                         rankChangeBusyFor = null
@@ -8962,7 +8965,7 @@ private fun AllianceScreen(
                                                         }
                                                 }
                                                 .onFailure {
-                                                    profileVerificationMessage = it.message ?: localizedUiText(language, "Confirmation impossible.", "Confirmation failed.", "Bestätigung fehlgeschlagen.", "Onay başarısız.", "Не удалось подтвердить.", "确认失败。", "Conferma non riuscita.")
+                                                    profileVerificationMessage = localizedFailureMessage(language, it, "Confirmation impossible.")
                                                     profileVerificationError = true
                                                 }
                                         } finally {
