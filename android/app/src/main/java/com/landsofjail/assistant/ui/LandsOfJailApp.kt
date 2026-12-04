@@ -9712,7 +9712,7 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                         }
                                     }
                                     if (photoData.isFailure) {
-                                        message = photoData.exceptionOrNull()?.message ?: "Photo invalide."
+                                        message = localizedFailureMessage(currentLang, photoData.exceptionOrNull(), "Photo invalide.")
                                         isError = true
                                         sending = false
                                         return@launch
@@ -9750,10 +9750,14 @@ private fun ImprovementRequestsScreen(auth: SupabaseAuthRepository) {
                                                     pendingPhotoMime = null
                                                     pendingPhotoBytes = null
                                                 }
-                                                .onFailure {
+                                                .onFailure { failure ->
                                                     attachmentFailed = true
                                                     message = if (savedForRetry) {
-                                                        "Proposition envoyée, mais la photo n'a pas pu être jointe : ${it.message ?: "erreur inconnue"}. Tu pourras réessayer même après avoir fermé l'application."
+                                                        if (currentLang == AppLanguage.FR) {
+                                                            "Proposition envoyée, mais la photo n'a pas pu être jointe. Tu pourras réessayer même après avoir fermé l'application."
+                                                        } else {
+                                                            "Proposition envoyée, mais la photo n'a pas pu être jointe : ${failure.message ?: "erreur inconnue"}. Tu pourras réessayer même après avoir fermé l'application."
+                                                        }
                                                     } else {
                                                         "Proposition envoyée, mais la photo n'a pas pu être jointe et sa sauvegarde locale a échoué. Sélectionne à nouveau la photo pour réessayer."
                                                     }
