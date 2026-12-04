@@ -449,15 +449,29 @@ fun trialCageOffensiveScore(profile: AlliancePlayerProfile): Int {
         "degats subis par les troupes alliees",
         "allied troops take damage",
         "damage received by allied troops",
-        "damage taken by allied troops"
+        "damage taken by allied troops",
+        "attaque ennemie réduite",
+        "attaque ennemie reduite",
+        "réduit l'attaque des troupes ennemies",
+        "reduces enemy troops' atk",
+        "reduces enemy troops' attack",
+        "réduit les pv des troupes ennemies",
+        "reduces enemy troops' hp",
+        "réduit la létalité des troupes ennemies",
+        "reduces enemy troops' lethality"
     )
     if (defensiveDamageTaken.any(cageSkill::contains)) return 0
+
+    // Lanchester has mutually exclusive HP/Lethality branches. Without the
+    // enemy's initial Power, counting the Lethality branch would invent a bonus.
+    if (cageSkill.contains("initial power") && cageSkill.contains("otherwise")) return 0
+    if (cageSkill.contains("puissance initiale") && cageSkill.contains("sinon")) return 0
 
     val indicators = listOf(
         4 to listOf("dégât", "damage", "dmg"),
         3 to listOf("attaque", "attack", "atk"),
         3 to listOf("létalité", "letalite", "lethality"),
-        2 to listOf("baisse de def", "réduction de def", "reduction de def", "réduit la def", "reduit la def", "def ennemie réduite", "def ennemie reduite", "défense ennemie réduite", "defense ennemie reduite", "defense reduction", "def reduction", "enemy def"),
+        2 to listOf("baisse de def", "réduction de def", "reduction de def", "réduit la def", "reduit la def", "def ennemie réduite", "def ennemie reduite", "défense ennemie réduite", "defense ennemie reduite", "defense reduction", "def reduction", "enemy def", "réduit la défense ennemie", "reduces enemy troops' def"),
         1 to listOf("critique", "critical", "crit")
     )
     return indicators.sumOf { (weight, terms) ->
