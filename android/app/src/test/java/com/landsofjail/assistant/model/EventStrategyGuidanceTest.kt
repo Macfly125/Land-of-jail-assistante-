@@ -21,6 +21,41 @@ class EventStrategyGuidanceTest {
     }
 
     @Test
+    fun trialCageScoreUsesOnlyExplicitOffensiveEvidence() {
+        val highPowerDefender = AlliancePlayerProfile(
+            playerName = "Défenseur",
+            powerText = "900000000",
+            heroSkillSummary = "PV +16 %, DEF +20 %, soins"
+        )
+        val offensiveMember = AlliancePlayerProfile(
+            playerName = "Offensif",
+            powerText = "100000000",
+            heroSkillSummary = "ATK +16 %, dégâts +10 %, létalité"
+        )
+
+        assertEquals(0, trialCageOffensiveScore(highPowerDefender))
+        assertTrue(trialCageOffensiveScore(offensiveMember) > trialCageOffensiveScore(highPowerDefender))
+    }
+
+    @Test
+    fun trialCageScoreRecognizesAdaRallyAttackButNotDefensiveEdwinBonus() {
+        val ada = AlliancePlayerProfile(
+            heroSkillSummary = "Ada · bonus ATK +16 % en ralliement"
+        )
+        val edwin = AlliancePlayerProfile(
+            heroSkillSummary = "Edwin · bonus Solo PV +16 %"
+        )
+
+        assertTrue(trialCageOffensiveScore(ada) > 0)
+        assertEquals(0, trialCageOffensiveScore(edwin))
+    }
+
+    @Test
+    fun trialCageScoreDoesNotInventEvidenceForEmptyProfiles() {
+        assertEquals(0, trialCageOffensiveScore(AlliancePlayerProfile()))
+    }
+
+    @Test
     fun frenchTrialCageEventNameIsLocalized() {
         assertEquals("Cage d’essai", AdviceMode.TRIAL_CAGE.labelFor(AppLanguage.FR))
     }
