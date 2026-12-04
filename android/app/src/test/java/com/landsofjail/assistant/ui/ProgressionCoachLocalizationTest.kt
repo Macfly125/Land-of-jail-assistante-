@@ -54,6 +54,31 @@ class ProgressionCoachLocalizationTest {
     }
 
     @Test
+    fun frenchTroopUnitNamesAreLocalizedAndOtherLanguagesRemainUnchanged() {
+        assertEquals(
+            "Bouclier junior",
+            troopTrainingUnitName(
+                com.landsofjail.assistant.model.TroopTrainingType.SHIELDBEARER,
+                1, AppLanguage.FR, "Junior Shieldbearer"
+            )
+        )
+        assertEquals(
+            "Tireur bastion",
+            troopTrainingUnitName(
+                com.landsofjail.assistant.model.TroopTrainingType.SHOOTER,
+                11, AppLanguage.FR, "Bastion Shooter"
+            )
+        )
+        assertEquals(
+            "Junior Bomber",
+            troopTrainingUnitName(
+                com.landsofjail.assistant.model.TroopTrainingType.BOMBER,
+                1, AppLanguage.EN, "Junior Bomber"
+            )
+        )
+    }
+
+    @Test
     fun otherLanguagesKeepTheirExistingUnlockRequirement() {
         val original = "Shieldbearer Barracks Lv.1"
         assertEquals(
