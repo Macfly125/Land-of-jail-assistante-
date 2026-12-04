@@ -21,6 +21,21 @@ class ProgressionCoachLocalizationTest {
     }
 
     @Test
+    fun frenchResearchCostSummaryLocalizesResourceNamesWithoutChangingValues() {
+        assertEquals(
+            "499.4M Nourriture · 499.4M Bois · 99.9M Acier · 25M Essence · 8.3M Carte Or",
+            frenchResearchCostSummary(
+                "499.4M Food · 499.4M Wood · 99.9M Steel · 25M Gasoline · 8.3M Gold Card",
+                AppLanguage.FR
+            )
+        )
+        assertEquals(
+            "48,150 Hyperalloy",
+            frenchResearchCostSummary("48,150 Hyperalloy", AppLanguage.EN)
+        )
+    }
+
+    @Test
     fun frenchTroopUnlockRequirementsAreLocalized() {
         assertEquals(
             "Caserne des boucliers niveau 1.",
