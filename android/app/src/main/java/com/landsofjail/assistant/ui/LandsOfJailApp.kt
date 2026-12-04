@@ -1127,7 +1127,7 @@ internal fun localizedResourceName(language: AppLanguage, raw: String): String {
         key.contains("essence") || key.contains("gasoline") -> localizedUiText(language, "Essence", "Gasoline", "Benzin", "Benzin", "Бензин", "汽油", "Benzina")
         key.contains("diamant") || key.contains("gem") -> localizedUiText(language, "Diamants", "Gems", "Diamanten", "Elmas", "Алмазы", "钻石", "Gemme")
         key.contains("argent liquide") || key.contains("cash") -> localizedUiText(language, "Argent liquide", "Cash", "Bargeld", "Nakit", "Наличные", "现金", "Contanti")
-        key.contains("gold card") || key.contains("carte en or") -> localizedUiText(language, "Carte en or", "Gold card", "Goldkarte", "Altın kart", "Золотая карта", "金卡", "Carta d'oro")
+        key.contains("gold card") || key.contains("carte en or") -> localizedUiText(language, "Carte Or", "Gold card", "Goldkarte", "Altın kart", "Золотая карта", "金卡", "Carta d'oro")
         key.contains("stamina") || key.contains("endurance") -> localizedUiText(language, "Endurance", "Stamina", "Ausdauer", "Dayanıklılık", "Выносливость", "体力", "Resistenza")
         key.contains("equipment exp") || key.contains("exp d'équipement") -> localizedUiText(language, "EXP d'équipement", "Equipment EXP", "Ausrüstungs-EP", "Ekipman EXP", "Опыт снаряжения", "装备经验", "EXP equipaggiamento")
         key.contains("forticlad") -> localizedUiText(language, "Forticlad", "Forticlad", "Forticlad", "Forticlad", "Фортиклад", "Forticlad", "Forticlad")
@@ -3552,7 +3552,7 @@ fun LandsOfJailAssistantApp(
                 // La capture reste dans le stockage local : elle sera restaurée à la reprise.
                 throw e
             } catch (e: Throwable) {
-                errorMessage = e.message ?: localizedUiText(currentLang, "Erreur pendant l'analyse OCR.", "Error during OCR analysis.", "Fehler bei der OCR-Analyse.", "OCR analizi sırasında hata oluştu.", "Ошибка при распознавании текста.", "OCR 分析时出错。", "Errore durante l'analisi OCR.")
+                errorMessage = if (currentLang == AppLanguage.FR) "Erreur pendant l'analyse OCR. Vérifie la capture et réessaie." else e.message ?: localizedUiText(currentLang, "Erreur pendant l'analyse OCR.", "Error during OCR analysis.", "Fehler bei der OCR-Analyse.", "OCR analizi sırasında hata oluştu.", "Ошибка при распознавании текста.", "OCR 分析时出错。", "Errore durante l'analisi OCR.")
             } finally {
                 if (analysisCommitted) onConsumeCapturedScreen()
                 isAnalyzing = false
@@ -3711,7 +3711,7 @@ fun LandsOfJailAssistantApp(
                                             routineRevision += 1
                                             activeProfileId = profile.id
                                             accountPrefs.edit().putString("active_game_profile_v1", profile.id).commit()
-                                        }.onFailure { errorMessage = localizedUiText(currentLang, "Impossible d'ouvrir ce profil : ${it.message}", "Could not open this profile: ${it.message}", "Dieses Profil konnte nicht geöffnet werden: ${it.message}", "Bu profil açılamadı: ${it.message}", "Не удалось открыть этот профиль: ${it.message}", "无法打开此档案：${it.message}", "Impossibile aprire questo profilo: ${it.message}") }
+                                        }.onFailure { errorMessage = localizedUiText(currentLang, "Impossible d'ouvrir ce profil. Vérifie que ses données sont valides.", "Could not open this profile: ${it.message}", "Dieses Profil konnte nicht geöffnet werden: ${it.message}", "Bu profil açılamadı: ${it.message}", "Не удалось открыть этот профиль: ${it.message}", "无法打开此档案：${it.message}", "Impossibile aprire questo profilo: ${it.message}") }
                                     }
                                     showProfileDialog = false
                                 }) { Text(if (profile.id == activeProfileId) localizedUiText(currentLang, "Actif", "Active", "Aktiv", "Etkin", "Активен", "当前", "Attivo") else localizedUiText(currentLang, "Ouvrir", "Open", "Öffnen", "Aç", "Открыть", "打开", "Apri")) }
