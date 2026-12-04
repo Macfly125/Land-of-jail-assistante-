@@ -9072,14 +9072,18 @@ private fun AllianceScreen(
                                 } else {
                                     roster.maxByOrNull { candidate: AlliancePlayerProfile -> power(candidate) }
                                 }
-                                val joiners: List<AlliancePlayerProfile> = roster.filter { candidate: AlliancePlayerProfile -> candidate.id != leader?.id }
-                                    .sortedByDescending { member: AlliancePlayerProfile ->
-                                        val memberText: String = lower(member)
-                                        val matchedTags: Int = tags.fold(0) { total: Int, tag: Pair<String, List<String>> ->
-                                            total + if (tag.second.any { word: String -> memberText.contains(word) }) 10 else 0
+                                val joiners: List<AlliancePlayerProfile> = if (selectedEvent == AdviceMode.TRIAL_CAGE) {
+                                    trialCageParticipantCandidates(roster, leader?.id, maxParticipants = 4)
+                                } else {
+                                    roster.filter { candidate: AlliancePlayerProfile -> candidate.id != leader?.id }
+                                        .sortedByDescending { member: AlliancePlayerProfile ->
+                                            val memberText: String = lower(member)
+                                            val matchedTags: Int = tags.fold(0) { total: Int, tag: Pair<String, List<String>> ->
+                                                total + if (tag.second.any { word: String -> memberText.contains(word) }) 10 else 0
+                                            }
+                                            matchedTags + (power(member).coerceAtMost(9_999_999_999L) / 1_000_000_000L).toInt()
                                         }
-                                        matchedTags + (power(member).coerceAtMost(9_999_999_999L) / 1_000_000_000L).toInt()
-                                    }
+                                }
                                 val output = mutableListOf<String>()
                                 output += "Événement : ${selectedEvent.titleFor(language)}"
                                 output += "Effectif analysé : ${roster.size} membre(s)"
@@ -9094,19 +9098,29 @@ private fun AllianceScreen(
                                 if (selectedEvent == AdviceMode.TRIAL_CAGE && leader == null) {
                                     output += "Aucun leader Cage proposé : aucun profil ne contient de bonus offensif identifiable. Complète les compétences War et les bonus du robot."
                                 }
-                                val used = mutableSetOf<String>()
-                                joiners.forEach { member ->
-                                    val text = lower(member)
-                                    val tag = tags.firstOrNull { (tagName, words) ->
-                                        words.any(text::contains) && itTagNotUsed(used, tagName)
-                                    }?.first
-                                    if (tag != null && used.add(tag)) {
-                                        output += "Soutien ${used.size} — ${member.playerName} : rôle ${tag}; ${member.heroSkillSummary.take(220)}"
+                                if (selectedEvent == AdviceMode.TRIAL_CAGE) {
+                                    joiners.forEachIndexed { index, member ->
+                                        val level = trialCageFirstWarSkillLevel(member)
+                                        output += "Participant Cage ${index + 1} — ${member.playerName} : première compétence War du premier héros, niveau ${level.takeIf { it > 0 }?.toString() ?: "non renseigné"}; ${member.heroSkillSummary.take(220)}"
                                     }
-                                    if (used.size >= 4) return@forEach
-                                }
-                                if (used.isEmpty()) {
-                                    output += "Aucun bonus distinct identifiable : complète les compétences War et les données du robot pour obtenir une répartition fiable."
+                                    if (joiners.isEmpty()) {
+                                        output += "Aucun participant Cage confirmé : indique pour chaque joueur la première compétence War du premier héros, avec son niveau et la confirmation Cage W1."
+                                    }
+                                } else {
+                                    val used = mutableSetOf<String>()
+                                    joiners.forEach { member ->
+                                        val text = lower(member)
+                                        val tag = tags.firstOrNull { (tagName, words) ->
+                                            words.any(text::contains) && itTagNotUsed(used, tagName)
+                                        }?.first
+                                        if (tag != null && used.add(tag)) {
+                                            output += "Soutien ${used.size} — ${member.playerName} : rôle ${tag}; ${member.heroSkillSummary.take(220)}"
+                                        }
+                                        if (used.size >= 4) return@forEach
+                                    }
+                                    if (used.isEmpty()) {
+                                        output += "Aucun bonus distinct identifiable : complète les compétences War et les données du robot pour obtenir une répartition fiable."
+                                    }
                                 }
                                 output += "À confirmer : simulation basée sur les informations saisies/scannées, pas sur des tests de combat de cette alliance."
                                 simulation = output
