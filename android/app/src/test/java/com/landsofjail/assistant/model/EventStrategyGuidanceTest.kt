@@ -44,7 +44,7 @@ class EventStrategyGuidanceTest {
     @Test
     fun trialCageScoreRequiresAndReadsAnExplicitCageWarSkill() {
         val adaCageSkill = AlliancePlayerProfile(
-            heroSkillSummary = "Ada · Cage W1: réduit la DEF et les PV ennemis"
+            heroSkillSummary = "1er héros : Ada — Cage W1 niv. 5: réduit la DEF et les PV ennemis"
         )
         val unrelatedDamage = AlliancePlayerProfile(
             heroSkillSummary = "Bonus général : dégâts +25 %"
@@ -56,6 +56,54 @@ class EventStrategyGuidanceTest {
         assertTrue(trialCageOffensiveScore(adaCageSkill) > 0)
         assertEquals(0, trialCageOffensiveScore(unrelatedDamage))
         assertEquals(0, trialCageOffensiveScore(robotOnlyDamage))
+    }
+
+    @Test
+    fun trialCageParticipantsUseFirstHeroWarSkillLevelAndKeepFormationOrderForTies() {
+        val low = AlliancePlayerProfile(
+            id = "low",
+            playerName = "Niveau 3",
+            heroSkillSummary = "1er héros : Tyronn — Cage W1 niv. 3: dégâts ennemis reçus +25 %"
+        )
+        val high = AlliancePlayerProfile(
+            id = "high",
+            playerName = "Niveau 5",
+            heroSkillSummary = "1er héros : Phoenix — Cage W1 niv. 5: dégâts alliés +25 %"
+        )
+        val tied = AlliancePlayerProfile(
+            id = "tied",
+            playerName = "Égalité niveau 5",
+            heroSkillSummary = "1er héros : Koschevoi — Cage W1 niv. 5: dégâts alliés +25 %"
+        )
+        val unconfirmed = AlliancePlayerProfile(
+            id = "unknown",
+            playerName = "Non confirmé",
+            heroSkillSummary = "Phoenix W1 niv. 5: dégâts alliés +25 %"
+        )
+
+        val selected = trialCageParticipantCandidates(
+            listOf(low, high, tied, unconfirmed),
+            leaderId = null
+        )
+
+        assertEquals(listOf("high", "tied", "low"), selected.map { it.id })
+        assertEquals(5, trialCageFirstWarSkillLevel(high))
+        assertEquals(0, trialCageFirstWarSkillLevel(unconfirmed))
+    }
+
+    @Test
+    fun trialCageParticipantSelectionExcludesLeaderAndCapsAtFour() {
+        val roster = (1..6).map { level ->
+            AlliancePlayerProfile(
+                id = "p$level",
+                playerName = "Joueur $level",
+                heroSkillSummary = "1er héros : Héros $level — Cage W1 niv. $level: dégâts alliés +25 %"
+            )
+        }
+
+        val selected = trialCageParticipantCandidates(roster, leaderId = "p6")
+
+        assertEquals(listOf("p5", "p4", "p3", "p2"), selected.map { it.id })
     }
 
     @Test
