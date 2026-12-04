@@ -8,6 +8,11 @@ import org.junit.Test
 import java.io.File
 
 class ProgressionCoachLocalizationTest {
+    @Test
+    fun frenchTroopTrainingUsesFrenchTierLabel() {
+        assertEquals("Palier", progressionTierLabel(AppLanguage.FR))
+    }
+
     private fun sourceText(): String {
         val relativePath = "src/main/java/com/landsofjail/assistant/ui/ProgressionCoachScreen.kt"
         val candidates = listOf(File(relativePath), File("android/app/$relativePath"))
