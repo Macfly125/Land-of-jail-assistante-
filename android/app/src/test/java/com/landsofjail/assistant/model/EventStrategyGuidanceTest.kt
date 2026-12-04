@@ -49,9 +49,13 @@ class EventStrategyGuidanceTest {
         val unrelatedDamage = AlliancePlayerProfile(
             heroSkillSummary = "Bonus général : dégâts +25 %"
         )
+        val robotOnlyDamage = AlliancePlayerProfile(
+            robotSummary = "Cage W1: dégâts +25 %"
+        )
 
         assertTrue(trialCageOffensiveScore(adaCageSkill) > 0)
         assertEquals(0, trialCageOffensiveScore(unrelatedDamage))
+        assertEquals(0, trialCageOffensiveScore(robotOnlyDamage))
     }
 
     @Test
