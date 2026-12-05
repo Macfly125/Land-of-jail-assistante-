@@ -197,6 +197,22 @@ class EventStrategyGuidanceTest {
     }
 
     @Test
+    fun trialCageRecognizesReviewedSeasonSixAndSevenOffensiveJoinerSkills() {
+        val documentedCandidates = listOf(
+            "1er héros : Kate — Cage W1 niv. 5: augmente l'ATK de toutes les troupes alliées de 25 %",
+            "1er héros : Worrell — Cage W1 niv. 5: augmente les dégâts des attaques de base de 25 %",
+            "1er héros : Rex — Cage W1 niv. 5: augmente les dégâts des Shooters de 25 %",
+            "1er héros : Minyeon & Taehun — Cage W1 niv. 5: augmente les dégâts contre les bêtes et en Cage de 30 %"
+        )
+
+        documentedCandidates.forEach { summary ->
+            assertTrue(
+                "Compétence saisonnière documentée non reconnue : $summary",
+                trialCageOffensiveScore(AlliancePlayerProfile(heroSkillSummary = summary)) > 0
+            )
+        }
+    }
+    @Test
     fun trialCageRejectsDefensiveAndUnresolvedConditionalWarSkills() {
         val defensiveOnly = listOf(
             "1er héros : Mireya — Cage W1 niv. 5: réduit l'ATK des troupes ennemies de 20 %",
