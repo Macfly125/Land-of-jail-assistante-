@@ -503,6 +503,17 @@ private fun trialCageSkillOffensiveScore(description: String): Int {
         "increases enemy attack",
         "enemy attack increased",
         "enemy troops gain attack",
+        // Notation courte fréquente dans les profils saisis ou reconnus par OCR.
+        // Un bonus positif accordé à l'ennemi ne doit jamais être noté offensif.
+        "def ennemie +",
+        "déf ennemie +",
+        "defense ennemie +",
+        "enemy def +",
+        "enemy defense +",
+        "atk ennemie +",
+        "attaque ennemie +",
+        "enemy atk +",
+        "enemy attack +",
         "réduit l'atk des troupes alliées",
         "réduit l'attaque des troupes alliées",
         "réduit la létalité des troupes alliées",
@@ -514,7 +525,14 @@ private fun trialCageSkillOffensiveScore(description: String): Int {
         "allied attack reduced",
         "allied lethality reduced",
         "allied troops' attack reduced",
-        "allied troops' lethality reduced"
+        "allied troops' lethality reduced",
+        "atk alliée -",
+        "attaque alliée -",
+        "allied atk -",
+        "allied attack -",
+        "létalité alliée -",
+        "letalite alliee -",
+        "allied lethality -"
     )
     if (defensiveDamageTaken.any(cageSkill::contains)) return 0
 
