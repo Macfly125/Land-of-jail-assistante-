@@ -311,6 +311,33 @@ class EventStrategyGuidanceTest {
         }
     }
 
+
+    @Test
+    fun allFiftyCatalogHeroesCanBeEvaluatedWithoutAssumingTheirExclusiveGearIsACageSkill() {
+        assertEquals(50, HeroCatalog.entries.size)
+
+        HeroCatalog.entries.forEach { hero ->
+            val equipmentOnly = AlliancePlayerProfile(
+                playerName = hero.nom,
+                heroSkillSummary = "${hero.nom} · ${hero.usageWarObserve.orEmpty()}"
+            )
+            assertEquals(
+                "L'équipement ou la spécialité War de ${hero.nom} ne prouve pas une compétence Cage W1",
+                0,
+                trialCageOffensiveScore(equipmentOnly)
+            )
+
+            val explicitlyConfirmed = AlliancePlayerProfile(
+                playerName = hero.nom,
+                heroSkillSummary = "1er héros : ${hero.nom} — Cage W1 niv. 5: dégâts infligés par les troupes alliées +25 %"
+            )
+            assertTrue(
+                "Le nom du héros ${hero.nom} doit être accepté avec une compétence Cage W1 explicitement confirmée",
+                trialCageOffensiveScore(explicitlyConfirmed) > 0
+            )
+        }
+    }
+
     @Test
     fun heroCatalogConfirmsAdaAndEdwinRolesAndObservedWarBonuses() {
         val ada = HeroCatalog.entries.single { it.nom == "Ada" }
