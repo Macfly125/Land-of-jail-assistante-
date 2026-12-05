@@ -176,7 +176,7 @@ jobs:
         with:
           name: lands-of-jail-assistant-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 30
+          retention-days: 7
 
       - name: Publier un lien APK direct (sans archive ni Split APK Installer)
         if: steps.signing.outputs.available == 'true' && github.ref == 'refs/heads/main'
@@ -243,21 +243,27 @@ jobs:
         with:
           name: lands-of-jail-assistant-debug-test-only
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 7
 
-      - name: Nettoyer les anciens artefacts APK (garder les 3 dernières réussites)
+      - name: Nettoyer les anciens artefacts APK (garder les 2 dernières réussites)
         uses: actions/github-script@v7
         continue-on-error: true
         with:
           script: |
             const { owner, repo } = context.repo;
-            const { data } = await github.rest.actions.listWorkflowRuns({
-              owner, repo, workflow_id: 'android-apk.yml', per_page: 100
-            });
-            const successful = data.workflow_runs
+            const workflowRuns = [];
+            for (let page = 1; page <= 10; page++) {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner, repo, workflow_id: 'android-apk.yml', per_page: 100, page
+              });
+              workflowRuns.push(...data.workflow_runs);
+              if (data.workflow_runs.length < 100) break;
+            }
+            const successful = workflowRuns
               .filter(run => run.conclusion === 'success')
               .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-            const keepRunIds = new Set(successful.slice(0, 3).map(run => run.id));
+            // Keep the two newest successful APK runs; the current run is also protected.
+            const keepRunIds = new Set(successful.slice(0, 2).map(run => run.id));
             keepRunIds.add(context.runId);
             let deleted = 0;
             let cleanupWarnings = 0;
