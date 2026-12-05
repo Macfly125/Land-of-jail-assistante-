@@ -9168,7 +9168,7 @@ private fun AllianceScreen(
                         minLines = 3, modifier = Modifier.fillMaxWidth()
                     )
                     Text(
-                        "Pour la Cage : pour un participant, renseigne uniquement « 1er héros : Nom — Cage W1 niv. 5: effet ». Pour le chef de ralliement, renseigne les trois lignes « 1er héros… », « 2e héros… » et « 3e héros… » : les trois compétences War W1 confirmées sont évaluées. N'indique ce format que si chaque compétence est bien une compétence War W1 et que son effet est confirmé en Cage. Les bonus d'équipement, de robot ou les effets non vérifiés ne doivent pas être recopiés comme compétences Cage.",
+                        "Pour la Cage : un participant ne compte que la compétence War W1 du 1er héros (« 1er héros : Nom — Cage W1 niv. 5: effet »). Pour le chef de ralliement, les compétences War des trois héros comptent : indique une ligne distincte par compétence confirmée, par exemple « 1er héros : Nom — Cage W1 niv. 5: effet », puis W2/W3 si elles sont présentes, et fais de même pour les 2e et 3e héros. Les effets non confirmés, bonus d'équipement et bonus de robot ne doivent pas être recopiés comme compétences Cage.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
