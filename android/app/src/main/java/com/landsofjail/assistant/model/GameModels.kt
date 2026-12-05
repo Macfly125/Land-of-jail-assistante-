@@ -405,19 +405,19 @@ data class AllianceWorkspace(
  */
 fun trialCageFirstWarSkillLevel(profile: AlliancePlayerProfile): Int {
     val match = Regex(
-        """(?im)^\s*(?:1er|premier)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w[1-3]\s*(?:\(?\s*niv(?:eau)?\.?\s*(\d{1,2})\s*\)?)?\s*:\s*[^\n]+"""
+        """(?im)^\s*(?:1er|premier)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w1\s*(?:\(?\s*niv(?:eau)?\.?\s*(\d{1,2})\s*\)?)?\s*:\s*[^\n]+"""
     ).find(profile.heroSkillSummary) ?: return 0
     return match.groupValues.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 99) ?: 0
 }
 
 /**
- * A rally leader contributes the confirmed first War skill of each of the
- * three heroes in the selected formation. Missing or unconfirmed lines add
- * nothing; participant scoring remains limited to the first hero.
+ * A rally leader contributes all explicitly confirmed War skills from
+ * the three heroes in the selected formation. Joiners still contribute only
+ * the first hero's first War skill.
  */
 fun trialCageLeaderOffensiveScore(profile: AlliancePlayerProfile): Int {
     val heroSkillPattern = Regex(
-        """(?im)^\s*(?:1er|premier|2e|2ème|deuxième|3e|3ème|troisième)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w1\s*(?:\(?\s*niv(?:eau)?\.?\s*\d{1,2}\s*\)?)?\s*:\s*([^\n]+)"""
+        """(?im)^\s*(?:1er|premier|2e|2ème|deuxième|3e|3ème|troisième)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w[1-3]\s*(?:\(?\s*niv(?:eau)?\.?\s*\d{1,2}\s*\)?)?\s*:\s*([^\n]+)"""
     )
     return heroSkillPattern.findAll(profile.heroSkillSummary)
         .mapNotNull { it.groupValues.getOrNull(1) }
