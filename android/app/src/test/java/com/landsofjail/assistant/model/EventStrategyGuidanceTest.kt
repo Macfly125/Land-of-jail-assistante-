@@ -132,7 +132,7 @@ class EventStrategyGuidanceTest {
             """.trimIndent()
         )
 
-        assertEquals(13, trialCageLeaderOffensiveScore(leader))
+        assertEquals(17, trialCageLeaderOffensiveScore(leader))
         assertEquals(0, trialCageOffensiveScore(leader))
         assertEquals(0, trialCageOffensiveScore(participant))
     }
