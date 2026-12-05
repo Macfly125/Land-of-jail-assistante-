@@ -405,7 +405,7 @@ data class AllianceWorkspace(
  */
 fun trialCageFirstWarSkillLevel(profile: AlliancePlayerProfile): Int {
     val match = Regex(
-        """(?im)^\s*(?:1er|premier)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w1\s*(?:\(?\s*niv(?:eau)?\.?\s*(\d{1,2})\s*\)?)?\s*:\s*[^\n]+"""
+        """(?im)^\s*(?:1er|premier)\s+h[ée]ros\s*[:：—-]\s*[^\n]*?cage\s*w[1-3]\s*(?:\(?\s*niv(?:eau)?\.?\s*(\d{1,2})\s*\)?)?\s*:\s*[^\n]+"""
     ).find(profile.heroSkillSummary) ?: return 0
     return match.groupValues.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 99) ?: 0
 }
