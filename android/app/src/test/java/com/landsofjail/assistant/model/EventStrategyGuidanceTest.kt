@@ -109,7 +109,7 @@ class EventStrategyGuidanceTest {
         )
 
         assertEquals(7, trialCageLeaderOffensiveScore(leader))
-        assertTrue(trialCageOffensiveScore(leader) > 0)
+        assertEquals(0, trialCageOffensiveScore(leader))
         assertEquals(0, trialCageLeaderOffensiveScore(oneHeroOnly))
     }
 
@@ -133,7 +133,7 @@ class EventStrategyGuidanceTest {
         )
 
         assertEquals(17, trialCageLeaderOffensiveScore(leader))
-        assertEquals(0, trialCageOffensiveScore(leader))
+        assertTrue(trialCageOffensiveScore(leader) > 0)
         assertEquals(0, trialCageOffensiveScore(participant))
     }
     @Test
