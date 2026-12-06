@@ -464,6 +464,7 @@ private fun trialCageSkillOffensiveScore(description: String): Int {
         "degats subis par les troupes alliees",
         "allied troops take damage",
         "damage received by allied troops",
+        "damage received by our troops",
         "damage taken by allied troops",
         "dégâts reçus par nos troupes",
         "degats recus par nos troupes",
