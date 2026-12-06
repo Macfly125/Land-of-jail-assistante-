@@ -285,6 +285,14 @@ class EventStrategyGuidanceTest {
     }
 
     @Test
+    fun trialCageRecognizesDamageExplicitlyReceivedByEnemyTroops() {
+        val enemyDamage = AlliancePlayerProfile(
+            heroSkillSummary = "1st hero: Tyronn — Cage W1 level 5: damage received by enemy troops +25%"
+        )
+        assertTrue(trialCageOffensiveScore(enemyDamage) > 0)
+    }
+
+    @Test
     fun trialCageDoesNotScoreDamageReceivedByOurOwnTroopsAsOffense() {
         val alliedDamageReceived = AlliancePlayerProfile(
             heroSkillSummary = "1er héros : Tyronn — Cage W1 niv. 3: dégâts ennemis reçus +25 %"
