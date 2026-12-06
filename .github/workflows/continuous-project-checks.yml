@@ -1,31 +1,8 @@
 name: Contrôle continu du projet Android
 
 on:
-  push:
-    branches:
-      - audit/ameliorations-android
-    paths:
-      - 'scripts/audit-hero-portraits.mjs'
-      - 'android/**'
-      - 'server.ts'
-      - 'game-intel.ts'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/**'
-  pull_request:
-    branches:
-      - audit/ameliorations-android
-    paths:
-      - 'android/**'
-      - 'server.ts'
-      - 'game-intel.ts'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/**'
+  # Contrôles déclenchés manuellement uniquement pour protéger le quota Actions.
   workflow_dispatch:
-  schedule:
-    # Audit quotidien ; GitHub active schedule uniquement sur la branche par défaut.
-    - cron: '23 4 * * *'
 
 permissions:
   contents: read
