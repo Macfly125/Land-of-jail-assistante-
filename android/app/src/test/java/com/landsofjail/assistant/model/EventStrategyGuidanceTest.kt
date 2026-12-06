@@ -15,6 +15,8 @@ class EventStrategyGuidanceTest {
         assertTrue(advice.contains("Edwin est un Shooter"))
         assertTrue(advice.contains("bonus Solo catalogué est PV +16 %"))
         assertTrue(advice.contains("ne pas choisir des bonus PV/DEF/survie"))
+        assertTrue(advice.contains("la létalité seule n’est pas comptée dans le score Cage"))
+        assertFalse(advice.contains("Prioriser ATQ, létalité"))
         assertTrue(advice.contains("0/10/90"))
         assertTrue(advice.contains("1/9/90"))
         assertTrue(advice.contains("0/0/100"))
