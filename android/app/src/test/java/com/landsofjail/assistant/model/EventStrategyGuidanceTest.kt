@@ -185,7 +185,6 @@ class EventStrategyGuidanceTest {
             "1er héros : Whisper — Cage W1 niv. 5: réduit la DEF des troupes ennemies de 20 %",
             "1er héros : Drake — Cage W1 niv. 5: les Shooters lancent une attaque tactique supplémentaire tous les 3 tours",
             "1er héros : Veronica — Cage W1 niv. 5: 50 % de chance d'augmenter les dégâts subis par l'ennemi de 50 %",
-            "1er héros : Ryuichi Ito — Cage W1 niv. 5: 5 % de chance de déclencher un coup critique lors des attaques de base"
         )
 
         offensiveWarSkills.forEach { summary ->
@@ -194,6 +193,15 @@ class EventStrategyGuidanceTest {
                 trialCageOffensiveScore(AlliancePlayerProfile(heroSkillSummary = summary)) > 0
             )
         }
+    }
+
+    @Test
+    fun trialCageDoesNotPromoteCriticalChanceWithoutConfirmedDamageBonus() {
+        val criticalChanceOnly = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Ryuichi Ito — Cage W1 niv. 5: 5 % de chance de déclencher un coup critique lors des attaques de base"
+        )
+
+        assertEquals(0, trialCageOffensiveScore(criticalChanceOnly))
     }
 
     @Test
