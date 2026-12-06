@@ -9,12 +9,8 @@ concurrency:
   cancel-in-progress: true
 
 on:
+  # Compilation et tests instrumentés uniquement sur demande explicite.
   workflow_dispatch:
-  push:
-    paths:
-      - 'scripts/audit-hero-portraits.mjs'
-      - 'android/**'
-      - '.github/workflows/android-apk.yml'
 
 jobs:
   instrumented-test:
