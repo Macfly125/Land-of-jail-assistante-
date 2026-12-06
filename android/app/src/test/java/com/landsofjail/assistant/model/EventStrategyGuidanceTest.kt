@@ -288,6 +288,15 @@ class EventStrategyGuidanceTest {
         val enemyTakesDamage = AlliancePlayerProfile(
             heroSkillSummary = "1er héros : Tyronn — Cage W1 niv. 5: les troupes ennemies subissent +25 % de dégâts"
         )
+        val ourTroopsTakeEnemyDamageEnglish = AlliancePlayerProfile(
+            heroSkillSummary = "1st hero: Hero — Cage W1 level 5: enemy damage received +25%"
+        )
+        val alliedDamageDealtReduced = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Héros — Cage W1 niv. 5: réduit les dégâts infligés par les troupes alliées de 20 %"
+        )
+        val alliedDamageDealtReducedEnglish = AlliancePlayerProfile(
+            heroSkillSummary = "1st hero: Hero — Cage W1 level 5: reduces damage dealt by allied troops by 20%"
+        )
         val enemyDefenseIncreased = AlliancePlayerProfile(
             heroSkillSummary = "1er héros : Héros — Cage W1 niv. 5: augmente la DEF des troupes ennemies de 20 %"
         )
@@ -312,6 +321,9 @@ class EventStrategyGuidanceTest {
 
         assertEquals(0, trialCageOffensiveScore(alliedDamageReceived))
         assertEquals(0, trialCageOffensiveScore(alliedTroopsTakeDamage))
+        assertEquals(0, trialCageOffensiveScore(ourTroopsTakeEnemyDamageEnglish))
+        assertEquals(0, trialCageOffensiveScore(alliedDamageDealtReduced))
+        assertEquals(0, trialCageOffensiveScore(alliedDamageDealtReducedEnglish))
         assertEquals(0, trialCageOffensiveScore(enemyDefenseIncreased))
         assertEquals(0, trialCageOffensiveScore(enemyAttackIncreased))
         assertEquals(0, trialCageOffensiveScore(alliedAttackReduced))
