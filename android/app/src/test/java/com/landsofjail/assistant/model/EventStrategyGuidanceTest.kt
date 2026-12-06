@@ -258,6 +258,9 @@ class EventStrategyGuidanceTest {
             "1er héros : Héros — Cage W1 niv. 5: DEF ennemie +20 %",
             "1er héros : Héros — Cage W1 niv. 5: ATK ennemie +20 %",
             "1er héros : Héros — Cage W1 niv. 5: Enemy DEF +20%",
+            "1er héros : Héros — Cage W1 niv. 5: Enemy DEF 20%",
+            "1er héros : Héros — Cage W1 niv. 5: Enemy defense 20%",
+            "1er héros : Héros — Cage W1 niv. 5: DEF ennemie 20 %",
             "1er héros : Héros — Cage W1 niv. 5: Enemy ATK +20%",
             "1er héros : Héros — Cage W1 niv. 5: ATK alliée -20 %",
             "1er héros : Héros — Cage W1 niv. 5: Létalité alliée -20 %"
@@ -274,7 +277,11 @@ class EventStrategyGuidanceTest {
         val enemyDefenseReduced = AlliancePlayerProfile(
             heroSkillSummary = "1er héros : Héros — Cage W1 niv. 5: DEF ennemie -20 %"
         )
+        val enemyDefenseReducedEnglish = AlliancePlayerProfile(
+            heroSkillSummary = "1st hero: Hero — Cage W1 level 5: enemy defense reduced by 20%"
+        )
         assertTrue(trialCageOffensiveScore(enemyDefenseReduced) > 0)
+        assertTrue(trialCageOffensiveScore(enemyDefenseReducedEnglish) > 0)
     }
 
     @Test
