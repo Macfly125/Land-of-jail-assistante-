@@ -563,7 +563,7 @@ private fun trialCageSkillOffensiveScore(description: String): Int {
     val indicators = listOf(
         4 to listOf("dégât", "damage", "dmg"),
         3 to listOf("attaque", "attack", "atk"),
-        2 to listOf("baisse de def", "réduction de def", "reduction de def", "réduit la def", "reduit la def", "def ennemie réduite", "def ennemie reduite", "défense ennemie réduite", "defense ennemie reduite", "def ennemie -", "déf ennemie -", "defense ennemie -", "enemy def -", "defense reduction", "def reduction", "enemy def", "réduit la défense ennemie", "reduces enemy troops' def"),
+        2 to listOf("baisse de def", "réduction de def", "reduction de def", "réduit la def", "reduit la def", "def ennemie réduite", "def ennemie reduite", "défense ennemie réduite", "defense ennemie reduite", "def ennemie -", "déf ennemie -", "defense ennemie -", "enemy def -", "defense reduction", "def reduction", "enemy defense reduced", "enemy def reduced", "réduit la défense ennemie", "reduces enemy troops' def"),
     )
     return indicators.sumOf { (weight, terms) ->
         if (terms.any(cageSkill::contains)) weight else 0
