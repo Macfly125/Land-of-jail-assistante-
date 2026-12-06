@@ -158,8 +158,7 @@ class EventStrategyGuidanceTest {
             "1er héros : Phoenix — Cage W1 niv. 5: les troupes alliées infligent +25 % de dégâts",
             "1er héros : Lee — Cage W1 niv. 5: la cible subit +50 % de dégâts tactiques",
             "1er héros : Koschevoi — Cage W1 niv. 5: dégâts des troupes alliées +25 %",
-            "1er héros : Whisper — Cage W1 niv. 5: DEF ennemie réduite de 20 %",
-            "1er héros : Xuanming — Cage W1 niv. 5: létalité alliée +25 %"
+            "1er héros : Whisper — Cage W1 niv. 5: DEF ennemie réduite de 20 %"
         )
 
         confirmedEffects.forEach { summary ->
@@ -184,7 +183,6 @@ class EventStrategyGuidanceTest {
             "1er héros : Whisper — Cage W1 niv. 5: réduit la DEF des troupes ennemies de 20 %",
             "1er héros : Drake — Cage W1 niv. 5: les Shooters lancent une attaque tactique supplémentaire tous les 3 tours",
             "1er héros : Veronica — Cage W1 niv. 5: 50 % de chance d'augmenter les dégâts subis par l'ennemi de 50 %",
-            "1er héros : Xuanming — Cage W1 niv. 5: augmente la létalité de toutes les troupes alliées de 25 %",
             "1er héros : Ryuichi Ito — Cage W1 niv. 5: 5 % de chance de déclencher un coup critique lors des attaques de base"
         )
 
@@ -229,6 +227,19 @@ class EventStrategyGuidanceTest {
                 trialCageOffensiveScore(AlliancePlayerProfile(heroSkillSummary = summary))
             )
         }
+    }
+
+    @Test
+    fun trialCageDoesNotScoreLethalityAsDirectDamage() {
+        val lethalityOnly = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Xuanming — Cage W1 niv. 5: augmente la létalité de toutes les troupes alliées de 25 %"
+        )
+        val attackAndLethality = AlliancePlayerProfile(
+            heroSkillSummary = "1er héros : Samir — Cage W1 niv. 5: augmente l'ATK des troupes de 14 % et la létalité de 12 %"
+        )
+
+        assertEquals(0, trialCageOffensiveScore(lethalityOnly))
+        assertTrue(trialCageOffensiveScore(attackAndLethality) > 0)
     }
 
     @Test
